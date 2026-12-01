@@ -24,6 +24,7 @@ flowchart TB
   room --> asd["add-story-dialog (moderator)"]
   room --> tour["room-tour: spotlight + step card in the inverse theme"]
   rh & pt & st -. "Add story: opens" .-> asd
+  rh -. "My rooms: switch rooms" .-> mine
   pt --> ts[table-seat: card coloured by band] & res[results-panel: band-coloured chart]
   res --> ce[custom-estimate: the moderator's own value]
   res --> cb[confetti-burst]

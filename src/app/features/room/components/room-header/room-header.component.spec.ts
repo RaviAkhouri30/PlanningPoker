@@ -72,4 +72,18 @@ describe('RoomHeaderComponent', () => {
     expect(buttons[0]?.textContent).toContain('Add story');
     expect(addStory).toHaveBeenCalled();
   });
+
+  it('should link to My rooms when someone wants to switch rooms', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
+    const fixture = TestBed.createComponent(RoomHeaderComponent);
+    fixture.componentRef.setInput('room', aRoom());
+
+    fixture.detectChanges();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a[title="Switch to another room"]',
+    );
+    expect(link?.textContent.trim()).toBe('My rooms');
+    expect(link?.getAttribute('href')).toBe('/rooms');
+  });
 });
