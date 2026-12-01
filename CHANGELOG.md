@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] — 2026-12-01
+
+### Added
+
+- A **My rooms** link in the room's header, next to Invite. It opens the list of every room this
+  browser has created or joined, so switching to another room (or starting a new one) no longer
+  means editing the address.
+
 ## [1.10.3] — 2026-11-26
 
 ### Fixed

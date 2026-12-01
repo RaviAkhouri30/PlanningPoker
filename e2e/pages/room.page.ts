@@ -18,6 +18,7 @@ export class RoomPage extends BasePage {
   public readonly revealButton: Locator;
   public readonly results: Locator;
   public readonly inviteButton: Locator;
+  public readonly myRoomsLink: Locator;
   public readonly inviteDialog: Locator;
   public readonly votingSwitch: Locator;
   public readonly downloadCsvButton: Locator;
@@ -56,6 +57,7 @@ export class RoomPage extends BasePage {
     this.results = page.getByRole('region', { name: 'Results' });
     this.inviteButton = page.getByRole('banner').getByRole('button', { name: /Invite/ });
     this.inviteDialog = page.getByRole('dialog', { name: 'Invite your team' });
+    this.myRoomsLink = page.getByRole('banner').getByRole('link', { name: 'My rooms' });
     this.votingSwitch = page.getByRole('switch', { name: 'I vote too' });
     this.downloadCsvButton = page.getByRole('button', { name: 'Download the stories as CSV' });
     this.timer = page.getByRole('timer', { name: 'Time left' });
