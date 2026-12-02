@@ -1,0 +1,46 @@
+@use 'tokens' as t;
+
+.status-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: t.color('text-muted');
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid t.color('line-strong');
+    border-radius: t.$radius-pill;
+    background: t.color('surface');
+    color: t.color('ink');
+    font: 500 13px t.$font-body;
+    cursor: pointer;
+
+    &:hover {
+      border-color: t.color('line-hover');
+    }
+
+    &[aria-pressed='true'] {
+      border-color: t.color('accent');
+      background: t.color('accent-tint');
+      color: t.color('accent-text');
+      font-weight: 600;
+    }
+  }
+
+  &__close {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin-left: auto;
+  }
+}

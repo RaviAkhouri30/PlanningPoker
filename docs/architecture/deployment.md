@@ -12,12 +12,12 @@ flowchart LR
   swa -- browsers talk directly to --> fs
 ```
 
-| Environment | Backend                      | How to run                                     |
-| ----------- | ---------------------------- | ---------------------------------------------- |
-| Local       | Fake (in memory)             | `npm start`                                    |
-| Emulator    | Firestore + Auth emulators, project `demo-planning-poker` | `npm run emulators`, then `npm run start:emulator` |
-| Live (local) | The real Firebase project, alias `live`, config from `public/runtime-config.js` | `npm run start:live` |
-| Production  | The real Firebase project    | Azure Static Web Apps, config from GitHub secrets |
+| Environment  | Backend                                                                         | How to run                                         |
+| ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Local        | Fake (in memory)                                                                | `npm start`                                        |
+| Emulator     | Firestore + Auth emulators, project `demo-planning-poker`                       | `npm run emulators`, then `npm run start:emulator` |
+| Live (local) | The real Firebase project, alias `live`, config from `public/runtime-config.js` | `npm run start:live`                               |
+| Production   | The real Firebase project                                                       | Azure Static Web Apps, config from GitHub secrets  |
 
 - `public/staticwebapp.config.json` falls back to `/index.html`, so `/r/<id>` links work, serves
   `runtime-config.js` without caching, and caches the hashed build files (`main-*`, `chunk-*`,

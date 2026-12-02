@@ -34,13 +34,20 @@ sequenceDiagram
   VM->>Maya: navigate to /r/{roomId}
 ```
 
-## Vote, flip and settle
+## Start, stop, vote, flip and settle
 
 ```mermaid
 sequenceDiagram
   actor Maya
   actor Alex as Alex (moderator)
   participant Store as Firestore
+  Alex->>Store: Add stories: commit([stories/{id} pending]) (no round starts)
+  Alex->>Store: Start voting: commit([story pending, room.activeStoryId = story, round + 1])
+  opt Stop voting
+    Alex->>Store: commit([story pending, room.activeStoryId = null, round + 1])
+    Note over Maya,Store: cards played stay with a round never revealed: dropped, secret
+    Alex->>Store: Start voting again (a fresh round)
+  end
   Maya->>Store: commit([votes/{uid} = 5, seat.votedRound = round])
   Alex->>Store: commit([votes/{uid} = 5, seat.votedRound = round])
   Store-->>Alex: seats show both voted
@@ -49,7 +56,12 @@ sequenceDiagram
   Store-->>Maya: room.revealed, round marker exists
   Maya->>Store: listen to rounds/{round}/votes (now allowed)
   Store-->>Maya: everyone's cards
-  Alex->>Store: Accept 5: commit([story done + estimate, next story active, round + 1])
+  alt auto-start off (default)
+    Alex->>Store: Accept 5: commit([story done + estimate, room.activeStoryId = null, round + 1])
+    Note over Alex: the next story waits for Start voting
+  else auto-start on
+    Alex->>Store: Accept 5: commit([story done + estimate, next story to estimate active, round + 1])
+  end
 ```
 
 ## Countdown and time up

@@ -8,10 +8,9 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
-  writeBatch,
 } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
-import { DENIED, ROOM, cast, createRoom, seat, story } from './rules-fixtures';
+import { DENIED, ROOM, addStory, cast, createRoom, seat, startVoting } from './rules-fixtures';
 
 /**
  * The round countdown: votes close at zero while the room's lock is on, until the moderator
@@ -35,16 +34,9 @@ describe('firestore.rules · countdown', () => {
     maya = env.authenticatedContext('maya').firestore() as unknown as Firestore;
     await createRoom(mod);
     await setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat());
-    // The first story, made active in a new round (StoriesService.add + activationWrites).
-    const batch = writeBatch(mod);
-    batch.set(doc(mod, STORE_PATHS.story(ROOM, 's1')), story());
-    batch.update(doc(mod, STORE_PATHS.room(ROOM)), {
-      activeStoryId: 's1',
-      round: 2,
-      revealed: false,
-      roundStartedAt: serverTimestamp(),
-    });
-    await batch.commit();
+    // A story added, then "Start voting" on it: round 2 (StoriesService.add, then select).
+    await addStory(mod);
+    await startVoting(mod);
   });
 
   afterAll(async () => {

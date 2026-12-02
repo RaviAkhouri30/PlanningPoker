@@ -13,7 +13,19 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
-import { CODE, DENIED, ROOM, cast, createRoom, reveal, room, seat, story } from './rules-fixtures';
+import {
+  CODE,
+  DENIED,
+  ROOM,
+  addStory,
+  cast,
+  createRoom,
+  reveal,
+  room,
+  seat,
+  startVoting,
+  story,
+} from './rules-fixtures';
 
 /** Runs against the emulator started by `npm run test:rules` (project `demo-planning-poker`). */
 describe('firestore.rules · rooms', () => {
@@ -74,7 +86,17 @@ describe('firestore.rules · rooms', () => {
       const older = room();
       delete older['timerSeconds'];
       delete older['lockOnTimeUp'];
+      delete older['autoStartNext'];
       await expect(createRoom(mod, 'mod', older)).resolves.not.toEqual(DENIED);
+    });
+
+    it('should take auto-start as a yes or no only', async () => {
+      await expect(
+        createRoom(mod, 'mod', { ...room(), autoStartNext: 'yes' }),
+      ).rejects.toMatchObject(DENIED);
+      await expect(
+        createRoom(mod, 'mod', { ...room(), autoStartNext: true, lockOnTimeUp: false }),
+      ).resolves.not.toEqual(DENIED);
     });
 
     it('should refuse visitors, room listing and taking over a code', async () => {
@@ -97,16 +119,9 @@ describe('firestore.rules · rooms', () => {
       await expect(
         setDoc(doc(sam, STORE_PATHS.participant(ROOM, 'sam')), seat('spectator')),
       ).resolves.not.toEqual(DENIED);
-      // The first story, made active in a new round (StoriesService.add + activationWrites).
-      const batch = writeBatch(mod);
-      batch.set(doc(mod, STORE_PATHS.story(ROOM, 's1')), story());
-      batch.update(doc(mod, STORE_PATHS.room(ROOM)), {
-        activeStoryId: 's1',
-        round: 2,
-        revealed: false,
-        roundStartedAt: serverTimestamp(),
-      });
-      await expect(batch.commit()).resolves.not.toEqual(DENIED);
+      // A story added, then "Start voting" on it: round 2 (StoriesService.add, then select).
+      await expect(addStory(mod)).resolves.not.toEqual(DENIED);
+      await expect(startVoting(mod)).resolves.not.toEqual(DENIED);
     });
 
     it('should let anyone signed in see who is in the room, and only people in it read stories', async () => {
@@ -252,7 +267,7 @@ describe('firestore.rules · rooms', () => {
       await expect(batch.commit()).resolves.not.toEqual(DENIED);
     });
 
-    it('should let the moderator settle a story and start the next round', async () => {
+    it('should let the moderator settle a story, with no vote until the next start', async () => {
       await cast(maya, 'maya', '5');
       await reveal(mod);
 
@@ -265,7 +280,7 @@ describe('firestore.rules · rooms', () => {
         roundStartedAt: serverTimestamp(),
       });
       await expect(batch.commit()).resolves.not.toEqual(DENIED);
-      await expect(cast(maya, 'maya', '3', 3)).resolves.not.toEqual(DENIED);
+      await expect(cast(maya, 'maya', '3', 3)).rejects.toMatchObject(DENIED);
     });
   });
 });

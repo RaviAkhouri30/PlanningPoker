@@ -108,4 +108,21 @@ describe('ModeratorControlsComponent', () => {
     expect(voting?.getAttribute('aria-checked')).toBe('false');
     expect(toggled).toHaveBeenCalled();
   });
+
+  it('should show auto-start as off and ask to switch it when pressed', () => {
+    const fixture = TestBed.createComponent(ModeratorControlsComponent);
+    fixture.componentRef.setInput('room', aRoom());
+    const toggle = vi.fn();
+    fixture.componentInstance.autoStartToggle.subscribe(toggle);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const autoStart = element.querySelector<HTMLButtonElement>(
+      '[aria-label="Auto-start next story"]',
+    );
+
+    autoStart?.click();
+
+    expect(autoStart?.getAttribute('aria-checked')).toBe('false');
+    expect(toggle).toHaveBeenCalled();
+  });
 });

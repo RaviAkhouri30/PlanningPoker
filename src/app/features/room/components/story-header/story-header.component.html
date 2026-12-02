@@ -1,7 +1,7 @@
 <section class="story rise" aria-labelledby="story-title">
   <div class="story__main">
     <div class="story__meta">
-      <span class="eyebrow story__now">Now estimating</span>
+      <span class="eyebrow story__now" [class.story__now--next]="!voting()">{{ eyebrow() }}</span>
       <span class="key">{{ story().key }}</span>
       <span class="story__count">Story {{ position() }} of {{ stories().length }}</span>
     </div>
@@ -10,20 +10,43 @@
       <p class="story__text">{{ story().description }}</p>
     }
   </div>
-  <div class="progress">
-    <div class="progress__row">
-      <span>Session progress</span><strong>{{ settled() }}/{{ stories().length }}</strong>
+  <div class="story__side">
+    @if (canControl()) {
+      @if (voting()) {
+        <button
+          class="btn btn--danger btn--lg story__vote"
+          type="button"
+          (click)="stopVoting.emit()"
+        >
+          <app-icon [name]="stopIcon" />Stop voting
+        </button>
+      } @else {
+        <button
+          class="btn btn--primary btn--lg story__vote"
+          type="button"
+          (click)="startVoting.emit()"
+        >
+          <app-icon [name]="playIcon" />Start voting
+        </button>
+      }
+    } @else if (!voting()) {
+      <p class="story__waiting" role="status">{{ waiting }}</p>
+    }
+    <div class="progress">
+      <div class="progress__row">
+        <span>Session progress</span><strong>{{ settled() }}/{{ stories().length }}</strong>
+      </div>
+      <div
+        class="progress__track"
+        role="progressbar"
+        aria-label="Stories settled"
+        [attr.aria-valuenow]="percent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress__fill" [appWidthPercent]="percent()"></div>
+      </div>
+      <span class="progress__deck">{{ deckLabel() }} deck</span>
     </div>
-    <div
-      class="progress__track"
-      role="progressbar"
-      aria-label="Stories settled"
-      [attr.aria-valuenow]="percent()"
-      aria-valuemin="0"
-      aria-valuemax="100"
-    >
-      <div class="progress__fill" [appWidthPercent]="percent()"></div>
-    </div>
-    <span class="progress__deck">{{ deckLabel() }} deck</span>
   </div>
 </section>

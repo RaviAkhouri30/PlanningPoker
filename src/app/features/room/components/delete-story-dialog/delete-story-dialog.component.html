@@ -1,0 +1,25 @@
+<dialog
+  class="modal"
+  role="alertdialog"
+  [appModal]="story() !== null"
+  aria-labelledby="delete-story-title"
+  aria-describedby="delete-story-text"
+  (close)="closed.emit()"
+  (cancel)="closed.emit()"
+>
+  @if (story(); as current) {
+    <div class="modal__copy">
+      <h2 class="modal__title" id="delete-story-title">Delete {{ current.key }}?</h2>
+      <p class="modal__text" id="delete-story-text">
+        “{{ current.title }}” and its estimate leave the room for everyone. This can't be undone.
+      </p>
+    </div>
+    <div class="actions">
+      <!-- Cancel takes the focus: the safe choice is the one Enter picks. -->
+      <button class="btn" type="button" autofocus (click)="closed.emit()">Keep it</button>
+      <button class="btn btn--danger" type="button" (click)="confirmDelete.emit()">
+        Delete story
+      </button>
+    </div>
+  }
+</dialog>

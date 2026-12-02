@@ -16,6 +16,7 @@ the owner's approval before the next starts (CLAUDE.md §11).
 | 0009 | [Accessibility pass and a better room tour](0009-accessibility-and-tour/01-inception.md) | 1.8.0 | Done, deployed |
 | 0010 | [Performance hardening and security audit](0010-performance-and-security/01-inception.md) | 1.9.0   | Done, deployed               |
 | 0011 | [App Check (reCAPTCHA Enterprise)](0011-app-check/01-inception.md) | 1.10.0  | Done, deployed               |
+| 0012 | [Voting controls and story management](0012-voting-controls/01-inception.md) | 1.12.0  | Built, not deployed          |
 
 Next candidates: discussion threads, session summary (copy as text), accounts (email, Google,
 GitHub, guest linking), dashboard and history, integrations.

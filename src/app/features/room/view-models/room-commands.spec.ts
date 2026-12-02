@@ -11,6 +11,7 @@ import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
 import { DeckType } from '@shared/enums/deck-type.enum';
 import { RoomBackupService } from '@shared/services/room-backup.service';
+import { RoomDefaultsService } from '@shared/services/room-defaults.service';
 import { ToastService } from '@shared/services/toast.service';
 import {
   participantFields,
@@ -19,7 +20,6 @@ import {
   stored,
   testBackendProviders,
 } from '@shared/testing/test-backend';
-import { StoryTab } from '../models/i-room-state';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { storyFields } from '../testing/room-fixtures';
 import { RoomViewModel } from './room.view-model';
@@ -74,7 +74,7 @@ describe('RoomCommands', () => {
     expect(model.view().myCard).toBeNull();
   });
 
-  it('should accept an estimate and move on to the next story', async () => {
+  it('should accept an estimate and wait for Start voting when auto-start is off', async () => {
     await start();
     model.commands.pick('5');
     model.commands.reveal();
@@ -85,36 +85,65 @@ describe('RoomCommands', () => {
       status: 'done',
       estimate: '5',
     });
-    expect(model.view().room).toMatchObject({ activeStoryId: 's2', round: 2, revealed: false });
+    expect(model.view().room).toMatchObject({ activeStoryId: null, round: 2, revealed: false });
     expect(model.view().myCard).toBeNull();
   });
 
-  it('should skip, select, vote again and reset the timer', async () => {
-    await start();
+  it('should start the next story to estimate when auto-start is on', async () => {
+    await start(roomFields({ moderatorUid: ME, activeStoryId: 's1', autoStartNext: true }));
+    model.commands.reveal();
 
-    model.commands.skip();
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'skipped' });
-    model.commands.select(model.view().stories[0]!);
-    model.commands.select(model.view().stories[0]!);
-    model.commands.voteAgain();
-    model.commands.resetTimer();
+    model.commands.accept('5');
 
-    expect(model.view().room).toMatchObject({ activeStoryId: 's1', round: 4 });
+    expect(model.view().room).toMatchObject({ activeStoryId: 's2', round: 2 });
   });
 
-  it('should change the deck, auto-reveal and the join role', async () => {
+  it('should skip, vote again and reset the timer', async () => {
+    await start();
+
+    model.commands.voteAgain();
+    model.commands.resetTimer();
+    model.commands.skip();
+
+    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'skipped' });
+    expect(model.view().room).toMatchObject({ activeStoryId: null, round: 3 });
+  });
+
+  it('should change the deck, auto-reveal, auto-start and the join role', async () => {
     await start();
 
     model.commands.setDeck(DeckType.TShirt);
     model.commands.setDeck(DeckType.TShirt);
     model.commands.toggleAutoReveal();
+    model.commands.toggleAutoStartNext();
     model.commands.toggleSpectatorsByDefault();
 
     expect(model.view().room).toMatchObject({
       deckType: DeckType.TShirt,
       round: 2,
       autoReveal: false,
+      autoStartNext: true,
       spectatorsByDefault: true,
+    });
+  });
+
+  it('should remember each room setting in this browser for the next room', async () => {
+    await start();
+
+    model.commands.setDeck(DeckType.TShirt);
+    model.commands.toggleAutoReveal();
+    model.commands.toggleAutoStartNext();
+    model.commands.toggleSpectatorsByDefault();
+    model.commands.setTimerSeconds(120);
+    model.commands.toggleLockOnTimeUp();
+
+    expect(TestBed.inject(RoomDefaultsService).read()).toEqual({
+      deck: DeckType.TShirt,
+      autoReveal: false,
+      autoStartNext: true,
+      spectatorsByDefault: true,
+      timerSeconds: 120,
+      lockOnTimeUp: true,
     });
   });
 
@@ -144,21 +173,7 @@ describe('RoomCommands', () => {
     model.commands.setTimerSeconds(10_000);
     model.commands.toggleLockOnTimeUp();
 
-    expect(model.view().room).toMatchObject({ timerSeconds: 600, lockOnTimeUp: false });
-  });
-
-  it('should add stories, making the first one active', async () => {
-    await start(roomFields({ moderatorUid: ME, activeStoryId: null }));
-
-    model.commands.addStory({ text: '   ', description: '' });
-    model.commands.addStory({ text: 'PAY-300 Refunds', description: ' Card refunds only ' });
-
-    expect(model.activeStory()).toMatchObject({
-      key: 'PAY-300',
-      title: 'Refunds',
-      description: 'Card refunds only',
-      order: 3,
-    });
+    expect(model.view().room).toMatchObject({ timerSeconds: 600, lockOnTimeUp: true });
   });
 
   it('should ignore moderator commands from anyone else', async () => {
@@ -170,18 +185,12 @@ describe('RoomCommands', () => {
     expect(model.view().room).toMatchObject({ revealed: false, round: 1 });
   });
 
-  it('should keep the dialog and tab choices', async () => {
+  it('should open and close the invite dialog', async () => {
     await start();
 
     model.commands.setInviteOpen(true);
-    model.commands.setAddStoryOpen(true);
-    model.commands.showTab(StoryTab.Done);
 
-    expect(model.view()).toMatchObject({
-      inviteOpen: true,
-      addStoryOpen: true,
-      storyTab: StoryTab.Done,
-    });
+    expect(model.view().inviteOpen).toBe(true);
   });
 
   it('should copy the link and say whether it worked', async () => {
@@ -241,29 +250,5 @@ describe('RoomCommands', () => {
       expect(show).toHaveBeenCalledWith(BACKUP_MESSAGES.failed, expect.anything());
     });
     expect(show).not.toHaveBeenCalledWith(ROOM_MESSAGES.actionFailed, expect.anything());
-  });
-
-  it('should confirm with a toast when a story is added from the closed dialog', async () => {
-    await start();
-    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
-
-    model.commands.addStory({ text: 'PAY-300 Refunds', description: '' });
-
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledWith('Story added: Refunds', expect.anything());
-    });
-  });
-
-  it('should leave the confirmation to the dialog when it stays open', async () => {
-    await start();
-    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
-    model.commands.setAddStoryOpen(true);
-
-    model.commands.addStory({ text: 'PAY-300 Refunds', description: '' });
-
-    await vi.waitFor(() => {
-      expect(model.view().stories.map((story) => story.title)).toContain('Refunds');
-    });
-    expect(show).not.toHaveBeenCalled();
   });
 });

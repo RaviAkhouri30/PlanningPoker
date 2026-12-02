@@ -154,10 +154,10 @@
     white-space: nowrap;
   }
 
-  &__pick {
-    min-height: 36px;
-    padding: 0 14px;
-    font-size: 13px;
+  // The status menu's row, right under its story.
+  &__menu td {
+    padding-top: 0;
+    background: t.color('surface-soft');
   }
 }
 
@@ -180,8 +180,25 @@
     color: t.color('success-text');
   }
 
-  &[data-status='skipped'] {
+  &[data-status='skipped'],
+  &[data-status='dropped'] {
     color: t.color('text-faint');
+  }
+
+  &[data-status='needs-info'],
+  &[data-status='deferred'] {
+    background: t.color('warning-wash');
+    color: t.color('warning-text');
+  }
+
+  &[data-status='blocked'] {
+    background: t.color('danger-wash');
+    color: t.color('danger-text');
+  }
+
+  &[data-status='split'] {
+    background: t.color('accent-tint');
+    color: t.color('accent-text');
   }
 }
 
@@ -250,13 +267,10 @@
       box-shadow: none;
     }
 
-    &__action {
+    &__action,
+    &__menu td {
       grid-column: 1 / -1;
       text-align: left;
-    }
-
-    &__pick {
-      width: 100%;
     }
   }
 }

@@ -49,6 +49,8 @@ export class ModeratorControlsComponent {
   public readonly skip = output();
   public readonly deckPick = output<DeckType>();
   public readonly autoRevealToggle = output();
+  /** Asked to turn starting the next story automatically on or off. */
+  public readonly autoStartToggle = output();
   /** Vote too, or only facilitate. */
   public readonly votingToggle = output();
   /** Asked for a countdown of this many seconds. */

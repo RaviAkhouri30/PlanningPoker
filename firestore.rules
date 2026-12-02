@@ -80,12 +80,18 @@ service cloud.firestore {
         && data.get('lockOnTimeUp', true) is bool;
     }
 
+    // Whether settling a story starts the next one; off when missing (rooms from before it).
+    function validAutoStart(data) {
+      return data.get('autoStartNext', false) is bool;
+    }
+
     function validNewRoom(roomId, data) {
       return data.keys().hasOnly(['name', 'code', 'moderatorUid', 'moderatorName', 'deck',
-          'autoReveal', 'spectatorsByDefault', 'activeStoryId', 'round', 'revealed',
-          'roundStartedAt', 'timerSeconds', 'lockOnTimeUp', 'createdAt'])
+          'autoReveal', 'autoStartNext', 'spectatorsByDefault', 'activeStoryId', 'round',
+          'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp', 'createdAt'])
         && data.moderatorUid == request.auth.uid
         && validTimer(data)
+        && validAutoStart(data)
         && isText(data.name, 1, 60)
         && isText(data.moderatorName, 1, 40)
         && data.code is string && data.code.matches('^[A-Z2-9]{4}-[A-Z2-9]{2}$')
@@ -112,10 +118,11 @@ service cloud.firestore {
       let sameRound = after.round == before.round
         && (after.revealed == before.revealed
           || (after.revealed == true && existsAfter(roundPath(roomId, string(before.round)))));
-      return changedOnly(['deck', 'autoReveal', 'spectatorsByDefault', 'activeStoryId', 'round',
-          'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp'])
+      return changedOnly(['deck', 'autoReveal', 'autoStartNext', 'spectatorsByDefault',
+          'activeStoryId', 'round', 'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp'])
         && (nextRound || sameRound)
         && validTimer(after)
+        && validAutoStart(after)
         && isDeck(after.deck)
         && after.autoReveal is bool
         && after.spectatorsByDefault is bool
@@ -176,7 +183,10 @@ service cloud.firestore {
           && isText(data.title, 1, 200)
           && isText(data.description, 0, 2000)
           && data.order is number
-          && data.status in ['pending', 'done', 'skipped']
+          // The statuses of story-status.enum.ts: 'done' comes from accepting a card, the rest
+          // the moderator may also set by hand.
+          && data.status in ['pending', 'done', 'skipped', 'needs-info', 'blocked', 'deferred',
+            'split', 'dropped']
           && (data.estimate == null || isText(data.estimate, 1, 8))
           && data.rounds is int && data.rounds >= 0;
       }
@@ -218,9 +228,11 @@ service cloud.firestore {
               + duration.value(room.get('timerSeconds', 60) + 2, 's');
         }
 
+        // Open only while a story is on the table: no vote before "Start voting" or after "Stop".
         function roundIsOpen() {
           let room = get(roomPath(roomId)).data;
           return round == string(room.round) && room.revealed == false
+            && room.activeStoryId != null
             && !exists(roundPath(roomId, round))
             && beforeTimeUp(room);
         }

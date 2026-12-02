@@ -10,7 +10,10 @@
         <span class="empty__icon" aria-hidden="true"
           ><app-icon [name]="cardsIcon" [size]="26"
         /></span>
-        @if (settledCount() > 0) {
+        @if (hasUpNext()) {
+          <span class="empty__title">Ready to vote</span>
+          <span class="empty__text">{{ readyText() }}</span>
+        } @else if (settledCount() > 0) {
           <span class="empty__title">Every story has an estimate</span>
           <span class="empty__text"
             >{{ settledCount() }} settled. Add another story, or wrap up.</span
@@ -25,7 +28,7 @@
             }
           </span>
         }
-        @if (isModerator()) {
+        @if (isModerator() && !hasUpNext()) {
           <button class="btn btn--primary btn--lg" type="button" (click)="addStory.emit()">
             <app-icon [name]="plusIcon" />{{ addLabel() }}
           </button>

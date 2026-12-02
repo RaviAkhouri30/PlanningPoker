@@ -1,4 +1,4 @@
-import { type Firestore, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { type Firestore, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 
 /** Documents and the batches the services commit, shared by the rules specs. */
@@ -21,6 +21,7 @@ export function room(): Record<string, unknown> {
     moderatorName: 'Alex Kim',
     deck: 'mfib',
     autoReveal: true,
+    autoStartNext: false,
     spectatorsByDefault: false,
     activeStoryId: null,
     round: 1,
@@ -76,6 +77,40 @@ export function cast(db: Firestore, uid: string, card: string, round = ROUND): P
     castAt: serverTimestamp(),
   });
   batch.update(doc(db, STORE_PATHS.participant(ROOM, uid)), { votedRound: round });
+  return batch.commit();
+}
+
+/** The write `StoriesService.add` commits: a story to estimate, with no round started. */
+export function addStory(db: Firestore, id = 's1'): Promise<void> {
+  return setDoc(doc(db, STORE_PATHS.story(ROOM, id)), story());
+}
+
+/**
+ * The batch `ModerationService.select` commits ("Start voting", or a story's Vote button), and
+ * `settle` with auto-start on: the story to estimate, on the table in a new round.
+ */
+export function startVoting(db: Firestore, round = ROUND, id = 's1'): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(doc(db, STORE_PATHS.story(ROOM, id)), { status: 'pending' });
+  batch.update(doc(db, STORE_PATHS.room(ROOM)), {
+    activeStoryId: id,
+    round,
+    revealed: false,
+    roundStartedAt: serverTimestamp(),
+  });
+  return batch.commit();
+}
+
+/** The batch `ModerationService.stop` commits ("Stop voting"): the round dropped, the story back. */
+export function stopVoting(db: Firestore, round = ROUND + 1, id = 's1'): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(doc(db, STORE_PATHS.story(ROOM, id)), { status: 'pending' });
+  batch.update(doc(db, STORE_PATHS.room(ROOM)), {
+    activeStoryId: null,
+    round,
+    revealed: false,
+    roundStartedAt: serverTimestamp(),
+  });
   return batch.commit();
 }
 

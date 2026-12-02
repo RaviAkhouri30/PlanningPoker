@@ -1,0 +1,88 @@
+<dialog
+  class="modal"
+  [appModal]="story() !== null"
+  aria-labelledby="edit-story-title"
+  (close)="closed.emit()"
+  (cancel)="closed.emit()"
+>
+  <div class="modal__head">
+    <h2 class="modal__title" id="edit-story-title">Edit story</h2>
+    <button
+      class="btn btn--icon modal__close"
+      type="button"
+      aria-label="Close"
+      (click)="closed.emit()"
+    >
+      <app-icon [name]="closeIcon" />
+    </button>
+  </div>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form__row">
+      <div class="field-group form__key">
+        <label class="field-label" for="edit-story-key">Key</label>
+        <input
+          id="edit-story-key"
+          class="field"
+          type="text"
+          formControlName="key"
+          autocomplete="off"
+          aria-describedby="edit-story-key-error"
+          [attr.aria-invalid]="form.controls.key.invalid && form.controls.key.touched"
+        />
+        @if (form.controls.key.touched && form.controls.key.errors) {
+          <span class="field-error" id="edit-story-key-error">
+            @if (form.controls.key.hasError('tooLong')) {
+              Use {{ limits.storyKey }} characters or fewer.
+            } @else {
+              Give it a key, like PAY-214.
+            }
+          </span>
+        }
+      </div>
+      <div class="field-group form__title">
+        <label class="field-label" for="edit-story-name">Story</label>
+        <!-- autofocus: the native modal puts the cursor here instead of on the close button. -->
+        <input
+          id="edit-story-name"
+          class="field"
+          type="text"
+          formControlName="title"
+          autocomplete="off"
+          autofocus
+          aria-describedby="edit-story-name-error"
+          [attr.aria-invalid]="form.controls.title.invalid && form.controls.title.touched"
+        />
+        @if (form.controls.title.touched && form.controls.title.errors) {
+          <span class="field-error" id="edit-story-name-error">
+            @if (form.controls.title.hasError('tooLong')) {
+              Use {{ limits.storyTitle }} characters or fewer.
+            } @else {
+              Type what the team will estimate.
+            }
+          </span>
+        }
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="edit-story-notes"
+        >Notes <span class="form__optional">(optional)</span></label
+      >
+      <textarea
+        id="edit-story-notes"
+        class="field form__notes"
+        rows="3"
+        formControlName="description"
+        aria-describedby="edit-story-notes-error"
+      ></textarea>
+      @if (form.controls.description.touched && form.controls.description.errors) {
+        <span class="field-error" id="edit-story-notes-error">
+          Use {{ limits.storyDescription }} characters or fewer.
+        </span>
+      }
+    </div>
+    <div class="form__actions">
+      <button class="btn" type="button" (click)="closed.emit()">Cancel</button>
+      <button class="btn btn--primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
