@@ -29,6 +29,11 @@ export class RoomPage extends BasePage {
   public readonly shorterButton: Locator;
   public readonly countdownValue: Locator;
   public readonly lockSwitch: Locator;
+  public readonly autoStartSwitch: Locator;
+  public readonly startVotingButton: Locator;
+  public readonly stopVotingButton: Locator;
+  public readonly editDialog: Locator;
+  public readonly deleteDialog: Locator;
   public readonly customEstimateField: Locator;
   public readonly setEstimateButton: Locator;
   protected readonly path: string;
@@ -67,6 +72,11 @@ export class RoomPage extends BasePage {
     this.shorterButton = page.getByRole('button', { name: '30 seconds shorter' });
     this.countdownValue = page.getByRole('group', { name: 'Countdown' });
     this.lockSwitch = page.getByRole('switch', { name: 'Lock voting at time up' });
+    this.autoStartSwitch = page.getByRole('switch', { name: 'Auto-start next story' });
+    this.startVotingButton = page.getByRole('button', { name: 'Start voting' });
+    this.stopVotingButton = page.getByRole('button', { name: 'Stop voting' });
+    this.editDialog = page.getByRole('dialog', { name: 'Edit story' });
+    this.deleteDialog = page.getByRole('alertdialog', { name: /^Delete / });
     this.customEstimateField = this.results.getByLabel('Or settle on another value');
     this.setEstimateButton = this.results.getByRole('button', { name: 'Set estimate' });
   }
@@ -83,6 +93,30 @@ export class RoomPage extends BasePage {
     await this.newStoryField.fill(text);
     await this.addStoryButton.click();
     await this.storyDialog.waitFor({ state: 'hidden' });
+  }
+
+  /** "Start voting" on the story up next, and waits for the round to open. */
+  public async startVoting(): Promise<void> {
+    await this.startVotingButton.click();
+    await this.stopVotingButton.waitFor();
+  }
+
+  /** The stories table's row for the story titled `title`. */
+  public storyRow(title: string): Locator {
+    // A string name matches part of the row's text: the key, status and estimate are in it too.
+    // The story's status menu is a row of its own (a group of buttons), so it is left out.
+    return this.storiesTable
+      .getByRole('row', { name: title })
+      .filter({ hasNot: this.page.getByRole('group') });
+  }
+
+  /** Sets a story's status from its ⋮ menu. */
+  public async setStatus(title: string, status: string): Promise<void> {
+    await this.storiesTable.getByRole('button', { name: `Change status: ${title}` }).click();
+    await this.storiesTable
+      .getByRole('group', { name: `Status of ${title}` })
+      .getByRole('button', { name: status, exact: true })
+      .click();
   }
 
   /** The button that plays `card`. */

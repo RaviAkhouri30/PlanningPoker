@@ -58,6 +58,11 @@ $palette: (
   'success': #12a06a,
   'success-text': #0e7a52,
   'success-wash': #e8f7f0,
+  // Navigation that must stand apart from the accent (the room's "My rooms"): white on it is
+  // 5.6:1 (WCAG AA).
+  'teal': #0e7a52,
+  'teal-hover': #0b6644,
+  'on-teal': #ffffff,
   // Destructive buttons ("Close" in the add-story dialog): white text passes AA on both.
   'danger': #d33a31,
   'danger-hover': #b52f27,
@@ -125,6 +130,10 @@ $palette-dark: (
   'on-contrast': #111318,
   'success-text': #3ccf92,
   'success-wash': #13291f,
+  // Lighter on the dark page, with dark text: 9:1.
+  'teal': #3ccf92,
+  'teal-hover': #5bdba6,
+  'on-teal': #0e1015,
   'warning-wash': #2f2410,
   'warning-text': #ffc670,
   'danger-wash': #3a1716,

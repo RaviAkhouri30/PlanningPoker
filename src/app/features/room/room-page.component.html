@@ -9,16 +9,20 @@
         [timerPhase]="model.countdown.phase()"
         [canAddStory]="model.isModerator()"
         (invite)="model.commands.setInviteOpen(true)"
-        (addStory)="model.commands.setAddStoryOpen(true)"
+        (addStory)="model.storyCommands.setAddStoryOpen(true)"
         (tourStart)="model.tour.start()"
       />
       <div class="layout">
         <main class="layout__main">
-          @if (model.activeStory(); as story) {
+          @if (model.upNext(); as story) {
             <app-story-header
               [story]="story"
               [stories]="model.view().stories"
               [deckLabel]="room.deck.label"
+              [voting]="model.activeStory() !== null"
+              [canControl]="model.isModerator()"
+              (startVoting)="model.storyCommands.startVoting()"
+              (stopVoting)="model.storyCommands.stopVoting()"
             />
           } @else {
             <!-- No story yet: the page still has its main heading, for screen-reader navigation. -->
@@ -29,6 +33,7 @@
               [attr.data-tour]="targets.Table"
               [seats]="model.tableSeats()"
               [hasStory]="model.activeStory() !== null"
+              [hasUpNext]="model.upNext() !== null"
               [settledCount]="counts().done"
               [revealed]="room.revealed"
               [autoReveal]="room.autoReveal"
@@ -38,7 +43,7 @@
               (reveal)="model.commands.reveal()"
               (accept)="model.commands.accept($event)"
               (voteAgain)="model.commands.voteAgain()"
-              (addStory)="model.commands.setAddStoryOpen(true)"
+              (addStory)="model.storyCommands.setAddStoryOpen(true)"
             >
               @if (!room.revealed) {
                 <app-card-deck
@@ -59,9 +64,14 @@
             [tab]="model.view().storyTab"
             [activeId]="room.activeStoryId"
             [isModerator]="model.isModerator()"
-            (tabPick)="model.commands.showTab($event)"
-            (storyPick)="model.commands.select($event)"
-            (addStory)="model.commands.setAddStoryOpen(true)"
+            [statusMenuId]="model.view().statusMenuStoryId"
+            (tabPick)="model.storyCommands.showTab($event)"
+            (storyPick)="model.storyCommands.select($event)"
+            (storyEdit)="model.storyCommands.edit($event)"
+            (storyDelete)="model.storyCommands.askToDelete($event)"
+            (statusMenuToggle)="model.storyCommands.toggleStatusMenu($event)"
+            (statusPick)="model.storyCommands.setStatus($event.story, $event.status)"
+            (addStory)="model.storyCommands.setAddStoryOpen(true)"
             (downloadCsv)="model.commands.downloadCsv()"
           />
         </main>
@@ -80,6 +90,7 @@
               (skip)="model.commands.skip()"
               (deckPick)="model.commands.setDeck($event)"
               (autoRevealToggle)="model.commands.toggleAutoReveal()"
+              (autoStartToggle)="model.commands.toggleAutoStartNext()"
               (votingToggle)="model.commands.toggleVoting()"
               (timerChange)="model.commands.setTimerSeconds($event)"
               (lockToggle)="model.commands.toggleLockOnTimeUp()"
@@ -106,8 +117,18 @@
       @if (model.isModerator()) {
         <app-add-story-dialog
           [open]="model.view().addStoryOpen"
-          (closed)="model.commands.setAddStoryOpen(false)"
-          (add)="model.commands.addStory($event)"
+          (closed)="model.storyCommands.setAddStoryOpen(false)"
+          (add)="model.storyCommands.addStory($event)"
+        />
+        <app-edit-story-dialog
+          [story]="editing()"
+          (closed)="model.storyCommands.edit(null)"
+          (save)="model.storyCommands.saveStory($event)"
+        />
+        <app-delete-story-dialog
+          [story]="deleting()"
+          (closed)="model.storyCommands.askToDelete(null)"
+          (confirmDelete)="model.storyCommands.confirmDelete()"
         />
       }
       @if (model.tour.progress(); as tour) {

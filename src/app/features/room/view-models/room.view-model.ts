@@ -49,6 +49,7 @@ import { JoinNotices } from './join-notices';
 import { RoomCommands } from './room-commands';
 import { RoomTour } from './room-tour';
 import { RoundCountdown } from './round-countdown';
+import { StoryCommands } from './story-commands';
 
 /** One write the page asked for, run in order with the others. */
 export interface IRoomAction {
@@ -102,6 +103,10 @@ export class RoomViewModel extends ViewModel<IRoomState> {
 
   /** Every write the page offers, bound to this view model's state. */
   public readonly commands: RoomCommands;
+  /** The story list and voting rounds: add, edit, delete, status, Start and Stop voting. */
+  public readonly storyCommands: StoryCommands;
+  /** The story the header shows: on the table, or the next one "Start voting" opens. */
+  public readonly upNext = computed(() => RoomView.upNext(this.view()));
 
   /** The guided tour. */
   public readonly tour: RoomTour;
@@ -126,9 +131,11 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   public constructor() {
     super();
     this.setData(LOADING_ROOM);
-    this.commands = new RoomCommands(this, (action) => {
+    const queue = (action: IRoomAction): void => {
       this.actions.next(action);
-    });
+    };
+    this.commands = new RoomCommands(this, queue);
+    this.storyCommands = new StoryCommands(this, queue);
     this.tour = new RoomTour(this);
   }
 

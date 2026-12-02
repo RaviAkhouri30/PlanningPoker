@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] — 2026-12-01
+
+### Added
+
+- **Start voting / Stop voting**: one large button in the story header. Adding stories never starts
+  a vote, so the moderator can add the whole session first. Stop voting cancels the round: the
+  cards played are dropped unseen and the story goes back to "To estimate".
+- **Auto-start next story** switch in the moderator controls, off by default: when on, accepting
+  or skipping a story opens a round on the next one to estimate. The first story always waits for
+  Start voting.
+- **Edit**, **Delete** (asks first) and a **⋮ status menu** on every story. Statuses set by hand:
+  To estimate, Needs info, Blocked, Deferred, Split, Skipped and Dropped.
+- The moderator's room settings (deck, auto-reveal, auto-start, join role, countdown and its lock)
+  are remembered in this browser and used for their next room.
+
+### Changed
+
+- Accepting or skipping a story no longer starts the next one unless auto-start is on.
+- **Lock voting at time up** is off for new rooms.
+- The header's **My rooms** button is teal, so it stands apart from Invite (AA contrast in both
+  themes).
+- The room tour mentions Start voting, the lock and the ⋮ menu, and shows once more.
+
+### Security
+
+- `firestore.rules`: votes are refused while no story is on the table; the new statuses and
+  `autoStartNext` are validated. **Deploy the rules before the site** (see AIDLC 0012 operations).
+
 ## [1.11.0] — 2026-12-01
 
 ### Added

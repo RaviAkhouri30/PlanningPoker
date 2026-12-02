@@ -49,6 +49,7 @@ test.describe('My rooms', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 =Save cards');
+    await room.startVoting();
     await room.card('5').click();
     await room.acceptButton('5').click();
 

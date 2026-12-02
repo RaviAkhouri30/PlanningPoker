@@ -16,6 +16,12 @@ export class Room {
   public readonly deckType: DeckType;
   public readonly autoReveal: boolean;
   public readonly spectatorsByDefault: boolean;
+  /**
+   * Whether accepting or skipping a story opens a round on the next one to estimate. Off unless
+   * the moderator turns it on (rooms from before the setting have none); the first story always
+   * waits for "Start voting".
+   */
+  public readonly autoStartNext: boolean;
   public readonly activeStoryId: string | null;
   /** Grows by one on every new round; votes are stored per round. */
   public readonly round: number;
@@ -45,6 +51,7 @@ export class Room {
     this.deckType = FieldReader.oneOf(fields, 'deck', DECK_TYPES, DEFAULT_DECK);
     this.autoReveal = FieldReader.flag(fields, 'autoReveal', true);
     this.spectatorsByDefault = FieldReader.flag(fields, 'spectatorsByDefault');
+    this.autoStartNext = FieldReader.flag(fields, 'autoStartNext');
     this.activeStoryId = FieldReader.textOrNull(fields, 'activeStoryId');
     this.round = FieldReader.number(fields, 'round', 1);
     this.revealed = FieldReader.flag(fields, 'revealed');

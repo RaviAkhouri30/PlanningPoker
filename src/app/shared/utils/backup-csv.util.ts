@@ -1,3 +1,4 @@
+import { STORY_STATUS_LABELS } from '@shared/constants/story-status.constants';
 import { StoryStatus } from '@shared/enums/story-status.enum';
 import { type IRoomBackup } from '@shared/interfaces/i-room-backup';
 
@@ -16,10 +17,10 @@ const STORY_COLUMNS = [
   'Estimate',
   'Rounds',
 ] as const;
+// Backups have always said "Not estimated" for a story still to vote on; kept for old files.
 const STATUS_LABELS: ReadonlyMap<StoryStatus, string> = new Map([
+  ...STORY_STATUS_LABELS,
   [StoryStatus.Pending, 'Not estimated'],
-  [StoryStatus.Done, 'Estimated'],
-  [StoryStatus.Skipped, 'Skipped'],
 ]);
 /** The column for a vote whose voter has since left the room. */
 const FORMER_MEMBER = 'Former member';

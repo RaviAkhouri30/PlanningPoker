@@ -3,7 +3,6 @@ import { type Observable, defer, map, retry, take } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import { IRealtimeStore, SERVER_TIME, type StoreWrite } from '@core/interfaces/i-realtime-store';
 import { RANDOM } from '@core/tokens/random.token';
-import { DEFAULT_DECK } from '@shared/constants/decks.constants';
 import { DEFAULT_ROOM_NAME, ROOM_CREATE_ATTEMPTS } from '@shared/constants/room.constants';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 import { type ISeatProfile } from '@shared/interfaces/i-seat-profile';
@@ -11,7 +10,7 @@ import { Room } from '@shared/models/room.model';
 import { FieldReader } from '@shared/utils/fields.util';
 import { createRoomCode, createRoomId } from '@shared/utils/room-id.util';
 import { participantFields } from './participant-fields';
-import { TIMER_LIMITS } from '@shared/constants/timer.constants';
+import { RoomDefaultsService } from './room-defaults.service';
 
 /** A room to create, and its moderator's seat. */
 export interface INewRoom {
@@ -29,6 +28,7 @@ export interface INewRoom {
 export class RoomsService {
   private readonly store = inject(IRealtimeStore);
   private readonly random = inject(RANDOM);
+  private readonly defaults = inject(RoomDefaultsService);
 
   /**
    * @param roomId The room.
@@ -41,7 +41,8 @@ export class RoomsService {
   }
 
   /**
-   * Creates the room, its code and the moderator's seat in one commit.
+   * Creates the room, its code and the moderator's seat in one commit. The room starts with the
+   * settings this browser's moderator last chose (`RoomDefaultsService`).
    * @param room What to create.
    * @returns The new room's id, once.
    */
@@ -78,15 +79,12 @@ export class RoomsService {
           code,
           moderatorUid: room.moderatorUid,
           moderatorName: room.moderator.displayName,
-          deck: DEFAULT_DECK,
-          autoReveal: true,
-          spectatorsByDefault: false,
+          // The settings this browser's moderator last chose; IRoomDefaults uses the room's names.
+          ...this.defaults.read(),
           activeStoryId: null,
           round: 1,
           revealed: false,
           roundStartedAt: SERVER_TIME,
-          timerSeconds: TIMER_LIMITS.defaultSeconds,
-          lockOnTimeUp: true,
           createdAt: SERVER_TIME,
         },
       },

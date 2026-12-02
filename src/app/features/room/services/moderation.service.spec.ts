@@ -9,7 +9,8 @@ import {
   testBackendProviders,
 } from '@shared/testing/test-backend';
 import { aRoom, aStory, storyFields } from '../testing/room-fixtures';
-import { ModerationService, activationWrites } from './moderation.service';
+import { StoryStatus } from '@shared/enums/story-status.enum';
+import { ModerationService } from './moderation.service';
 
 describe('ModerationService', () => {
   let moderation: ModerationService;
@@ -51,17 +52,23 @@ describe('ModerationService', () => {
     });
   });
 
-  it('should accept an estimate and move to the next story', async () => {
-    await run(moderation.settle(room, aStory('s1'), '5', aStory('s2')));
+  it('should accept an estimate and clear the table, without starting the next story', async () => {
+    await run(moderation.settle(room, aStory('s1'), '5', null));
 
     await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({
       status: 'done',
       estimate: '5',
     });
+    await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 4, activeStoryId: null });
+  });
+
+  it('should open a round on the next story when the room starts it automatically', async () => {
+    await run(moderation.settle(room, aStory('s1'), '5', aStory('s2')));
+
     await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 4, activeStoryId: 's2' });
   });
 
-  it('should skip a story and clear the active one when none is left', async () => {
+  it('should skip a story and clear the table', async () => {
     await run(moderation.settle(room, aStory('s1'), null, null));
 
     await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({
@@ -82,6 +89,7 @@ describe('ModerationService', () => {
     await run(moderation.setDeck(room, DeckType.TShirt));
     await run(moderation.setAutoReveal(room, false));
     await run(moderation.setSpectatorsByDefault(room, true));
+    await run(moderation.setAutoStartNext(room, true));
     await run(moderation.resetTimer(room));
 
     await expect(stored('rooms/r1')).resolves.toMatchObject({
@@ -89,17 +97,50 @@ describe('ModerationService', () => {
       round: 4,
       autoReveal: false,
       spectatorsByDefault: true,
+      autoStartNext: true,
       roundStartedAt: TEST_NOW,
     });
   });
 
-  it('should make a new story the active one', () => {
-    const [write] = activationWrites(room, 's9');
+  it('should stop voting: drop the round and put the story back to estimate', async () => {
+    await run(moderation.stop(room, aStory('s1', { status: StoryStatus.Done })));
 
-    expect(write?.path).toBe('rooms/r1');
-    expect(write && 'fields' in write ? write.fields : null).toMatchObject({
-      activeStoryId: 's9',
+    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'pending' });
+    await expect(stored('rooms/r1')).resolves.toMatchObject({
       round: 4,
+      revealed: false,
+      activeStoryId: null,
     });
+  });
+
+  it('should set a status by hand and clear the estimate when the story is not on the table', async () => {
+    await run(moderation.setStatus(room, aStory('s2'), StoryStatus.Blocked));
+
+    await expect(stored('rooms/r1/stories/s2')).resolves.toMatchObject({
+      status: 'blocked',
+      estimate: null,
+    });
+    await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 3, activeStoryId: 's1' });
+  });
+
+  it('should end the round when the story on the table gets a status by hand', async () => {
+    await run(moderation.setStatus(room, aStory('s1'), StoryStatus.NeedsInfo));
+
+    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'needs-info' });
+    await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 4, activeStoryId: null });
+  });
+
+  it('should delete a story that is not on the table and leave the round alone', async () => {
+    await run(moderation.remove(room, aStory('s2')));
+
+    await expect(stored('rooms/r1/stories/s2')).resolves.toBeNull();
+    await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 3, activeStoryId: 's1' });
+  });
+
+  it('should end the round when the story on the table is deleted', async () => {
+    await run(moderation.remove(room, aStory('s1')));
+
+    await expect(stored('rooms/r1/stories/s1')).resolves.toBeNull();
+    await expect(stored('rooms/r1')).resolves.toMatchObject({ round: 4, activeStoryId: null });
   });
 });

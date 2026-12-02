@@ -61,14 +61,19 @@ classDiagram
   ViewModel <|-- JoinViewModel
   ViewModel <|-- RoomViewModel
   RoomViewModel *-- RoomCommands
+  RoomViewModel *-- StoryCommands
   RoomViewModel *-- RoomTour
   RoomTour ..> IPreferenceStore : seen once per browser
   RoomViewModel ..> RoomView : builds seats, stats
   RoomViewModel ..> IServerClock : countdown on server time
   RoomCommands ..> ModerationService
   RoomCommands ..> VotesService
-  RoomCommands ..> StoriesService
+  RoomCommands ..> RoomDefaultsService : remembers settings
   RoomCommands ..> RoomBackupService : Download CSV
+  StoryCommands ..> ModerationService : start, stop, status, delete
+  StoryCommands ..> StoriesService : add, edit
+  RoomsService ..> RoomDefaultsService : a new room's settings
+  RoomDefaultsService ..> IPreferenceStore
   ViewModel <|-- MyRoomsViewModel
   MyRoomsViewModel ..> RoomBackupService : Back up
   RoomBackupService ..> RoomBackupReader : one read per room
@@ -85,5 +90,5 @@ classDiagram
 
 - `RoomViewModel` combines the live streams into one `IRoomState`; `RoomView` turns that state into
   seats, players, results and the next story with pure functions.
-- `RoomCommands` runs every user action through one `concatMap` queue, so writes keep their order,
-  and re-checks the moderator role when the action runs.
+- `RoomCommands` and `StoryCommands` (the story list and Start / Stop voting) share one `concatMap` queue, so writes keep their order,
+  and each re-checks the moderator role when its action runs.

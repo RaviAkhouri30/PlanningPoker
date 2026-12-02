@@ -6,3 +6,6 @@ export const ROOMS_STORAGE_KEY = 'planning-poker.rooms';
 
 /** My rooms keeps the most recent rooms only, so the saved list stays small. */
 export const MAX_SAVED_ROOMS = 50;
+
+/** Where the moderator's room settings are kept in this browser, for the next room (JSON). */
+export const ROOM_DEFAULTS_STORAGE_KEY = 'planning-poker.room-defaults';
