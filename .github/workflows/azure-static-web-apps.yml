@@ -1,9 +1,11 @@
 name: Azure Static Web Apps CI/CD
 
-# Needs the FIREBASE_* repository secrets and the Static Web App's deployment token, which Azure
+# Needs the FIREBASE_* repository secrets (FIREBASE_SERVICE_ACCOUNT deploys the Firestore rules on a
+# push to main, ADR-0013) and the Static Web App's deployment token, which Azure
 # stored as AZURE_STATIC_WEB_APPS_API_TOKEN_BRAVE_POND_019AB0610 when the app (brave-pond-019ab0610)
 # was created. Azure's own generated workflow was removed: its Oryx build has a Node version that
-# Angular 22 rejects, and it doesn't write runtime-config.js. This file is the only deploy.
+# Angular 22 rejects, and it doesn't write runtime-config.js. This file is the only site deploy;
+# firestore-rules.yml deploys the rules alone, by hand.
 on:
   push:
     branches:
@@ -64,6 +66,15 @@ jobs:
           # Optional: App Check reCAPTCHA Enterprise site key. The script writes it only when set,
           # so a repo without the secret still deploys (App Check stays off). See ADR-0012.
           FIREBASE_APP_CHECK_SITE_KEY: ${{ secrets.FIREBASE_APP_CHECK_SITE_KEY }}
+      # Rules before the site, every merge to main: the new site may write fields the old rules
+      # refuse (1.12.0 did). Only after the rules tests above pass, and never from a pull request,
+      # whose preview site shares the live Firebase project. Skips with a warning until the
+      # FIREBASE_SERVICE_ACCOUNT secret exists; once it does, a failed deploy stops the site deploy.
+      - name: Deploy Firestore rules
+        if: github.event_name == 'push'
+        run: scripts/deploy-rules-ci.sh --optional
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - name: Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1

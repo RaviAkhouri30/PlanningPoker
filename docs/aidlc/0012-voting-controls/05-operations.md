@@ -9,7 +9,8 @@
   with a Firebase login. Room creation could fail in the gap between the two; the owner confirmed
   the live site works once the rules were published.
 - Lesson: the site deploys on every merge, so a release with a rules change needs the rules
-  published **before** merging (or a CI step that deploys them).
+  published **before** merging. Since 1.12.1 CI does this: the rules deploy before the site on
+  every merge (ADR-0013).
 - **Rules change**: deploy `firestore.rules` with the site (`npm run deploy:rules`, owner only).
   Order matters: deploy the rules **first**. The new client writes `autoStartNext` on room
   creation and the new statuses, which the old rules refuse ("missing or insufficient
