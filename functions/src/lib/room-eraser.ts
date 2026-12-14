@@ -77,6 +77,6 @@ function eraseVote(vote: DocumentReference, before: number): Observable<unknown>
 /** @returns A stored timestamp in ms since the epoch; 0 when it is missing or something else. */
 export function millisOf(value: unknown): number {
   return typeof value === 'object' && value !== null && 'toMillis' in value
-    ? Number((value as { toMillis: () => number }).toMillis())
+    ? (value as { toMillis: () => number }).toMillis()
     : 0;
 }

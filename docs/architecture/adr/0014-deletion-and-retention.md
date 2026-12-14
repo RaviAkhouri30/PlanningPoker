@@ -50,5 +50,6 @@ no new field or migration is needed. The two triggers retry on failure and are s
 - A second deployable, `npm run deploy:functions`, by hand. CI deploys the rules on every push to
   `main` (ADR-0013), so **deploy the functions before pushing**, or a deleted room leaves its
   contents behind.
+- At most 5 copies of each function run at once (`MAX_INSTANCES`), which bounds their cost.
 - The region must match the database's location, or the triggers can't be deployed.
 - `functions/` is a Node entry point like `api/`: it returns Promises to the runtime in one place.

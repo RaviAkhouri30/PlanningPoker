@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { logger } from 'firebase-functions';
+import { logger, setGlobalOptions } from 'firebase-functions';
 import { onDocumentDeleted } from 'firebase-functions/firestore';
 import { onSchedule } from 'firebase-functions/scheduler';
 import { type Observable, forkJoin, ignoreElements, lastValueFrom, tap } from 'rxjs';
@@ -9,6 +9,7 @@ import {
   CLEANUP_SCHEDULE,
   CLEANUP_TIMEOUT_SECONDS,
   CLEANUP_TIME_ZONE,
+  MAX_INSTANCES,
   REGION,
   inactiveSince,
 } from './lib/cleanup.constants.js';
@@ -17,6 +18,7 @@ import { deleteInactiveRooms } from './lib/inactive-rooms.js';
 import { eraseRoom, eraseVotes } from './lib/room-eraser.js';
 
 initializeApp();
+setGlobalOptions({ maxInstances: MAX_INSTANCES });
 
 /** The runtime wants a Promise (CLAUDE.md §7 exception); this is the only place that leaves RxJS. */
 function finished(work$: Observable<unknown>): Promise<void> {

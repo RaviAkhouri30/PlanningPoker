@@ -14,6 +14,12 @@ export const CLEANUP_TIMEOUT_SECONDS = 540;
 /** Months without use before rooms and guest accounts are deleted; the privacy policy says so. */
 export const INACTIVE_MONTHS = 12;
 
+/**
+ * The most copies of each function that run at once. Bounds the bill if something goes wrong;
+ * a burst of deletions waits its turn instead.
+ */
+export const MAX_INSTANCES = 5;
+
 /** How many rooms, rounds or pages are worked on at once. */
 export const CONCURRENCY = 10;
 

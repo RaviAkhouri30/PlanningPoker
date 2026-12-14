@@ -26,7 +26,9 @@ export async function clear(db: Firestore): Promise<void> {
 export async function paths(db: Firestore): Promise<string[]> {
   const groups = ['rooms', 'roomCodes', 'participants', 'stories', 'rounds', 'votes'];
   const found = await Promise.all(groups.map((group) => db.collectionGroup(group).get()));
-  return found.flatMap((group) => group.docs.map((item) => item.ref.path)).sort();
+  return found
+    .flatMap((group) => group.docs.map((item) => item.ref.path))
+    .sort((a, b) => a.localeCompare(b));
 }
 
 /** A room used at `usedAt`: two people, a story, a revealed round 1 and an unrevealed round 2. */

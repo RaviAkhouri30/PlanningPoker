@@ -173,6 +173,7 @@
               "e2e/**/*.ts",
               "tests/**/*.ts",
               "api/src/**/*.ts",
+              "functions/src/**/*.ts",
               "scripts/**/*.mjs"
             ]
           }
