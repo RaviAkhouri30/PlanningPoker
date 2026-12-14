@@ -35,9 +35,11 @@ export abstract class BasePage {
       .first();
   }
 
-  /** Waits for the current page to load and its fonts to be ready. */
+  /** Waits for the current page to load, its lazily loaded route to render and its fonts. */
   public async settle(): Promise<void> {
     await this.page.waitForLoadState('load');
+    // `load` can come before the route's chunk has rendered, and axe would then scan a blank page.
+    await this.page.locator('h1').first().waitFor();
     await this.page.evaluate(async () => document.fonts.ready);
   }
 }

@@ -19,6 +19,9 @@ test.describe('Room flow', () => {
 
     await room.addStory('PAY-214 Save cards for later');
     await expect(room.storyTitle).toHaveText('Save cards for later');
+    // Adding a story never starts a vote: the moderator does.
+    await expect(room.card('5')).toBeDisabled();
+    await room.startVoting();
     expect((await axe().analyze()).violations).toEqual([]);
 
     // Auto-reveal is on by default: the cards flip once everyone has voted.
@@ -28,6 +31,7 @@ test.describe('Room flow', () => {
 
     await room.acceptButton('5').click();
     await expect(room.results).toBeHidden();
+    await expect(page.getByText('Every story has an estimate')).toBeVisible();
   });
 
   test('should settle on an estimate the moderator types after the discussion', async ({
@@ -40,6 +44,7 @@ test.describe('Room flow', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
+    await room.startVoting();
     await room.card('5').click();
     await expect(room.results).toBeVisible();
     expect((await axe().analyze()).violations).toEqual([]);
@@ -166,6 +171,7 @@ test.describe('Room flow', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
+    await room.startVoting();
 
     await expect(page.getByText('You are facilitating. The players vote.')).toBeVisible();
     await expect(room.card('5')).toBeDisabled();

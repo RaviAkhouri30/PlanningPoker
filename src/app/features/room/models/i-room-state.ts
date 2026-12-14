@@ -37,6 +37,12 @@ export interface IRoomState {
   readonly inviteOpen: boolean;
   /** The moderator's "Add a story" dialog. */
   readonly addStoryOpen: boolean;
+  /** The story whose edit dialog is open, or `null`. */
+  readonly editingStoryId: string | null;
+  /** The story the moderator asked to delete, waiting for their confirmation, or `null`. */
+  readonly deletingStoryId: string | null;
+  /** The story whose status menu is open, or `null`. */
+  readonly statusMenuStoryId: string | null;
   readonly storyTab: StoryTab;
   /** The guided tour's current step (0-based), or `null` when it's closed. */
   readonly tourStep: number | null;
@@ -56,6 +62,9 @@ export const LOADING_ROOM: IRoomState = {
   roundVotes: NO_VOTES,
   inviteOpen: false,
   addStoryOpen: false,
+  editingStoryId: null,
+  deletingStoryId: null,
+  statusMenuStoryId: null,
   storyTab: StoryTab.Active,
   tourStep: null,
 };

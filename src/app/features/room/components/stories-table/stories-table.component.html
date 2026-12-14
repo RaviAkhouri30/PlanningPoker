@@ -77,19 +77,29 @@
             <td class="grid__rounds" data-label="Rounds">{{ row.story.rounds }}</td>
             @if (isModerator()) {
               <td class="grid__action">
-                @if (row.pickLabel; as pickLabel) {
-                  <button
-                    class="btn grid__pick"
-                    type="button"
-                    [attr.aria-label]="pickLabel + ': ' + row.story.title"
-                    (click)="storyPick.emit(row.story)"
-                  >
-                    {{ pickLabel }}
-                  </button>
-                }
+                <app-story-actions
+                  [row]="row"
+                  [menuOpen]="statusMenuId() === row.story.id"
+                  [menuId]="menuIdPrefix + row.story.id"
+                  (pick)="storyPick.emit(row.story)"
+                  (edit)="storyEdit.emit(row.story)"
+                  (remove)="storyDelete.emit(row.story)"
+                  (menuToggle)="statusMenuToggle.emit(row.story)"
+                />
               </td>
             }
           </tr>
+          @if (isModerator() && statusMenuId() === row.story.id) {
+            <tr class="grid__menu" [id]="menuIdPrefix + row.story.id">
+              <td [attr.colspan]="columnCount">
+                <app-story-status-menu
+                  [story]="row.story"
+                  (statusPick)="statusPick.emit({ story: row.story, status: $event })"
+                  (menuClose)="statusMenuToggle.emit(row.story)"
+                />
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>

@@ -51,8 +51,9 @@ npm run test:rules     # firestore.rules tests on the emulator (needs Java)
 npm run test:functions # the Firebase functions on the emulators, fails below 90% (`npm --prefix functions ci` once)
 npm run e2e            # Playwright on the Fake backend: desktop, tablet, mobile (e2e:install once)
 npm run e2e:firebase   # two-browser journey against the emulators, 3 viewports (needs Java)
-npm run deploy:rules   # deploy firestore.rules + indexes (only with the owner's OK: real project)
-npm run deploy:functions # deploy functions/ (only with the owner's OK; before deploy:rules, ADR-0014)
+npm run deploy:rules   # deploy firestore.rules + indexes (only with the owner's OK: real project;
+                       # CI also deploys them on every merge to main, before the site: ADR-0013)
+npm run deploy:functions # deploy functions/ (only with the owner's OK; before pushing main, ADR-0014)
 npm run sonar          # SonarQube scan (needs SONAR_HOST_URL and SONAR_TOKEN env vars)
 npm run check:diagrams # render every Mermaid diagram in the Markdown, fail on a broken one
 npm run verify         # format:check + lint + check:diagrams + typecheck + test:coverage + test:api + build
@@ -104,6 +105,7 @@ serves as the DI token. A **factory** (`core/factories`) picks the adapter from
 | `IClipboardService` | `BrowserClipboardService`, `FakeClipboardService`| `copy(text)`                                                            |
 | `IPreferenceStore`  | `BrowserPreferenceStore`, `FakePreferenceStore`  | `read(key)`, `write(key, value)`: per-browser settings, never throw     |
 | `IFileSaver`        | `BrowserFileSaver`, `FakeFileSaver`              | `save(file)`: hands a generated file (a CSV backup) to the browser      |
+| `IServerClock`      | `BrowserServerClock`, `FakeServerClock`          | `offset()`: server clock minus device clock, once (`/api/health`), never errors |
 
 - The Firebase SDK is loaded lazily through the `*_GATEWAY_LOADER` tokens, so the landing page
   never downloads it.

@@ -1,0 +1,38 @@
+@use 'tokens' as t;
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+
+  &__pick {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    color: t.color('text-muted');
+
+    &--danger:hover {
+      color: t.color('danger-text');
+      border-color: t.color('danger');
+    }
+  }
+}
+
+// Phones: the vote button takes the row's width, the icons sit at its end.
+@media (max-width: 620px) {
+  :host,
+  .actions {
+    display: flex;
+  }
+
+  .actions__pick {
+    flex: 1 1 auto;
+  }
+}

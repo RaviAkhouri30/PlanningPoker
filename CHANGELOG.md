@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
 - **Accept the terms first.** Creating a room, joining by code and opening a room link ask to accept
   the terms and privacy policy. Nobody is signed in as a guest, and no Google service loads, before
   that. Asked once per browser, and again when the terms change.
-- **A warning when adding stories** to keep them free of confidential information.
+- **A warning when adding or editing stories** to keep them free of confidential information.
 - Rooms and guest accounts nobody has used for 12 months are deleted every day (ADR-0014).
 
 ### Changed
@@ -28,6 +28,63 @@ All notable changes to this project are documented here. The format follows
 
 - Fonts are served from our own site instead of Google's, so opening the site no longer sends a
   visitor's IP address to Google.
+
+## [1.12.1] — 2026-12-02
+
+### Changed
+
+- CI deploys `firestore.rules` and the indexes on every merge to `main`, after the rules tests and
+  **before** the site, so the site never runs ahead of its rules (ADR-0013). A new **Deploy
+  Firestore rules** workflow deploys them on demand, from the Actions tab or the GitHub mobile app.
+  Both need the `FIREBASE_SERVICE_ACCOUNT` secret; until it is added, the site workflow skips the
+  rules with a warning.
+
+## [1.12.0] — 2026-12-01
+
+### Added
+
+- **Start voting / Stop voting**: one large button in the story header. Adding stories never starts
+  a vote, so the moderator can add the whole session first. Stop voting cancels the round: the
+  cards played are dropped unseen and the story goes back to "To estimate".
+- **Auto-start next story** switch in the moderator controls, off by default: when on, accepting
+  or skipping a story opens a round on the next one to estimate. The first story always waits for
+  Start voting.
+- **Edit**, **Delete** (asks first) and a **⋮ status menu** on every story. Statuses set by hand:
+  To estimate, Needs info, Blocked, Deferred, Split, Skipped and Dropped.
+- The moderator's room settings (deck, auto-reveal, auto-start, join role, countdown and its lock)
+  are remembered in this browser and used for their next room.
+
+### Changed
+
+- Accepting or skipping a story no longer starts the next one unless auto-start is on.
+- **Lock voting at time up** is off for new rooms.
+- The header's **My rooms** button is teal, so it stands apart from Invite (AA contrast in both
+  themes).
+- The room tour mentions Start voting, the lock and the ⋮ menu, and shows once more.
+
+### Security
+
+- `firestore.rules`: votes are refused while no story is on the table; the new statuses and
+  `autoStartNext` are validated. **Deploy the rules before the site** (see AIDLC 0012 operations).
+
+## [1.11.0] — 2026-12-01
+
+### Added
+
+- A **My rooms** link in the room's header, next to Invite. It opens the list of every room this
+  browser has created or joined, so switching to another room (or starting a new one) no longer
+  means editing the address.
+
+## [1.10.3] — 2026-11-26
+
+### Fixed
+
+- The round countdown no longer hits 00:00 the moment it starts on a device whose clock runs fast.
+  It compared the server's start time with the device's clock, so a laptop a minute or more ahead
+  ended a one-minute round at once (and locked voting in that tab). The room now reads the server's
+  time once from `/api/health` and counts down on that; without the API (`npm start`, the
+  emulators) it falls back to the device's clock. New `IServerClock` port with browser and fake
+  adapters.
 
 ## [1.10.2] — 2026-11-26
 

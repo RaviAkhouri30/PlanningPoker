@@ -27,16 +27,10 @@ export class StoriesService {
   }
 
   /**
-   * Adds a story at the end of the list.
-   * @param extra Writes committed with it in one batch, e.g. making it the active story.
+   * Adds a story at the end of the list, waiting for a vote: adding never starts one.
    * @returns The new story's id, once stored.
    */
-  public add(
-    roomId: string,
-    draft: IStoryDraft,
-    order: number,
-    extra: (id: string) => StoreWrite[],
-  ): Observable<string> {
+  public add(roomId: string, draft: IStoryDraft, order: number): Observable<string> {
     // defer: a fresh id per subscription, so a retry never reuses one.
     return defer(() => {
       const id = randomCharacters(STORY_ID_LENGTH, this.random).toLowerCase();
@@ -54,7 +48,22 @@ export class StoriesService {
           createdAt: SERVER_TIME,
         },
       };
-      return this.store.commit([story, ...extra(id)]).pipe(map(() => id));
+      return this.store.commit([story]).pipe(map(() => id));
     });
+  }
+
+  /** Changes a story's key, title and notes, cut to the same limits as a new story. */
+  public edit(roomId: string, storyId: string, draft: IStoryDraft): Observable<void> {
+    return this.store.commit([
+      {
+        kind: StoreWriteKind.Update,
+        path: STORE_PATHS.story(roomId, storyId),
+        fields: {
+          key: draft.key.slice(0, LIMITS.storyKey),
+          title: draft.title.slice(0, LIMITS.storyTitle),
+          description: draft.description.slice(0, LIMITS.storyDescription),
+        },
+      },
+    ]);
   }
 }

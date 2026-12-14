@@ -33,6 +33,7 @@ test.describe('Theme', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
+    await room.startVoting();
     expect((await axe().analyze()).violations).toEqual([]);
     await room.card('5').click();
     await expect(room.results).toBeVisible();

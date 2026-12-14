@@ -21,7 +21,10 @@ import { TableSeatComponent } from '../table-seat/table-seat.component';
 export class PokerTableComponent {
   /** The players. */
   public readonly seats = input.required<readonly ISeatView[]>();
+  /** Whether a round is running (or its cards are flipped) on a story. */
   public readonly hasStory = input(false);
+  /** Whether a story is waiting for "Start voting" while no round runs. */
+  public readonly hasUpNext = input(false);
   /** Stories settled so far; with no story left, the table says the work is done. */
   public readonly settledCount = input(0);
   public readonly revealed = input(false);
@@ -52,6 +55,9 @@ export class PokerTableComponent {
     }
     return this.isModerator() ? ROOM_MESSAGES.autoOff : ROOM_MESSAGES.waitingModerator;
   });
+  protected readonly readyText = computed(() =>
+    this.isModerator() ? ROOM_MESSAGES.pressStart : ROOM_MESSAGES.waitingToStart,
+  );
   protected readonly addLabel = computed(() =>
     this.settledCount() > 0 ? ROOM_MESSAGES.addAnotherStory : ROOM_MESSAGES.addFirstStory,
   );

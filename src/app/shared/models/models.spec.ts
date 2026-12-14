@@ -19,6 +19,11 @@ describe('data models', () => {
     expect(room.roundStartedAt).toBeNull();
   });
 
+  it('should start the next story by hand unless the room says otherwise', () => {
+    expect(new Room('r1', {}).autoStartNext).toBe(false);
+    expect(new Room('r1', { autoStartNext: true }).autoStartNext).toBe(true);
+  });
+
   it('should know its moderator', () => {
     const room = new Room('r1', { moderatorUid: 'u1' });
 
@@ -71,6 +76,17 @@ describe('data models', () => {
     expect(story.isPending).toBe(false);
     expect(story.estimate).toBe('5');
     expect(new Story('s2', {}).isPending).toBe(true);
+  });
+
+  it('should keep a story open while it still needs work, and settle it otherwise', () => {
+    const open = ['pending', 'needs-info', 'blocked', 'deferred'];
+    const settled = ['done', 'skipped', 'split', 'dropped'];
+
+    const openFlags = open.map((status) => new Story('s', { status }).isOpen);
+    const settledFlags = settled.map((status) => new Story('s', { status }).isOpen);
+
+    expect(openFlags).toEqual([true, true, true, true]);
+    expect(settledFlags).toEqual([false, false, false, false]);
   });
 
   describe('room countdown', () => {

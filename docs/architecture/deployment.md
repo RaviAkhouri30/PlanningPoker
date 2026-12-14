@@ -7,18 +7,20 @@ flowchart LR
   dev[Push / PR to main] --> gha[GitHub Actions]
   gha --> ci["npm ci · Java 21 · test:rules · build · api tests + build"]
   ci --> cfg["write-runtime-config.mjs from FIREBASE_* secrets"]
-  cfg --> swa[Azure Static Web Apps: app + managed Functions]
-  rules[firestore.rules] -- npm run deploy:rules, by hand --> fs[(Firebase project)]
-  fns[functions/] -- npm run deploy:functions, by hand --> fs
+  cfg --> rules["push to main only: deploy firestore.rules + indexes (service account)"]
+  rules --> swa[Azure Static Web Apps: app + managed Functions]
+  rules -- before the site --> fs[(Firebase project)]
+  manual["Actions: Deploy Firestore rules (by hand)"] --> fs
+  fns["functions/: npm run deploy:functions, by hand"] -- before the push --> fs
   swa -- browsers talk directly to --> fs
 ```
 
-| Environment | Backend                      | How to run                                     |
-| ----------- | ---------------------------- | ---------------------------------------------- |
-| Local       | Fake (in memory)             | `npm start`                                    |
-| Emulator    | Firestore + Auth emulators, project `demo-planning-poker` | `npm run emulators`, then `npm run start:emulator` |
-| Live (local) | The real Firebase project, alias `live`, config from `public/runtime-config.js` | `npm run start:live` |
-| Production  | The real Firebase project    | Azure Static Web Apps, config from GitHub secrets |
+| Environment  | Backend                                                                         | How to run                                         |
+| ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Local        | Fake (in memory)                                                                | `npm start`                                        |
+| Emulator     | Firestore + Auth emulators, project `demo-planning-poker`                       | `npm run emulators`, then `npm run start:emulator` |
+| Live (local) | The real Firebase project, alias `live`, config from `public/runtime-config.js` | `npm run start:live`                               |
+| Production   | The real Firebase project                                                       | Azure Static Web Apps, config from GitHub secrets  |
 
 - `public/staticwebapp.config.json` falls back to `/index.html`, so `/r/<id>` links work, serves
   `runtime-config.js` without caching, and caches the hashed build files (`main-*`, `chunk-*`,
@@ -31,7 +33,26 @@ flowchart LR
   branch `main`). Its deployment token is the `AZURE_STATIC_WEB_APPS_API_TOKEN_BRAVE_POND_019AB0610`
   secret. `azure-static-web-apps.yml` is the only deploy workflow: Azure's generated one was removed
   because its Oryx build can't run Angular 22 and doesn't write `runtime-config.js`.
-- **Order matters when deletion changes (ADR-0014):** functions, then rules, then push to `main`. Each
-  step is safe without the next; the other way round a deleted room would leave its contents behind.
+- **Firestore rules** deploy from CI (ADR-0013): on every push to `main`, after the rules tests and
+  before the site, and on demand from **Actions → Deploy Firestore rules → Run workflow** (also in
+  the GitHub mobile app). `npm run deploy:rules` still works from a machine logged in to Firebase.
+- **Firebase functions** deploy by hand, `npm run deploy:functions`, and **before** pushing a change to
+  deletion (ADR-0014): the push deploys rules that allow deleting a room, and without the functions a
+  deleted room would leave its contents behind.
 - Before going live: deploy the rules, turn on Anonymous sign-in, add the site's domain to Auth's
   authorised domains, and consider App Check.
+
+## Setting up the rules deploy (owner, once)
+
+1. Google Cloud console, project `planningpoker-6bc64` → **IAM & Admin → Service accounts** →
+   **Create service account**, e.g. `github-rules-deploy`.
+2. Give it these roles: **Firebase Rules Admin**, **Cloud Datastore Index Admin** and **Service
+   Usage Consumer**. If a deploy later fails on a missing permission, the run's log names it;
+   **Firebase Admin** is the broader fallback.
+3. On the account → **Keys → Add key → Create new key → JSON**. A file downloads.
+4. GitHub → the repository → **Settings → Secrets and variables → Actions → New repository
+   secret**: name `FIREBASE_SERVICE_ACCOUNT`, value the whole JSON file's contents.
+5. Check it: **Actions → Deploy Firestore rules → Run workflow** (ref `main`). It should end with
+   "Deploy complete!", and the Firebase console's Rules history gets a new entry.
+6. Delete the downloaded key file from the device. If it may have leaked, delete the key on the
+   service account and create a new one.

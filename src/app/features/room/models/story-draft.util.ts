@@ -5,7 +5,8 @@ export interface INewStory {
   readonly description: string;
 }
 
-/** A story as typed into "Add a story", split into its key and title, with its notes. */
+/** A story as typed into "Add a story", split into its key and title, with its notes; also what
+ * the edit dialog sends. */
 export interface IStoryDraft {
   readonly key: string;
   readonly title: string;

@@ -64,6 +64,19 @@
     }
   }
 
+  // A second strong colour, for a button that must not be mistaken for the primary action.
+  &--teal {
+    background: t.color('teal');
+    border-color: t.color('teal');
+    color: t.color('on-teal');
+
+    &:hover {
+      background: t.color('teal-hover');
+      border-color: t.color('teal-hover');
+      color: t.color('on-teal');
+    }
+  }
+
   &--dark {
     background: t.color('contrast');
     border-color: t.color('contrast');

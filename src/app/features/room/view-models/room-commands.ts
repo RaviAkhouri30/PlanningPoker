@@ -10,18 +10,18 @@ import { type DeckType } from '@shared/enums/deck-type.enum';
 import { ParticipantRole } from '@shared/enums/participant-role.enum';
 import { ToastTone } from '@shared/enums/toast-tone.enum';
 import { type Room } from '@shared/models/room.model';
-import { type Story } from '@shared/models/story.model';
 import { ParticipantsService } from '@shared/services/participants.service';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { ToastService } from '@shared/services/toast.service';
 import { backupNotice } from '@shared/utils/backup-notice.util';
-import { type IRoomState, type StoryTab } from '../models/i-room-state';
+import { RoomDefaultsService } from '@shared/services/room-defaults.service';
+import { type IRoomDefaults } from '@shared/interfaces/i-room-defaults';
+import { type IRoomState } from '../models/i-room-state';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { RoomView } from '../models/room-view.builder';
-import { type INewStory, parseStoryDraft } from '../models/story-draft.util';
-import { ModerationService, activationWrites } from '../services/moderation.service';
-import { StoriesService } from '../services/stories.service';
+import { ModerationService } from '../services/moderation.service';
 import { VotesService } from '../services/votes.service';
+import { moderatedAction } from './moderated-action';
 import { type IRoomAction } from './room.view-model';
 
 /** What the commands read from and write to. */
@@ -38,13 +38,13 @@ export interface IRoomCommandHost {
 export class RoomCommands {
   private readonly votes = inject(VotesService);
   private readonly moderation = inject(ModerationService);
-  private readonly stories = inject(StoriesService);
   private readonly participants = inject(ParticipantsService);
   private readonly clipboard = inject(IClipboardService);
   private readonly toast = inject(ToastService);
   private readonly origin = inject(APP_ORIGIN);
   private readonly backup = inject(RoomBackupService);
   private readonly logger = inject(LoggerService);
+  private readonly defaults = inject(RoomDefaultsService);
 
   /**
    * @param host The view model.
@@ -88,8 +88,9 @@ export class RoomCommands {
   }
 
   /**
-   * Accepts `estimate` (a card, or a value the moderator typed) as the story's estimate and moves
-   * to the next story. Checked here as well as in the rules: blank or too long is ignored.
+   * Accepts `estimate` (a card, or a value the moderator typed) as the story's estimate. The next
+   * story starts only when the room starts it automatically. Checked here as well as in the
+   * rules: blank or too long is ignored.
    */
   public accept(estimate: string): void {
     const value = estimate.trim();
@@ -103,25 +104,28 @@ export class RoomCommands {
     this.settle(null);
   }
 
-  /** Votes on `story` next. */
-  public select(story: Story): void {
-    this.moderate('Selecting a story', (room) =>
-      room.activeStoryId === story.id ? EMPTY : this.moderation.select(room, story),
-    );
-  }
-
   /** Switches the deck. */
   public setDeck(deck: DeckType): void {
-    this.moderate('Switching the deck', (room) =>
-      room.deckType === deck ? EMPTY : this.moderation.setDeck(room, deck),
-    );
+    this.moderate('Switching the deck', (room) => {
+      this.remember({ deck });
+      return room.deckType === deck ? EMPTY : this.moderation.setDeck(room, deck);
+    });
   }
 
   /** Turns auto-reveal on or off. */
   public toggleAutoReveal(): void {
-    this.moderate('Changing auto-reveal', (room) =>
-      this.moderation.setAutoReveal(room, !room.autoReveal),
-    );
+    this.moderate('Changing auto-reveal', (room) => {
+      this.remember({ autoReveal: !room.autoReveal });
+      return this.moderation.setAutoReveal(room, !room.autoReveal);
+    });
+  }
+
+  /** Turns starting the next story automatically, once one is settled, on or off. */
+  public toggleAutoStartNext(): void {
+    this.moderate('Changing auto-start', (room) => {
+      this.remember({ autoStartNext: !room.autoStartNext });
+      return this.moderation.setAutoStartNext(room, !room.autoStartNext);
+    });
   }
 
   /**
@@ -141,9 +145,10 @@ export class RoomCommands {
 
   /** Chooses whether new people join as spectators. */
   public toggleSpectatorsByDefault(): void {
-    this.moderate('Changing the join role', (room) =>
-      this.moderation.setSpectatorsByDefault(room, !room.spectatorsByDefault),
-    );
+    this.moderate('Changing the join role', (room) => {
+      this.remember({ spectatorsByDefault: !room.spectatorsByDefault });
+      return this.moderation.setSpectatorsByDefault(room, !room.spectatorsByDefault);
+    });
   }
 
   /** Starts the countdown again (and opens voting again after time ran out). */
@@ -157,51 +162,20 @@ export class RoomCommands {
       TIMER_LIMITS.maxSeconds,
       Math.max(TIMER_LIMITS.minSeconds, Math.round(seconds)),
     );
-    this.moderate('Changing the countdown', (room) =>
-      room.timerSeconds === timerSeconds
+    this.moderate('Changing the countdown', (room) => {
+      this.remember({ timerSeconds });
+      return room.timerSeconds === timerSeconds
         ? EMPTY
-        : this.moderation.setTimerSeconds(room, timerSeconds),
-    );
+        : this.moderation.setTimerSeconds(room, timerSeconds);
+    });
   }
 
   /** Turns the lock at zero on or off. */
   public toggleLockOnTimeUp(): void {
-    this.moderate('Changing the lock at time up', (room) =>
-      this.moderation.setLockOnTimeUp(room, !room.lockOnTimeUp),
-    );
-  }
-
-  /** Adds a story from the "Add a story" dialog; the first one added becomes the current story. */
-  public addStory(story: INewStory): void {
-    const title = story.text.trim();
-    this.moderate('Adding a story', (room, state) => {
-      if (title === '') {
-        return EMPTY;
-      }
-      const draft = parseStoryDraft(title, state.stories.length + 1, story.description);
-      const order = Math.max(0, ...state.stories.map((story) => story.order)) + 1;
-      const needsActive = RoomView.activeStory(state) === null;
-      return this.stories
-        .add(room.id, draft, order, (id) => (needsActive ? activationWrites(room, id) : []))
-        .pipe(
-          tap(() => {
-            // The open dialog lists what was added; a toast would sit behind its backdrop.
-            if (!this.host.view().addStoryOpen) {
-              this.toast.show(ROOM_MESSAGES.storyAddedPrefix + draft.title, ToastTone.Success);
-            }
-          }),
-        );
+    this.moderate('Changing the lock at time up', (room) => {
+      this.remember({ lockOnTimeUp: !room.lockOnTimeUp });
+      return this.moderation.setLockOnTimeUp(room, !room.lockOnTimeUp);
     });
-  }
-
-  /** Shows which stories the panel lists. */
-  public showTab(storyTab: StoryTab): void {
-    this.host.patch({ storyTab });
-  }
-
-  /** Opens or closes the "Add a story" dialog. */
-  public setAddStoryOpen(addStoryOpen: boolean): void {
-    this.host.patch({ addStoryOpen });
   }
 
   /** Opens or closes the invite dialog. */
@@ -255,8 +229,13 @@ export class RoomCommands {
       const story = RoomView.activeStory(state);
       return story === null
         ? EMPTY
-        : this.moderation.settle(room, story, card, RoomView.nextStory(state));
+        : this.moderation.settle(room, story, card, RoomView.autoStartAfter(state));
     });
+  }
+
+  /** Remembers a room setting in this browser, so the moderator's next room starts with it. */
+  private remember(change: Partial<IRoomDefaults>): void {
+    this.defaults.remember(change);
   }
 
   /** Queues a moderator-only write, reading the state when it runs, not when it was clicked. */
@@ -264,13 +243,6 @@ export class RoomCommands {
     label: string,
     write: (room: Room, state: IRoomState) => Observable<unknown>,
   ): void {
-    this.queue({
-      label,
-      run: () => {
-        const state = this.host.view();
-        const room = state.room;
-        return room?.isModeratedBy(state.uid) === true ? write(room, state) : EMPTY;
-      },
-    });
+    this.queue(moderatedAction(this.host, label, write));
   }
 }

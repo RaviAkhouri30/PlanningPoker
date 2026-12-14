@@ -1,3 +1,4 @@
+import { STORY_STATUS_LABELS } from '@shared/constants/story-status.constants';
 import { StoryStatus } from '@shared/enums/story-status.enum';
 import { type Story } from '@shared/models/story.model';
 import { StoryRowStatus } from './story-row-status.enum';
@@ -12,26 +13,21 @@ export interface IStoryRow {
   readonly pickLabel: string | null;
 }
 
-/** How each status reads in the table. */
-export const STORY_ROW_LABELS: ReadonlyMap<StoryRowStatus, string> = new Map([
-  [StoryRowStatus.Voting, 'Voting'],
-  [StoryRowStatus.Open, 'To estimate'],
-  [StoryRowStatus.Estimated, 'Estimated'],
-  [StoryRowStatus.Skipped, 'Skipped'],
+/** The row status for each stored status; "Voting" is the round, not a stored status. */
+const ROW_STATUSES: ReadonlyMap<StoryStatus, StoryRowStatus> = new Map([
+  [StoryStatus.Pending, StoryRowStatus.Open],
+  [StoryStatus.Done, StoryRowStatus.Estimated],
+  [StoryStatus.Skipped, StoryRowStatus.Skipped],
+  [StoryStatus.NeedsInfo, StoryRowStatus.NeedsInfo],
+  [StoryStatus.Blocked, StoryRowStatus.Blocked],
+  [StoryStatus.Deferred, StoryRowStatus.Deferred],
+  [StoryStatus.Split, StoryRowStatus.Split],
+  [StoryStatus.Dropped, StoryRowStatus.Dropped],
 ]);
 
+const VOTING_LABEL = 'Voting';
 const PICK_LABEL = 'Vote';
 const REPICK_LABEL = 'Re-estimate';
-
-function statusOf(story: Story, activeId: string | null): StoryRowStatus {
-  if (story.id === activeId) {
-    return StoryRowStatus.Voting;
-  }
-  if (story.status === StoryStatus.Skipped) {
-    return StoryRowStatus.Skipped;
-  }
-  return story.isPending ? StoryRowStatus.Open : StoryRowStatus.Estimated;
-}
 
 /**
  * @param stories The stories the current tab lists.
@@ -40,13 +36,15 @@ function statusOf(story: Story, activeId: string | null): StoryRowStatus {
  */
 export function storyRows(stories: readonly Story[], activeId: string | null): IStoryRow[] {
   return stories.map((story) => {
-    const status = statusOf(story, activeId);
-    const pickLabel = status === StoryRowStatus.Open ? PICK_LABEL : REPICK_LABEL;
+    if (story.id === activeId) {
+      return { story, status: StoryRowStatus.Voting, statusLabel: VOTING_LABEL, pickLabel: null };
+    }
     return {
       story,
-      status,
-      statusLabel: STORY_ROW_LABELS.get(status) ?? '',
-      pickLabel: status === StoryRowStatus.Voting ? null : pickLabel,
+      status: ROW_STATUSES.get(story.status) ?? StoryRowStatus.Open,
+      statusLabel: STORY_STATUS_LABELS.get(story.status) ?? '',
+      // A settled story is voted on again; one still open is voted on for the first time.
+      pickLabel: story.isOpen ? PICK_LABEL : REPICK_LABEL,
     };
   });
 }

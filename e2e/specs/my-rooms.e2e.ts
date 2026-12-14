@@ -71,6 +71,7 @@ test.describe('My rooms', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 =Save cards');
+    await room.startVoting();
     await room.card('5').click();
     await room.acceptButton('5').click();
 
@@ -89,5 +90,31 @@ test.describe('My rooms', () => {
     // One room on the list: the file is named after it, as from the room.
     expect(all.name).toBe(one.name);
     expect(all.content).toBe(one.content);
+  });
+
+  test('should switch from one room to another without editing the address', async ({
+    landing,
+    page,
+  }) => {
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 42');
+    const room = new RoomPage(page);
+    await room.skipTour();
+    const firstRoom = page.url();
+
+    // In-app links only (no reload): the Fake backend keeps rooms in memory.
+    await room.myRoomsLink.click();
+    const myRooms = new MyRoomsPage(page);
+    await myRooms.newRoomLink.click();
+    // The remembered name shows once Angular has bound the form; typing sooner would be overwritten.
+    await expect(landing.nameField).toHaveValue('Alex Kim');
+    // The tour shows once per browser, so the second room opens without it.
+    await landing.createRoom('Alex Kim', 'Sprint 43');
+    await room.myRoomsLink.click();
+    await expect(myRooms.room('Sprint 43')).toBeVisible();
+    await myRooms.room('Sprint 42').getByRole('link', { name: 'Open Sprint 42' }).click();
+
+    await expect(page).toHaveURL(firstRoom);
+    await expect(page.getByRole('banner')).toContainText('Sprint 42');
   });
 });

@@ -20,13 +20,13 @@ export const TOUR_STEPS: readonly ITourStep[] = [
   {
     target: TourTarget.AddStory,
     title: 'Add what to estimate',
-    text: 'Add stories here, one after another. Start with a ticket key, like PAY-214, to keep it.',
+    text: 'Add as many stories as you like. Nothing starts until you press Start voting. Start with a ticket key, like PAY-214, to keep it.',
     moderatorOnly: true,
   },
   {
     target: TourTarget.Timer,
     title: 'The countdown',
-    text: 'Each round counts down from a minute. A toast warns at 20 seconds, and at 00:00 voting closes until the moderator resets the timer.',
+    text: 'Each round counts down from a minute, and a toast warns at 20 seconds. If the moderator turns on the lock, voting closes at 00:00.',
     moderatorOnly: false,
   },
   {
@@ -50,7 +50,7 @@ export const TOUR_STEPS: readonly ITourStep[] = [
   {
     target: TourTarget.Moderator,
     title: 'Run the round',
-    text: 'Reset the timer, flip, clear votes or skip a story. Set the countdown’s length, whether voting locks at 00:00, the deck and auto-reveal.',
+    text: 'Reset the timer, flip, clear votes or skip a story. Set the countdown, the lock at 00:00, the deck, auto-reveal and whether the next story starts on its own. Your choices carry over to your next room.',
     moderatorOnly: true,
   },
   {
@@ -62,7 +62,7 @@ export const TOUR_STEPS: readonly ITourStep[] = [
   {
     target: TourTarget.Stories,
     title: 'The stories',
-    text: 'What’s next, what’s settled and every estimate so far. The moderator adds stories and picks the next one here.',
+    text: 'What’s next, what’s settled and every estimate so far. The moderator adds, edits and deletes stories here, and sets a status from each story’s ⋮ menu.',
     moderatorOnly: false,
   },
   {
@@ -77,4 +77,4 @@ export const TOUR_STEPS: readonly ITourStep[] = [
 export const TOUR_SEEN_KEY = 'planning-poker.room-tour';
 
 /** Its value once shown; bump it to show a changed tour again. */
-export const TOUR_SEEN_VALUE = 'v2';
+export const TOUR_SEEN_VALUE = 'v3';

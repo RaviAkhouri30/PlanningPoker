@@ -31,7 +31,13 @@ describe('PrivacyPageComponent', () => {
     const text = render().textContent;
 
     expect(text).toContain('the Notes field is optional');
-    expect(text).toContain('deleted with the room');
+    expect(text).toContain('deleted with the story or the room');
+  });
+
+  it('should list the room settings the browser remembers', () => {
+    const text = render().textContent;
+
+    expect(text).toContain('the room settings you last chose');
   });
 
   it('should say how long rooms are kept', () => {

@@ -1,0 +1,17 @@
+@use 'tokens' as t;
+
+:host {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: t.$radius-sm;
+  background: t.color('warning-wash');
+  color: t.color('warning-text');
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.icon {
+  flex: none;
+}

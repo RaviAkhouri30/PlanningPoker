@@ -1,4 +1,5 @@
 import { type StoreFields } from '@core/interfaces/i-realtime-store';
+import { OPEN_STORY_STATUSES } from '@shared/constants/story-status.constants';
 import { StoryStatus } from '@shared/enums/story-status.enum';
 import { FieldReader } from '@shared/utils/fields.util';
 
@@ -33,8 +34,13 @@ export class Story {
     this.rounds = FieldReader.number(fields, 'rounds');
   }
 
-  /** Whether it still needs an estimate. */
+  /** Whether it is waiting for a vote ("To estimate"). */
   public get isPending(): boolean {
     return this.status === StoryStatus.Pending;
+  }
+
+  /** Whether it still needs work (to estimate, needs info, blocked or deferred), not settled. */
+  public get isOpen(): boolean {
+    return OPEN_STORY_STATUSES.has(this.status);
   }
 }

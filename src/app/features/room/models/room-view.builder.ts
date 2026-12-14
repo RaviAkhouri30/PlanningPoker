@@ -78,10 +78,26 @@ export const RoomView = {
     return ready ? room.round : null;
   },
 
-  /** @returns The first pending story after the current one in list order, or `null`. */
-  nextStory(state: IRoomState): Story | null {
-    const currentId = state.room?.activeStoryId ?? null;
-    return state.stories.find((story) => story.isPending && story.id !== currentId) ?? null;
+  /**
+   * @returns The story the header shows: the one being voted on, or else the first one still
+   *   "To estimate" in list order, which "Start voting" opens; `null` when there is neither.
+   */
+  upNext(state: IRoomState): Story | null {
+    return RoomView.activeStory(state) ?? state.stories.find((story) => story.isPending) ?? null;
+  },
+
+  /**
+   * @returns The story to start once the one on the table is settled: the first other story
+   *   "To estimate", when the room starts the next story automatically; else `null`.
+   */
+  autoStartAfter(state: IRoomState): Story | null {
+    const room = state.room;
+    if (room?.autoStartNext !== true) {
+      return null;
+    }
+    return (
+      state.stories.find((story) => story.isPending && story.id !== room.activeStoryId) ?? null
+    );
   },
 
   /** @returns The stories the panel lists for `tab`. */
@@ -89,8 +105,8 @@ export const RoomView = {
     if (tab === StoryTab.All) {
       return state.stories;
     }
-    const pending = tab === StoryTab.Active;
-    return state.stories.filter((story) => story.isPending === pending);
+    const open = tab === StoryTab.Active;
+    return state.stories.filter((story) => story.isOpen === open);
   },
 
   /** @returns How many people were seen recently. */

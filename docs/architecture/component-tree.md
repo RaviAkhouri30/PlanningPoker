@@ -19,13 +19,16 @@ flowchart TB
   join --> jt["join-terms: first, until accepted"] & rp[room-preview] & gjf[guest-join-form]
   hf & cta & jt --> tc["terms-check: accept the terms"]
 
-  room --> rh[room-header] & sh[story-header] & pt["poker-table: the light stage"]
+  room --> rh[room-header] & sh["story-header: Now estimating / Up next, Start or Stop voting"] & pt["poker-table: the light stage"]
   pt -. "projects, while voting" .-> cd[card-deck]
   room --> mc[moderator-controls] & pp[players-panel] & id[invite-dialog]
-  room --> st["stories-table: under the cards; tabs, Add story, Vote, CSV"]
-  room --> asd["add-story-dialog (moderator)"]
+  room --> st["stories-table: under the cards; tabs, Add story, CSV"]
+  st --> sa["story-actions: Vote, Edit, Delete, ⋮"] & ssm["story-status-menu: a row under the story"]
+  room --> asd["add-story-dialog (moderator)"] & esd["edit-story-dialog (moderator)"] & dsd["delete-story-dialog: asks first"]
+  asd & esd --> scn["story-caution: nothing confidential"]
   room --> tour["room-tour: spotlight + step card in the inverse theme"]
   rh & pt & st -. "Add story: opens" .-> asd
+  rh -. "My rooms: switch rooms" .-> mine
   pt --> ts[table-seat: card coloured by band] & res[results-panel: band-coloured chart]
   res --> ce[custom-estimate: the moderator's own value]
   res --> cb[confetti-burst]

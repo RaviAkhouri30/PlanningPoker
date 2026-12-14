@@ -15,6 +15,7 @@ import { ModalDirective } from '@shared/directives/modal.directive';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { TextValidators } from '@shared/validators/text.validators';
 import { type INewStory } from '../../models/story-draft.util';
+import { StoryCautionComponent } from '../story-caution/story-caution.component';
 
 const ADDED_ONE = '1 story added';
 const ADDED_MANY_SUFFIX = ' stories added';
@@ -27,7 +28,7 @@ const ADDED_MANY_SUFFIX = ' stories added';
  */
 @Component({
   selector: 'app-add-story-dialog',
-  imports: [ReactiveFormsModule, IconComponent, ModalDirective],
+  imports: [ReactiveFormsModule, IconComponent, ModalDirective, StoryCautionComponent],
   templateUrl: './add-story-dialog.component.html',
   styleUrl: './add-story-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,7 +63,6 @@ export class AddStoryDialogComponent {
   protected readonly closeIcon = IconName.Close;
   protected readonly checkIcon = IconName.Check;
   protected readonly plusIcon = IconName.Plus;
-  protected readonly alertIcon = IconName.Alert;
 
   private readonly textField = viewChild.required<ElementRef<HTMLInputElement>>('textField');
 

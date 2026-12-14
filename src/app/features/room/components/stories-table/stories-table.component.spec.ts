@@ -50,7 +50,7 @@ describe('StoriesTableComponent', () => {
     const element = render(false);
 
     expect(button(element, 'Add story')).toBeUndefined();
-    expect(element.querySelector('.grid__pick')).toBeNull();
+    expect(element.querySelector('app-story-actions')).toBeNull();
   });
 
   it('should let the moderator add a story and pick the next one', () => {
@@ -63,7 +63,7 @@ describe('StoriesTableComponent', () => {
     button(element, 'Vote: Refunds')?.click();
 
     expect(events).toEqual(['add', 's2']);
-    expect(element.querySelectorAll('.grid__pick')).toHaveLength(2);
+    expect(element.querySelectorAll('.actions__pick')).toHaveLength(2);
   });
 
   it('should ask for another tab and a CSV file when their buttons are pressed', () => {
@@ -90,5 +90,38 @@ describe('StoriesTableComponent', () => {
 
   it('should say the tab is empty when other tabs have stories', () => {
     expect(render(false, [], 3).textContent).toContain(ROOM_MESSAGES.noStoriesInTab);
+  });
+
+  it('should ask to edit, delete or set the status of a story when its buttons are pressed', () => {
+    const element = render(true);
+    const events: unknown[] = [];
+    const component = fixture.componentInstance;
+    component.storyEdit.subscribe((story) => events.push(`edit ${story.id}`));
+    component.storyDelete.subscribe((story) => events.push(`delete ${story.id}`));
+    component.statusMenuToggle.subscribe((story) => events.push(`menu ${story.id}`));
+
+    button(element, 'Edit: Refunds')?.click();
+    button(element, 'Delete: Refunds')?.click();
+    button(element, 'Change status: Refunds')?.click();
+
+    expect(events).toEqual(['edit s2', 'delete s2', 'menu s2']);
+  });
+
+  it('should open a story’s status menu and pass on the status picked from it', () => {
+    const element = render(true);
+    fixture.componentRef.setInput('statusMenuId', 's2');
+    fixture.detectChanges();
+    const picked: unknown[] = [];
+    fixture.componentInstance.statusPick.subscribe((pick) =>
+      picked.push([pick.story.id, pick.status]),
+    );
+
+    const menu = element.querySelector('[aria-label="Status of Refunds"]');
+    button(element, 'Blocked')?.click();
+
+    expect(menu?.closest('tr')?.id).toBe('status-menu-s2');
+    expect(menu?.querySelectorAll('.status-menu__item')).toHaveLength(7);
+    expect(button(element, 'Change status: Refunds')?.getAttribute('aria-expanded')).toBe('true');
+    expect(picked).toEqual([['s2', 'blocked']]);
   });
 });

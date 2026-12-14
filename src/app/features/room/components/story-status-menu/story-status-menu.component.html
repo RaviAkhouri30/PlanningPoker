@@ -1,0 +1,24 @@
+<div class="status-menu" role="group" [attr.aria-label]="'Status of ' + story().title">
+  <span class="status-menu__label" aria-hidden="true">Set status</span>
+  @for (choice of choices; track choice.status) {
+    <button
+      class="status-menu__item"
+      type="button"
+      [attr.aria-pressed]="story().status === choice.status"
+      (click)="statusPick.emit(choice.status)"
+    >
+      @if (story().status === choice.status) {
+        <app-icon [name]="checkIcon" [size]="14" />
+      }
+      {{ choice.label }}
+    </button>
+  }
+  <button
+    class="btn btn--icon status-menu__close"
+    type="button"
+    aria-label="Close the status menu"
+    (click)="menuClose.emit()"
+  >
+    <app-icon [name]="closeIcon" [size]="16" />
+  </button>
+</div>

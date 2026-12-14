@@ -22,9 +22,17 @@ function newRound(room: Room, change: StoreFields = {}): StoreWrite {
   };
 }
 
-/** @returns The writes that make a new story the active one, for `StoriesService.add`. */
-export function activationWrites(room: Room, storyId: string): StoreWrite[] {
-  return [newRound(room, { activeStoryId: storyId })];
+/**
+ * The room update that ends the round with no story on the table. The round still moves on, so
+ * any card already played stays with a round that is never revealed: dropped, and kept secret.
+ */
+function endRound(room: Room): StoreWrite {
+  return newRound(room, { activeStoryId: null });
+}
+
+/** @returns `endRound` when `story` is the one on the table, else nothing. */
+function endRoundIfActive(room: Room, story: Story): StoreWrite[] {
+  return room.activeStoryId === story.id ? [endRound(room)] : [];
 }
 
 /**
@@ -59,9 +67,10 @@ export class ModerationService {
   }
 
   /**
-   * Settles a story: stores its estimate (or marks it skipped) and moves on to `next`.
+   * Settles a story: stores its estimate (or marks it skipped), then opens a round on `next`, or
+   * clears the table to wait for "Start voting" when there is none.
    * @param estimate The accepted card, or `null` to skip the story.
-   * @param next The story to vote on next, or `null` when none is left.
+   * @param next The story to start on, only when the room starts the next story automatically.
    */
   public settle(
     room: Room,
@@ -76,11 +85,49 @@ export class ModerationService {
         path: STORE_PATHS.story(room.id, story.id),
         fields: { status, estimate },
       },
-      newRound(room, { activeStoryId: next?.id ?? null }),
+      next === null ? endRound(room) : newRound(room, { activeStoryId: next.id }),
     ]);
   }
 
-  /** Votes on `story` next, whatever its status. */
+  /**
+   * "Stop voting": cancels the round. The cards played are dropped unrevealed, the countdown
+   * stops, and the story goes back to "To estimate" for a later vote.
+   */
+  public stop(room: Room, story: Story): Observable<void> {
+    return this.store.commit([
+      {
+        kind: StoreWriteKind.Update,
+        path: STORE_PATHS.story(room.id, story.id),
+        fields: { status: StoryStatus.Pending },
+      },
+      endRound(room),
+    ]);
+  }
+
+  /**
+   * Sets a story's status by hand. Any status but "Estimated" can be set, so the estimate is
+   * cleared; a story on the table leaves it, ending its round.
+   */
+  public setStatus(room: Room, story: Story, status: StoryStatus): Observable<void> {
+    return this.store.commit([
+      {
+        kind: StoreWriteKind.Update,
+        path: STORE_PATHS.story(room.id, story.id),
+        fields: { status, estimate: null },
+      },
+      ...endRoundIfActive(room, story),
+    ]);
+  }
+
+  /** Deletes a story for good; a story on the table ends its round first, in the same commit. */
+  public remove(room: Room, story: Story): Observable<void> {
+    return this.store.commit([
+      ...endRoundIfActive(room, story),
+      { kind: StoreWriteKind.Delete, path: STORE_PATHS.story(room.id, story.id) },
+    ]);
+  }
+
+  /** "Start voting" (or a story's "Vote" button): opens a round on `story`, whatever its status. */
   public select(room: Room, story: Story): Observable<void> {
     return this.store.commit([
       {
@@ -100,6 +147,11 @@ export class ModerationService {
   /** Turns auto-reveal on or off. */
   public setAutoReveal(room: Room, autoReveal: boolean): Observable<void> {
     return this.update(room, { autoReveal });
+  }
+
+  /** Turns starting the next story automatically on or off. */
+  public setAutoStartNext(room: Room, autoStartNext: boolean): Observable<void> {
+    return this.update(room, { autoStartNext });
   }
 
   /** Chooses whether new people join as spectators. */

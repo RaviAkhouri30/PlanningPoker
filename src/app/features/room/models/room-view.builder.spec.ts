@@ -97,19 +97,51 @@ describe('RoomView', () => {
     expect(RoomView.votedCount(LOADING_ROOM)).toBe(0);
   });
 
-  it('should pick the next pending story and filter the list', () => {
-    const state = aState({
-      stories: [aStory('s1'), aStory('s2', { status: 'done', estimate: '3' }), aStory('s3')],
+  it('should show the story on the table as up next while a round runs', () => {
+    const state = aState({ stories: [aStory('s0'), aStory('s1')] });
+
+    expect(RoomView.upNext(state)?.id).toBe('s1');
+  });
+
+  it('should offer the first story to estimate when no round runs', () => {
+    const idle = aState({
+      room: aRoom({ activeStoryId: null }),
+      stories: [aStory('s1', { status: 'done', estimate: '3' }), aStory('s2'), aStory('s3')],
     });
 
-    expect(RoomView.nextStory(state)?.id).toBe('s3');
-    expect(RoomView.nextStory(aState({ stories: [aStory('s1')] }))).toBeNull();
+    expect(RoomView.upNext(idle)?.id).toBe('s2');
+    expect(RoomView.upNext({ ...idle, stories: [] })).toBeNull();
+  });
+
+  it('should start the next story only when the room says so', () => {
+    const stories = [aStory('s1'), aStory('s2', { status: 'done', estimate: '3' }), aStory('s3')];
+    const manual = aState({ stories });
+    const automatic = aState({ stories, room: aRoom({ autoStartNext: true }) });
+
+    expect(RoomView.autoStartAfter(manual)).toBeNull();
+    expect(RoomView.autoStartAfter(automatic)?.id).toBe('s3');
+    expect(RoomView.autoStartAfter({ ...automatic, stories: [aStory('s1')] })).toBeNull();
+  });
+
+  it('should list open stories on Active and settled ones on Completed', () => {
+    const state = aState({
+      stories: [
+        aStory('s1'),
+        aStory('s2', { status: 'done', estimate: '3' }),
+        aStory('s3', { status: 'blocked' }),
+        aStory('s4', { status: 'dropped' }),
+      ],
+    });
+
     expect(RoomView.storiesFor(state, StoryTab.Active).map((story) => story.id)).toEqual([
       's1',
       's3',
     ]);
-    expect(RoomView.storiesFor(state, StoryTab.Done).map((story) => story.id)).toEqual(['s2']);
-    expect(RoomView.storiesFor(state, StoryTab.All)).toHaveLength(3);
+    expect(RoomView.storiesFor(state, StoryTab.Done).map((story) => story.id)).toEqual([
+      's2',
+      's4',
+    ]);
+    expect(RoomView.storiesFor(state, StoryTab.All)).toHaveLength(4);
   });
 
   it('should count who is online', () => {

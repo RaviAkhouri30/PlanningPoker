@@ -37,7 +37,8 @@ describe('RoomPageComponent', () => {
     });
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Alex Kim'));
     await seed({
-      'rooms/r1': roomFields({ moderatorUid, activeStoryId: 's1' }),
+      // The lock on, so the time-up specs see voting close.
+      'rooms/r1': roomFields({ moderatorUid, activeStoryId: 's1', lockOnTimeUp: true }),
       [`rooms/r1/participants/${FAKE_GUEST_UID}`]: participantFields({
         displayName: 'Alex Kim',
         role,
@@ -129,13 +130,43 @@ describe('RoomPageComponent', () => {
     expect(page.textContent).toContain(ROOM_MESSAGES.votingClosed);
   });
 
-  it('should keep the room name as the main heading when no story is active', async () => {
+  it('should keep the room name as the main heading when no story waits for a vote', async () => {
+    const page = await render();
+
+    await seed({
+      'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }),
+      'rooms/r1/stories/s1': storyFields({ status: 'done', estimate: '5' }),
+    });
+    fixture.detectChanges();
+
+    expect(page.querySelector('h1')?.textContent).toContain('Sprint 42');
+  });
+
+  it('should show the next story with Start voting when no round runs', async () => {
     const page = await render();
 
     await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }) });
     fixture.detectChanges();
+    click(page, '.story__vote');
+    fixture.detectChanges();
 
-    expect(page.querySelector('h1')?.textContent).toContain('Sprint 42');
+    expect(page.querySelector('h1')?.textContent).toContain('Save cards');
+    expect(page.querySelector('.story__vote')?.textContent).toContain('Stop voting');
+  });
+
+  it('should tell a player to wait for the moderator when no round runs', async () => {
+    const page = await render('someone-else');
+
+    await seed({ 'rooms/r1': roomFields({ moderatorUid: 'someone-else', activeStoryId: null }) });
+    fixture.detectChanges();
+
+    expect(page.querySelector('.story__vote')).toBeNull();
+    expect(page.querySelector('.story__waiting')?.textContent).toContain(
+      'Waiting for the moderator to start voting',
+    );
+    expect(page.querySelector('app-card-deck')?.textContent).toContain(
+      'Cards open when voting starts',
+    );
   });
 
   it('should hide moderator tools from others and tell spectators they are watching', async () => {

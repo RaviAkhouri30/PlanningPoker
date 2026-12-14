@@ -93,6 +93,17 @@ describe('PokerTableComponent', () => {
     );
   });
 
+  it('should say the table is ready and who starts the vote when a story is up next', () => {
+    const moderator = render({ hasStory: false, hasUpNext: true, isModerator: true }).element;
+    const moderatorText = moderator.textContent;
+    const moderatorButtons = moderator.querySelectorAll('.empty button').length;
+    const player = render({ hasStory: false, hasUpNext: true }).element;
+
+    expect(moderatorText).toContain('Press Start voting when the team is ready');
+    expect(moderatorButtons).toBe(0);
+    expect(player.textContent).toContain('Waiting for the moderator to start voting');
+  });
+
   it('should offer the moderator a button to add the first story when the table is empty', () => {
     const fixture = TestBed.createComponent(PokerTableComponent);
     fixture.componentRef.setInput('seats', []);

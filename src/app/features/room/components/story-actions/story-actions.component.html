@@ -1,0 +1,41 @@
+<div class="actions">
+  @if (row().pickLabel; as pickLabel) {
+    <button
+      class="btn actions__pick"
+      type="button"
+      [attr.aria-label]="pickLabel + ': ' + title()"
+      (click)="pick.emit()"
+    >
+      {{ pickLabel }}
+    </button>
+  }
+  <button
+    class="btn btn--icon actions__icon"
+    type="button"
+    title="Edit"
+    [attr.aria-label]="'Edit: ' + title()"
+    (click)="edit.emit()"
+  >
+    <app-icon [name]="editIcon" [size]="16" />
+  </button>
+  <button
+    class="btn btn--icon actions__icon actions__icon--danger"
+    type="button"
+    title="Delete"
+    [attr.aria-label]="'Delete: ' + title()"
+    (click)="remove.emit()"
+  >
+    <app-icon [name]="trashIcon" [size]="16" />
+  </button>
+  <button
+    class="btn btn--icon actions__icon"
+    type="button"
+    title="Change status"
+    [attr.aria-label]="'Change status: ' + title()"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-controls]="menuOpen() ? menuId() : null"
+    (click)="menuToggle.emit()"
+  >
+    <app-icon [name]="moreIcon" [size]="16" />
+  </button>
+</div>

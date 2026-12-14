@@ -96,8 +96,7 @@ curl -sI https://www.planningpoker.in/ | grep -iE 'x-frame|content-security|stri
 
 ## 5. Deletion and retention (1.13.0, ADR-0014) — owner only
 
-- [ ] Confirm the Firestore location is **asia-south1 (Mumbai)**: Firebase console → Firestore. If it
-      is another region, change `REGION` in `functions/src/lib/cleanup.constants.ts` first.
+- [x] Firestore location is **asia-south1 (Mumbai)**, the functions' `REGION` (checked 2026-12-14).
 - [ ] Confirm the project is on **Blaze** (§1): functions need it.
 - [ ] `npm run deploy:functions`, **then** push `main`: CI deploys the rules and then the site
       (ADR-0013). If the `FIREBASE_SERVICE_ACCOUNT` secret isn't set, CI skips the rules: run

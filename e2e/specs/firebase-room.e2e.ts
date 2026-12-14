@@ -23,6 +23,7 @@ test.describe('Firebase room', () => {
     const host = new RoomPage(page);
     await host.skipTour();
     await host.addStory('PAY-214 Save cards for later');
+    await host.startVoting();
     await expect(host.storyTitle).toHaveText('Save cards for later');
 
     const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
@@ -76,6 +77,7 @@ test.describe('Firebase room', () => {
     const host = new RoomPage(page);
     await host.skipTour();
     await host.addStory('PAY-215 Export receipts');
+    await host.startVoting();
 
     const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
     try {
@@ -112,6 +114,7 @@ test.describe('Firebase room', () => {
     const host = new RoomPage(page);
     await host.skipTour();
     await host.addStory('PAY-216 Refunds');
+    await host.startVoting();
 
     const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
     try {
