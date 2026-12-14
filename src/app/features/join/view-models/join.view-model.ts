@@ -8,6 +8,7 @@ import {
   Subject,
   catchError,
   combineLatest,
+  defer,
   exhaustMap,
   finalize,
   map,
@@ -38,14 +39,16 @@ import { GuestSessionService } from '@shared/services/guest-session.service';
 import { LocalProfileService } from '@shared/services/local-profile.service';
 import { ParticipantsService } from '@shared/services/participants.service';
 import { RoomsService } from '@shared/services/rooms.service';
+import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
+import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { type IJoinState, JoinStatus, type JoinTab, LOADING_JOIN } from '../models/i-join-state';
 import { JOIN_MESSAGES } from '../models/join-messages.constants';
 
 /**
- * The join form behind a room's link: shows the room, then seats the visitor as a guest with
+ * The join form behind a room's link: asks for the terms once, shows the room, then seats the visitor as a guest with
  * the name, colour, avatar and role they pick, and opens the room.
  */
 @Injectable()
@@ -71,6 +74,12 @@ export class JoinViewModel extends ViewModel<IJoinState> {
     ),
   });
 
+  /** The accepted terms, asked before anything loads: loading the room signs the visitor in. */
+  public readonly termsControl = new FormControl(false, {
+    nonNullable: true,
+    validators: [mustBeAccepted],
+  });
+
   /** The page's state, never undefined. */
   public readonly view = computed(() => this.data() ?? LOADING_JOIN);
 
@@ -91,12 +100,18 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   private readonly toast = inject(ToastService);
   private readonly profiles = inject(LocalProfileService);
   private readonly logger = inject(LoggerService);
+  private readonly terms = inject(TermsService);
   private readonly joins = new Subject<void>();
+  private readonly acceptances = new Subject<void>();
   private defaultsApplied = false;
+  /** Set when the terms were accepted on this page, by someone who may already have a seat. */
+  private acceptedHere = false;
 
   public constructor() {
     super();
-    this.setData(LOADING_JOIN);
+    this.setData(
+      this.terms.accepted() ? LOADING_JOIN : { ...LOADING_JOIN, status: JoinStatus.Terms },
+    );
     const values = toSignal(this.form.valueChanges.pipe(map(() => this.form.getRawValue())), {
       initialValue: this.form.getRawValue(),
     });
@@ -108,6 +123,18 @@ export class JoinViewModel extends ViewModel<IJoinState> {
       const first = firstNameOf(this.seat().displayName);
       return first ? JOIN_MESSAGES.joinAsPrefix + first : JOIN_MESSAGES.joinLabel;
     });
+  }
+
+  /** Accepts the terms and opens the room, or explains the missing tick. */
+  public acceptTerms(): void {
+    if (this.termsControl.invalid) {
+      this.termsControl.markAsTouched();
+      return;
+    }
+    this.terms.accept();
+    this.acceptedHere = true;
+    this.patch({ status: JoinStatus.Loading });
+    this.acceptances.next();
   }
 
   /** Shows the guest form or the account tab. */
@@ -140,16 +167,24 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   }
 
   protected override attachViewHandler(): Observable<unknown> {
-    return this.session.ensureSignedIn().pipe(
+    // defer: what was accepted is read when the page starts, not when the stream is built.
+    return defer(() => (this.terms.accepted() ? of(undefined) : this.acceptances)).pipe(
+      // One acceptance at most, so switchMap only ever opens the room once.
+      switchMap(() => this.session.ensureSignedIn()),
       tap((user) => {
         this.prefillName(user.displayName);
       }),
-      switchMap(() =>
-        combineLatest([this.rooms.watch(this.roomId), this.participants.watchAll(this.roomId)]),
+      switchMap((user) =>
+        combineLatest([
+          this.rooms.watch(this.roomId),
+          this.participants.watchAll(this.roomId),
+        ]).pipe(
+          tap(([room, people]) => {
+            this.show(room, people);
+            this.returnToSeat(room, people, user.uid);
+          }),
+        ),
       ),
-      tap(([room, people]) => {
-        this.show(room, people);
-      }),
       catchError((error: unknown) => {
         this.logger.error('Loading the room to join', error);
         this.patch({ status: JoinStatus.Failed });
@@ -169,6 +204,18 @@ export class JoinViewModel extends ViewModel<IJoinState> {
       this.defaultsApplied = true;
       this.applyDefaults(room, people);
     }
+  }
+
+  /**
+   * The room's guard sends everyone who hasn't accepted the terms here, even people with a seat:
+   * once they accept, they go straight back to it.
+   */
+  private returnToSeat(room: Room | null, people: readonly Participant[], uid: string): void {
+    const seated = room !== null && people.some((person) => person.uid === uid);
+    if (this.acceptedHere && seated) {
+      void this.router.navigate(roomCommands(this.roomId));
+    }
+    this.acceptedHere = false;
   }
 
   /** Once, when the room first shows: the room's default role and a colour nobody has yet. */

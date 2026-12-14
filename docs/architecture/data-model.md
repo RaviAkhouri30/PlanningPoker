@@ -71,15 +71,23 @@ erDiagram
 | `rooms/{roomId}/rounds/{round}`             | Created by the moderator at the flip. Its existence unlocks the round's votes                                                                                                         |
 | `rooms/{roomId}/rounds/{round}/votes/{uid}` | `value` one card of the room's deck, `castAt`                                                                                                                                         |
 
-A new round is `round + 1`: nothing is deleted, and old rounds stay for the later summary.
+A new round is `round + 1`: old rounds stay for the later summary, until the room is deleted.
+
+## Deletion and retention (ADR-0014)
+
+| What                          | When                                                   | How                                                    |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------------------------------ |
+| A room and everything in it   | Its moderator forgets it, or 12 months without use     | `rooms/{id}` is deleted; `eraseDeletedRoom` does the rest |
+| One person's seat and votes   | A player or spectator forgets the room                 | Their seat is deleted; `eraseLeaversVotes` does the rest |
+| A guest account and its name  | 12 months without use                                  | `deleteInactiveData`, daily                             |
 
 ## Who may do what
 
 | Document    | Read                                                       | Write                                                                                                                                                           |
 | ----------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| room        | `get` by anyone signed in; never `list`                    | create as its moderator, with its code and own seat in the same batch; update by the moderator: the round moves by exactly one, the flip needs its round marker |
+| room        | `get` by anyone signed in; never `list`                    | create as its moderator, with its code and own seat in the same batch; update by the moderator: the round moves by exactly one, the flip needs its round marker; delete by the moderator |
 | roomCode    | `get` by anyone signed in; never `list`                    | create only with its room; never changed                                                                                                                        |
-| participant | anyone signed in (the join page shows who is in)           | your own seat; `votedRound` only to the room's current round; the moderator may change `role` and remove people                                                 |
+| participant | anyone signed in (the join page shows who is in)           | your own seat; `votedRound` only to the room's current round; delete your own (leaving); the moderator may change `role` and remove people                                                 |
 | story       | participants                                               | the moderator                                                                                                                                                   |
 | round       | participants                                               | the moderator, for the current round, together with `revealed: true` on the room                                                                                |
 | vote        | your own always; others' only once the round marker exists | your own, as a player, while the round is open, with a card of the deck, marking your seat in the same batch                                                    |

@@ -18,6 +18,14 @@
       <app-icon [name]="closeIcon" />
     </button>
   </div>
+  <p class="caution" id="add-story-caution">
+    <app-icon class="caution__icon" [name]="alertIcon" [size]="18" />
+    <span
+      ><strong>Keep it non-confidential.</strong> Stories are saved online, and anyone with the
+      room’s link can join and read them. A ticket ID is enough; anything more is your choice and
+      your responsibility.</span
+    >
+  </p>
   <form class="form" [formGroup]="form" (ngSubmit)="submit(false)" novalidate>
     <div class="field-group">
       <label class="field-label" for="new-story">Story</label>
@@ -31,7 +39,7 @@
         formControlName="text"
         autocomplete="off"
         autofocus
-        aria-describedby="new-story-error"
+        aria-describedby="add-story-caution new-story-error"
         [attr.aria-invalid]="form.controls.text.invalid && form.controls.text.touched"
       />
       @if (form.controls.text.touched && form.controls.text.errors) {
@@ -52,9 +60,9 @@
         id="new-story-notes"
         class="field form__notes"
         rows="3"
-        placeholder="Acceptance criteria, links, anything the team should know"
+        placeholder="Anything the team needs to estimate, nothing confidential"
         formControlName="description"
-        aria-describedby="new-story-notes-error"
+        aria-describedby="add-story-caution new-story-notes-error"
       ></textarea>
       @if (form.controls.description.touched && form.controls.description.errors) {
         <span class="field-error" id="new-story-notes-error">

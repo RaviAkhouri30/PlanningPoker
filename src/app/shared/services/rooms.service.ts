@@ -58,6 +58,15 @@ export class RoomsService {
   }
 
   /**
+   * Deletes the room for everyone; only its moderator may. The `eraseDeletedRoom` function then
+   * erases its people, stories, votes and code (ADR-0014).
+   * @returns Completes once stored.
+   */
+  public delete(roomId: string): Observable<void> {
+    return this.store.commit([{ kind: StoreWriteKind.Delete, path: STORE_PATHS.room(roomId) }]);
+  }
+
+  /**
    * @param code A normalised room code, e.g. `X7K2-92`.
    * @returns The id of the room with that code, or `null`; once.
    */

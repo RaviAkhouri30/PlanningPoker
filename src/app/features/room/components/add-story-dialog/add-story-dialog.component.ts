@@ -62,6 +62,7 @@ export class AddStoryDialogComponent {
   protected readonly closeIcon = IconName.Close;
   protected readonly checkIcon = IconName.Check;
   protected readonly plusIcon = IconName.Plus;
+  protected readonly alertIcon = IconName.Alert;
 
   private readonly textField = viewChild.required<ElementRef<HTMLInputElement>>('textField');
 

@@ -10,6 +10,7 @@ import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { ParticipantRole } from '@shared/enums/participant-role.enum';
 import { ToastService } from '@shared/services/toast.service';
 import {
+  acceptTerms,
   participantFields,
   roomFields,
   seed,
@@ -46,7 +47,11 @@ describe('JoinViewModel', () => {
     vi.restoreAllMocks();
   });
 
-  function start(): JoinViewModel {
+  /** Most people arrive having accepted the terms; `accepted: false` is a first visit. */
+  function start(accepted = true): JoinViewModel {
+    if (accepted) {
+      acceptTerms();
+    }
     const model = TestBed.inject(JoinViewModel);
     subscription = model.init().subscribe();
     return model;
@@ -191,6 +196,47 @@ describe('JoinViewModel', () => {
 
     await vi.waitFor(() => {
       expect(show).toHaveBeenCalledWith(JOIN_MESSAGES.joinFailed, expect.anything());
+    });
+  });
+
+  describe('before the terms are accepted', () => {
+    it('should ask for them without signing anyone in', () => {
+      const signIn = vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest');
+
+      const model = start(false);
+      model.acceptTerms();
+
+      expect(model.view().status).toBe(JoinStatus.Terms);
+      expect(model.termsControl.touched).toBe(true);
+      expect(signIn).not.toHaveBeenCalled();
+    });
+
+    it('should show the room once they are accepted', async () => {
+      await seed({ 'rooms/r1': roomFields() });
+      const model = start(false);
+      model.termsControl.setValue(true);
+
+      model.acceptTerms();
+
+      await vi.waitFor(() => {
+        expect(model.view().status).toBe(JoinStatus.Ready);
+      });
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('should go straight back to the room when the guest already has a seat', async () => {
+      await seed({
+        'rooms/r1': roomFields(),
+        'rooms/r1/participants/fake-guest-uid': participantFields(),
+      });
+      const model = start(false);
+      model.termsControl.setValue(true);
+
+      model.acceptTerms();
+
+      await vi.waitFor(() => {
+        expect(navigate).toHaveBeenCalledWith(['/', 'r', 'r1']);
+      });
     });
   });
 });

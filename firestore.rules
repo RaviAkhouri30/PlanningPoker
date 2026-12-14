@@ -129,7 +129,9 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn() && validNewRoom(roomId, request.resource.data);
       allow update: if isModerator(roomId) && validRoomChange(roomId);
-      allow delete: if false;
+      // Deleting the room hides it from everyone at once; the `eraseDeletedRoom` function then
+      // erases its people, stories, votes and code, which no client may do (ADR-0014).
+      allow delete: if isModerator(roomId);
 
       // ---- People ------------------------------------------------------------------------
 
@@ -166,6 +168,7 @@ service cloud.firestore {
         // The moderator may make someone a player or a spectator.
         allow update: if isModerator(roomId) && changedOnly(['role'])
           && request.resource.data.role in ['player', 'spectator'];
+        // Leaving: the `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
         allow delete: if isUser(uid) || isModerator(roomId);
       }
 

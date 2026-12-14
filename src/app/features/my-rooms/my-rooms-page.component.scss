@@ -65,6 +65,19 @@
   }
 }
 
+.not-deleted {
+  padding: 14px 16px;
+  border-radius: t.$radius-md;
+  background: t.color('warning-wash');
+  color: t.color('warning-text');
+  font-size: 14px;
+  line-height: 1.55;
+
+  a {
+    color: inherit;
+  }
+}
+
 .empty {
   display: flex;
   flex-direction: column;

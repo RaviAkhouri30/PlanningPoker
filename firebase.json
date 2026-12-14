@@ -3,7 +3,17 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", "src", "coverage", "*.ts", "tsconfig*.json", "**/.*", "*.log"],
+      "predeploy": ["npm --prefix functions ci", "npm --prefix functions run build"]
+    }
+  ],
   "emulators": {
+    "functions": { "host": "127.0.0.1", "port": 5001 },
     "firestore": { "host": "127.0.0.1", "port": 8080 },
     "auth": { "host": "127.0.0.1", "port": 9099 },
     "ui": { "enabled": false },

@@ -1,0 +1,50 @@
+@use 'tokens' as t;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.color('text-muted');
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+
+  &__box {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: t.color('accent');
+    cursor: pointer;
+  }
+
+  &__link {
+    font-weight: 600;
+    color: t.color('accent-text');
+    text-decoration: underline;
+  }
+
+  &__error {
+    font: 500 13px t.$font-body;
+    color: t.color('accent-deep');
+  }
+}
+
+// On the dark closing band.
+:host(.on-dark) {
+  color: t.color('table-text-soft');
+
+  .check__link {
+    color: t.color('white');
+  }
+
+  .check__error {
+    color: t.color('hint-text');
+  }
+}

@@ -8,4 +8,22 @@ export const COPYRIGHT_YEAR = 2026;
 export const COPYRIGHT_NOTICE = `© ${String(COPYRIGHT_YEAR)} ${COPYRIGHT_HOLDER}. All rights reserved.`;
 
 /** When the terms were last changed, as shown on the terms page. */
-export const TERMS_UPDATED = '25 November 2026';
+export const TERMS_UPDATED = '14 December 2026';
+
+/** When the privacy policy was last changed, as shown on its page. */
+export const PRIVACY_UPDATED = '14 December 2026';
+
+/**
+ * The version of the terms and privacy policy a guest accepts. Change it when either changes in a
+ * way people should agree to again: everyone is then asked once more.
+ */
+export const TERMS_VERSION = '2026-12-14';
+
+/** Where to write about privacy, or to have data deleted. */
+export const CONTACT_EMAIL = 'contact@planningpoker.in';
+
+/** The country PlanningPoker is run from. */
+export const OPERATOR_COUNTRY = 'India';
+
+/** Months without use before a room is deleted (mirrors functions/src/lib/cleanup.constants.ts). */
+export const INACTIVE_MONTHS = 12;

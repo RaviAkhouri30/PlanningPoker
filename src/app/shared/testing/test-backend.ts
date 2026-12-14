@@ -12,6 +12,7 @@ import { IClipboardService } from '@core/interfaces/i-clipboard-service';
 import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { IPreferenceStore } from '@core/interfaces/i-preference-store';
 import { IRealtimeStore, type StoreFields } from '@core/interfaces/i-realtime-store';
+import { TermsService } from '@shared/services/terms.service';
 import { CLOCK } from '@core/tokens/clock.token';
 import { RANDOM } from '@core/tokens/random.token';
 
@@ -35,6 +36,11 @@ export function testBackendProviders(): Provider[] {
     { provide: IPreferenceStore, useFactory: () => new FakePreferenceStore() },
     { provide: IFileSaver, useFactory: () => new FakeFileSaver() },
   ];
+}
+
+/** Accepts the terms, as a returning guest's browser already has. */
+export function acceptTerms(): void {
+  TestBed.inject(TermsService).accept();
 }
 
 /** Stores documents straight into the fake store, standing in for data already there. */

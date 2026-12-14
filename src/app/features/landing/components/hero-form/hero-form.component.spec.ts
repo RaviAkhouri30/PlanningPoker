@@ -1,6 +1,8 @@
 import { Animal } from '@shared/enums/animal.enum';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
+import { provideRouter } from '@angular/router';
+import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { IDLE_LANDING } from '../../models/i-landing-state';
 import { HeroFormComponent, type IHeroForms } from './hero-form.component';
@@ -20,9 +22,14 @@ describe('HeroFormComponent', () => {
         roomName: new FormControl('', { nonNullable: true }),
         avatar: new FormControl<Animal>(Animal.Fox, { nonNullable: true }),
         facilitate: new FormControl(false, { nonNullable: true }),
+        terms: new FormControl(false, {
+          nonNullable: true,
+          validators: [mustBeAccepted],
+        }),
       }),
       code: new FormGroup({ code: new FormControl('', { nonNullable: true }) }),
     };
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(HeroFormComponent);
     fixture.componentRef.setInput('forms', forms);
     fixture.componentRef.setInput('state', state);
@@ -42,7 +49,7 @@ describe('HeroFormComponent', () => {
     expect(element.querySelector('.panel__link')?.textContent).toContain(
       'planningpoker.test/r/sprint-42-…',
     );
-    expect(element.querySelector('#hero-name-error')?.textContent).toContain('Enter your name');
+    expect(element.querySelector('#hero-name-error')?.textContent).toContain('Enter a name');
   });
 
   it('should explain a name that is too long', () => {
@@ -66,6 +73,16 @@ describe('HeroFormComponent', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
       'No room has that code.',
     );
+  });
+
+  it('should ask for the terms only when this browser has not accepted them', () => {
+    const { element, fixture } = render();
+    expect(element.querySelector('app-terms-check')).toBeNull();
+
+    fixture.componentRef.setInput('asksTerms', true);
+    fixture.detectChanges();
+
+    expect(element.querySelector('#hero-terms-error')?.textContent).toContain('accept the terms');
   });
 
   it('should record that the organiser only facilitates when the box is ticked', () => {

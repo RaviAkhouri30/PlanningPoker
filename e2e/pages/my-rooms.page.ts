@@ -16,7 +16,7 @@ export class MyRoomsPage extends BasePage {
     super(page);
     this.heading = page.getByRole('heading', { level: 1 });
     this.newRoomLink = page.getByRole('link', { name: 'New room' });
-    this.notice = page.getByRole('complementary', { name: 'Saved in this browser' });
+    this.notice = page.getByRole('complementary', { name: 'Your way back in' });
     this.emptyState = page.getByRole('heading', { name: 'No rooms yet' });
     this.backUpAllButton = page.getByRole('button', { name: 'Back up all as CSV' });
     this.forgetDialog = page.getByRole('alertdialog');
@@ -34,9 +34,9 @@ export class MyRoomsPage extends BasePage {
     await this.page.getByRole('button', { name: `Forget ${name}` }).click();
   }
 
-  /** Takes the room called `name` off the list, through the warning. */
+  /** Forgets the room called `name`, through the warning: deletes it, or leaves it. */
   public async forget(name: string): Promise<void> {
     await this.askToForget(name);
-    await this.forgetDialog.getByRole('button', { name: 'Forget room' }).click();
+    await this.forgetDialog.getByRole('button', { name: /permanently/ }).click();
   }
 }

@@ -9,8 +9,14 @@ import {
 import { type Observable, firstValueFrom, throwError } from 'rxjs';
 import { IAuthService } from '@core/interfaces/i-auth-service';
 import { LoggerService } from '@core/services/logger.service';
+import { TermsService } from '@shared/services/terms.service';
 import { ParticipantsService } from '@shared/services/participants.service';
-import { participantFields, seed, testBackendProviders } from '@shared/testing/test-backend';
+import {
+  acceptTerms,
+  participantFields,
+  seed,
+  testBackendProviders,
+} from '@shared/testing/test-backend';
 import { roomMemberGuard } from './room-member.guard';
 
 describe('roomMemberGuard', () => {
@@ -18,6 +24,7 @@ describe('roomMemberGuard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [...testBackendProviders(), provideRouter([])] });
+    acceptTerms();
   });
 
   function decide(): Promise<unknown> {
@@ -64,5 +71,13 @@ describe('roomMemberGuard', () => {
 
     expect(TestBed.inject(Router).serializeUrl((await decide()) as never)).toBe(joinUrl());
     expect(error).toHaveBeenCalled();
+  });
+
+  it('should send a participant who has not accepted the terms to the join page', async () => {
+    const user = await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Sam'));
+    await seed({ [`rooms/r1/participants/${user.uid}`]: participantFields() });
+    vi.spyOn(TestBed.inject(TermsService), 'accepted').mockReturnValue(false);
+
+    expect(TestBed.inject(Router).serializeUrl((await decide()) as never)).toBe(joinUrl());
   });
 });

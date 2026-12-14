@@ -1,0 +1,31 @@
+/**
+ * Where the functions run: Mumbai. A Firestore trigger must run in its database's own region, so
+ * this has to match the database's location (Firebase console → Firestore).
+ */
+export const REGION = 'asia-south1';
+
+/** When the daily clean-up runs (cron): 03:00 in India, when the fewest rooms are in use. */
+export const CLEANUP_SCHEDULE = '0 3 * * *';
+export const CLEANUP_TIME_ZONE = 'Asia/Kolkata';
+
+/** The longest one clean-up may take, in seconds; what is left waits for the next day. */
+export const CLEANUP_TIMEOUT_SECONDS = 540;
+
+/** Months without use before rooms and guest accounts are deleted; the privacy policy says so. */
+export const INACTIVE_MONTHS = 12;
+
+/** How many rooms, rounds or pages are worked on at once. */
+export const CONCURRENCY = 10;
+
+/** Accounts read or deleted in one call: the most Firebase Auth allows. */
+export const ACCOUNTS_PER_PAGE = 1000;
+
+/**
+ * @param now The current time.
+ * @returns The moment before which something counts as inactive.
+ */
+export function inactiveSince(now: Date): Date {
+  const cutoff = new Date(now);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - INACTIVE_MONTHS);
+  return cutoff;
+}

@@ -28,9 +28,11 @@ import { GuestSessionService } from '@shared/services/guest-session.service';
 import { LocalProfileService } from '@shared/services/local-profile.service';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { RoomsService } from '@shared/services/rooms.service';
+import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
 import { normaliseRoomCode, slugify } from '@shared/utils/room-id.util';
+import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { IDLE_LANDING, type ILandingState } from '../models/i-landing-state';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
@@ -42,7 +44,8 @@ import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 @Injectable()
 export class LandingViewModel extends ViewModel<ILandingState> {
   /**
-   * "Your name", the avatar, the optional room name, and whether the organiser only facilitates.
+   * The display name, the avatar, the optional room name, whether the organiser only facilitates,
+   * and the accepted terms (already true when this browser accepted the current version).
    * The name and avatar start as this browser last used them; a first visit gets a random animal.
    */
   public readonly createForm = new FormGroup({
@@ -63,6 +66,10 @@ export class LandingViewModel extends ViewModel<ILandingState> {
      * owner's call, as most rooms are created by whoever runs the session.
      */
     facilitate: new FormControl(true, { nonNullable: true }),
+    terms: new FormControl(inject(TermsService).accepted(), {
+      nonNullable: true,
+      validators: [mustBeAccepted],
+    }),
   });
 
   /** "Got a code?" */
@@ -85,6 +92,9 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   /** Whether this browser has rooms to go back to (the header links to My rooms). */
   public readonly hasRooms = computed(() => this.myRooms.rooms().length > 0);
 
+  /** Whether the forms still have to ask for the terms: nobody is signed in before accepting. */
+  public readonly asksTerms = computed(() => !this.terms.accepted());
+
   /** The picked animal, for the picker. */
   public readonly avatar: Signal<Animal>;
 
@@ -98,6 +108,8 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   private readonly toast = inject(ToastService);
   private readonly logger = inject(LoggerService);
   private readonly profiles = inject(LocalProfileService);
+  // Read lazily by `asksTerms`, so declaring it after is safe.
+  private readonly terms = inject(TermsService);
   // Read lazily by `hasRooms`, so declaring it after is safe.
   private readonly myRooms = inject(MyRoomsService);
   private readonly creates = new Subject<void>();
@@ -124,6 +136,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       this.createForm.markAllAsTouched();
       return;
     }
+    this.terms.accept();
     this.creates.next();
   }
 
@@ -132,13 +145,21 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     this.createForm.controls.avatar.setValue(animal);
   }
 
-  /** Looks the typed code up, or explains what a code looks like. */
+  /** Looks the typed code up, or explains what is missing: a well-formed code, or the terms. */
   public joinByCode(): void {
     const code = normaliseRoomCode(this.codeForm.controls.code.value);
     if (code === null) {
       this.patch({ codeError: LANDING_MESSAGES.codeInvalid });
       return;
     }
+    // Looking a code up signs the visitor in as a guest, so the terms come first here too.
+    const terms = this.createForm.controls.terms;
+    if (terms.invalid) {
+      terms.markAsTouched();
+      this.patch({ codeError: LANDING_MESSAGES.termsFirst });
+      return;
+    }
+    this.terms.accept();
     this.codeLookups.next(code);
   }
 

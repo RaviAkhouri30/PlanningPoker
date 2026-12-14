@@ -19,7 +19,10 @@ export class SavedRoomListComponent {
   /** A backup is being made, so Back up waits. */
   public readonly busy = input(false);
 
-  /** Asked to take a room (by id) off the list; the page confirms first. */
+  /** A room is being deleted or left, so Forget waits. */
+  public readonly removing = input(false);
+
+  /** Asked to forget a room (by id): delete or leave it. The page confirms first. */
   public readonly forgetRoom = output<string>();
 
   /** Asked to save a room (by id) as a CSV file. */

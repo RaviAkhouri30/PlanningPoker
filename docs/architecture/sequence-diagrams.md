@@ -9,7 +9,7 @@ sequenceDiagram
   participant Auth as IAuthService
   participant Rooms as RoomsService
   participant Store as IRealtimeStore
-  Alex->>VM: name + room name, Create
+  Alex->>VM: name + room name, terms accepted, Create
   VM->>Auth: signInAsGuest(name)
   Auth-->>VM: uid
   VM->>Rooms: create(name, moderator)
@@ -27,7 +27,9 @@ sequenceDiagram
   participant VM as JoinViewModel
   participant Store as IRealtimeStore
   Maya->>Guard: open /r/{roomId}
-  Guard-->>Maya: not in the room: /r/{roomId}/join
+  Guard-->>Maya: not in the room, or terms not accepted: /r/{roomId}/join
+  Maya->>VM: accept the terms (first time in this browser)
+  VM->>Store: sign in as a nameless guest
   VM->>Store: watch room + participants (preview, free colour)
   Maya->>VM: name, colour, player, Join
   VM->>Store: signInAsGuest, then set participants/{uid}
@@ -66,4 +68,22 @@ sequenceDiagram
   Store-->>Maya: denied (rules: beforeTimeUp, 2 s grace)
   Alex->>Store: Reset timer: room.roundStartedAt = server time (or a longer timerSeconds)
   Store-->>Maya: countdown restarts, voting open
+```
+
+## Forget a room
+
+```mermaid
+sequenceDiagram
+  actor Alex as Alex (moderator)
+  actor Maya
+  participant Store as Firestore
+  participant Fn as Firebase functions
+  Maya->>Store: Forget: delete participants/{maya}
+  Store->>Fn: eraseLeaversVotes
+  Fn->>Store: delete her votes in every round
+  Alex->>Store: Forget: delete rooms/{roomId} (rules: the moderator only)
+  Store-->>Maya: room is gone ("This room doesn't exist")
+  Store->>Fn: eraseDeletedRoom
+  Fn->>Store: delete roomCodes/{code} and everything under the room
+  Note over Fn,Store: daily: deleteInactiveData does the same to rooms unused for 12 months
 ```

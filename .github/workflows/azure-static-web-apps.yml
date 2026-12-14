@@ -40,6 +40,11 @@ jobs:
           java-version: '21'
       - name: Firestore rules tests
         run: npm run test:rules
+      # Tested here, deployed by hand like the rules (docs/architecture/deployment.md).
+      - name: Firebase functions tests
+        run: |
+          npm --prefix functions ci
+          npm run test:functions
       - name: Build
         run: npm run build
       # Built here for the same reason as the site, then pruned, so only what runs gets deployed.

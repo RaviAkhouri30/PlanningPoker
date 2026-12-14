@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { type FormControl, type FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AvatarPickerComponent } from '@shared/components/avatar-picker/avatar-picker.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { TermsCheckComponent } from '@shared/components/terms-check/terms-check.component';
 import { type Animal } from '@shared/enums/animal.enum';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type ILandingState } from '../../models/i-landing-state';
@@ -13,6 +14,7 @@ export interface IHeroForms {
     roomName: FormControl<string>;
     avatar: FormControl<Animal>;
     facilitate: FormControl<boolean>;
+    terms: FormControl<boolean>;
   }>;
   readonly code: FormGroup<{ code: FormControl<string> }>;
 }
@@ -20,7 +22,7 @@ export interface IHeroForms {
 /** The hero's card: name, avatar and room name to create a room, and "Got a code?" to join one. */
 @Component({
   selector: 'app-hero-form',
-  imports: [ReactiveFormsModule, IconComponent, AvatarPickerComponent],
+  imports: [ReactiveFormsModule, IconComponent, AvatarPickerComponent, TermsCheckComponent],
   templateUrl: './hero-form.component.html',
   styleUrl: './hero-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +42,9 @@ export class HeroFormComponent {
   public readonly avatar = input.required<Animal>();
   /** The seat colour behind the animal. */
   public readonly avatarColour = input(0);
+
+  /** Show the terms box: this browser hasn't accepted them yet. */
+  public readonly asksTerms = input(false);
 
   /** Asked to create the room. */
   public readonly create = output();

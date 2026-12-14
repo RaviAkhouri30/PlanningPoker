@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { BaseComponent } from '@shared/base/base-component';
 import { LogoComponent } from '@shared/components/logo/logo.component';
 import { GuestJoinFormComponent } from './components/guest-join-form/guest-join-form.component';
+import { JoinTermsComponent } from './components/join-terms/join-terms.component';
 import { RoomPreviewComponent } from './components/room-preview/room-preview.component';
 import { type IJoinState, JoinStatus } from './models/i-join-state';
 import { JoinViewModel } from './view-models/join.view-model';
@@ -16,6 +17,7 @@ import { JoinViewModel } from './view-models/join.view-model';
     LogoComponent,
     RoomPreviewComponent,
     GuestJoinFormComponent,
+    JoinTermsComponent,
     ThemeToggleComponent,
   ],
   templateUrl: './join-page.component.html',

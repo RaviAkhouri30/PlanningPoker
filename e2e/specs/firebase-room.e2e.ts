@@ -1,6 +1,11 @@
 import { axeFor, expect, test } from '../fixtures/test';
+import { countStored } from '../fixtures/firestore-emulator';
 import { JoinPage } from '../pages/join.page';
+import { MyRoomsPage } from '../pages/my-rooms.page';
 import { RoomPage } from '../pages/room.page';
+
+/** The functions run a moment after the delete; the emulator's first call is slow to start. */
+const ERASED = { timeout: 30_000 };
 
 /**
  * The real Firestore and Auth SDKs against the emulators, in two browsers: the moderator creates
@@ -27,6 +32,10 @@ test.describe('Firebase room', () => {
       const join = new JoinPage(guestPage, new URL(page.url()).pathname);
       await join.open();
       await expect(guestPage).toHaveURL(/\/join$/);
+      // The terms come first: the room stays closed, and nobody is signed in, until then.
+      await expect(guestPage.getByText('Sprint 42')).toHaveCount(0);
+      expect((await axeFor(guestPage).analyze()).violations).toEqual([]);
+      await join.acceptTerms();
       await expect(guestPage.getByRole('heading', { level: 1, name: 'Sprint 42' })).toBeVisible();
       expect((await axeFor(guestPage).analyze()).violations).toEqual([]);
       await join.pickAvatar('Whale');
@@ -73,6 +82,7 @@ test.describe('Firebase room', () => {
       const guestPage = await guestContext.newPage();
       const join = new JoinPage(guestPage, new URL(page.url()).pathname);
       await join.open();
+      await join.acceptTerms();
       await join.join('Maya Patel');
       const guest = new RoomPage(guestPage);
       await expect(guest.storyTitle).toHaveText('Export receipts');
@@ -84,6 +94,60 @@ test.describe('Firebase room', () => {
         await expect(room.results).toBeVisible();
       }
       await expect(host.acceptButton('8')).toBeVisible();
+    } finally {
+      await guestContext.close();
+    }
+  });
+
+  test('should erase a seat when a player leaves, and everything when the moderator forgets', async ({
+    landing,
+    page,
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 44');
+    const roomPath = new URL(page.url()).pathname;
+    const roomId = roomPath.split('/').at(-1) ?? '';
+    const host = new RoomPage(page);
+    await host.skipTour();
+    await host.addStory('PAY-216 Refunds');
+
+    const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
+    try {
+      const guestPage = await guestContext.newPage();
+      const join = new JoinPage(guestPage, roomPath);
+      await join.open();
+      await join.acceptTerms();
+      await join.join('Maya Patel');
+      const guest = new RoomPage(guestPage);
+      await guest.card('8').click();
+      await expect.poll(() => countStored(roomId, 'votes')).toBe(1);
+
+      // The player forgets it: their seat and vote go, the room stays.
+      const guestRooms = new MyRoomsPage(guestPage);
+      await guestRooms.open();
+      await guestRooms.forget('Sprint 44');
+      await expect(guestPage.getByText('You left the room.')).toBeVisible();
+      await expect.poll(() => countStored(roomId, 'votes'), ERASED).toBe(0);
+      expect(await countStored(roomId, 'participants')).toBe(1);
+
+      // She joins again, and is in the room when its moderator deletes it.
+      await join.open();
+      await join.join('Maya Patel');
+      await host.card('5').click();
+      await expect(host.results).toBeHidden();
+      const hostRooms = new MyRoomsPage(page);
+      await hostRooms.open();
+      await hostRooms.forget('Sprint 44');
+      await expect(page.getByText('Room permanently deleted.')).toBeVisible();
+
+      await expect(
+        guestPage.getByRole('heading', { name: 'This room doesn’t exist' }),
+      ).toBeVisible();
+      for (const collection of ['participants', 'stories', 'votes']) {
+        await expect.poll(() => countStored(roomId, collection), ERASED).toBe(0);
+      }
     } finally {
       await guestContext.close();
     }

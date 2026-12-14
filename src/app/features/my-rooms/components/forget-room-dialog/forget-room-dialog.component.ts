@@ -3,8 +3,8 @@ import { ModalDirective } from '@shared/directives/modal.directive';
 import { type IRoomCard } from '../../models/i-room-card';
 
 /**
- * Asks before a room comes off My rooms. Guests have no account, so this browser's list is the
- * only place the room is remembered: once forgotten, getting back in needs its link or code.
+ * Asks before a room is forgotten, and says what that does: its moderator deletes it for everyone,
+ * anyone else gives up their seat and votes. Neither can be undone (ADR-0014).
  */
 @Component({
   selector: 'app-forget-room-dialog',

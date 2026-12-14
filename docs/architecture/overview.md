@@ -2,7 +2,8 @@
 
 PlanningPoker is a single-page Angular app. Everyone in a room listens to the same few Firestore
 documents, so a vote, a flip or a new story appears in every browser within a moment. There is no
-app server in the loop: Firestore's security rules are the server-side authority.
+app server in the loop: Firestore's security rules are the server-side authority. Firebase functions
+only clean up after deletions and delete what nobody uses (ADR-0014).
 
 ## System context
 
@@ -16,6 +17,10 @@ flowchart LR
   swa --> guest
   api[Azure Functions /api] -. health now, integrations later .- swa
   fs -. enforced by .- rules{{firestore.rules}}
+  fs -- room or seat deleted --> fn[Firebase functions]
+  cron([Daily schedule]) --> fn
+  fn -- erase --> fs
+  fn -- delete inactive guests --> auth
 ```
 
 ## Layers
@@ -55,14 +60,19 @@ flowchart TB
 | Feature    | Route             | What it does                                                                       |
 | ---------- | ----------------- | ---------------------------------------------------------------------------------- |
 | `landing`  | `/`               | Marketing page; create a room as a guest, or join by code                          |
-| `my-rooms` | `/rooms`          | The rooms this browser has been in: open, back up as CSV, forget (after a warning) |
-| `join`     | `/r/:roomId/join` | Name, colour and role for someone opening a room link                              |
+| `my-rooms` | `/rooms`          | The rooms this browser has been in: open, back up as CSV, forget: delete the room (its moderator) or leave it |
+| `join`     | `/r/:roomId/join` | Terms, then name, colour and role for someone opening a room link                  |
 | `room`     | `/r/:roomId`      | The table: stories, votes, the flip, results, moderator controls                   |
-| `legal`    | `/terms`          | Terms of use: copyright, no account needed, data, warranty                         |
+| `legal`    | `/terms`, `/privacy` | Terms of use, and the privacy policy                                             |
 
 `roomMemberGuard` sends anyone who is not yet in the room from `/r/:roomId` to the join form, so
 the one link works for everybody. `returningGuestGuard` sends a guest who arrives at `/` with rooms
 saved in this browser to `/rooms`; links inside the app still reach the home page.
+
+**Terms first.** `TermsService` remembers which version of the terms this browser accepted
+(`planning-poker.terms`). Until then the create form, the code form and the join page ask, and
+`roomMemberGuard` sends room links to the join page, so nobody is signed in, and neither Firebase nor
+reCAPTCHA loads, before accepting. Changing `TERMS_VERSION` asks everyone again.
 
 The guest's name, avatar and room list live in this browser (`IPreferenceStore`, keys
 `planning-poker.profile` and `planning-poker.rooms`), through `LocalProfileService` and

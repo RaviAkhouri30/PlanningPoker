@@ -14,6 +14,17 @@
     <p class="page__lead">Pick up where you left off, or start a new room for the next session.</p>
   </div>
   <app-browser-data-notice />
+  <!-- Always in the page, so screen readers announce it when it fills. -->
+  <div role="status">
+    @if (model.notDeleted(); as name) {
+      <p class="not-deleted">
+        <strong>{{ name }} is off this list, but its data was not deleted.</strong> This browser is
+        no longer signed in as the guest who used it. To have it deleted, write to
+        <a [href]="mailLink">{{ email }}</a
+        >.
+      </p>
+    }
+  </div>
   @if (model.cards().length > 0) {
     <div class="list-head">
       <h2 class="list-head__title">{{ model.cards().length }} {{ model.countLabel() }}</h2>
@@ -24,6 +35,7 @@
     <app-saved-room-list
       [rooms]="model.cards()"
       [busy]="model.backingUp()"
+      [removing]="model.removing()"
       (forgetRoom)="model.askToForget($event)"
       (backupRoom)="model.backUp($event)"
     />

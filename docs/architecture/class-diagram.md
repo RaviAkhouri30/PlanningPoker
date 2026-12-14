@@ -64,6 +64,9 @@ classDiagram
   RoomCommands ..> RoomBackupService : Download CSV
   ViewModel <|-- MyRoomsViewModel
   MyRoomsViewModel ..> RoomBackupService : Back up
+  MyRoomsViewModel ..> RoomRemovalService : Forget
+  RoomRemovalService ..> RoomsService : delete
+  RoomRemovalService ..> ParticipantsService : leave
   RoomBackupService ..> RoomBackupReader : one read per room
   RoomBackupService ..> IFileSaver
   RoomBackupReader ..> IRealtimeStore

@@ -68,3 +68,11 @@ public/runtime-config.js
 /api/dist
 /api/coverage
 /api/local.settings.json
+
+# Firebase functions (functions/)
+/functions/node_modules
+/functions/dist
+/functions/coverage
+
+# Claude Code's local dev-server settings
+/.claude/launch.json

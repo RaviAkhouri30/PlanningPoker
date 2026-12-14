@@ -10,7 +10,7 @@ import { IRealtimeStore } from '@core/interfaces/i-realtime-store';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { ToastService } from '@shared/services/toast.service';
-import { seed, stored, testBackendProviders } from '@shared/testing/test-backend';
+import { acceptTerms, seed, stored, testBackendProviders } from '@shared/testing/test-backend';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 import { LandingViewModel } from './landing.view-model';
 
@@ -49,6 +49,7 @@ describe('LandingViewModel', () => {
       roomName: 'Sprint 42!',
       avatar: Animal.Fox,
       facilitate: false,
+      terms: true,
     });
 
     expect(model.slugPreview()).toBe('sprint-42');
@@ -102,6 +103,7 @@ describe('LandingViewModel', () => {
       roomName: 'Sprint 42',
       avatar: Animal.Fox,
       facilitate: false,
+      terms: true,
     });
 
     model.createRoom();
@@ -129,6 +131,7 @@ describe('LandingViewModel', () => {
       roomName: 'Sprint 43',
       avatar: Animal.Fox,
       facilitate: true,
+      terms: true,
     });
 
     model.createRoom();
@@ -151,6 +154,7 @@ describe('LandingViewModel', () => {
       roomName: '',
       avatar: Animal.Fox,
       facilitate: false,
+      terms: true,
     });
 
     model.createRoom();
@@ -170,6 +174,7 @@ describe('LandingViewModel', () => {
   });
 
   it('should open the room a code belongs to', async () => {
+    model.createForm.controls.terms.setValue(true);
     await seed({ 'roomCodes/X7K2-92': { roomId: 'r1' } });
     model.codeForm.setValue({ code: 'x7k292' });
 
@@ -182,6 +187,7 @@ describe('LandingViewModel', () => {
   });
 
   it('should say when no room has the code', async () => {
+    model.createForm.controls.terms.setValue(true);
     model.codeForm.setValue({ code: 'X7K2-92' });
 
     model.joinByCode();
@@ -192,6 +198,7 @@ describe('LandingViewModel', () => {
   });
 
   it('should say when the code cannot be looked up', async () => {
+    model.createForm.controls.terms.setValue(true);
     vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest').mockReturnValue(
       throwError(() => new Error('offline')),
     );
@@ -202,5 +209,35 @@ describe('LandingViewModel', () => {
     await vi.waitFor(() => {
       expect(model.view().codeError).toBe(LANDING_MESSAGES.codeFailed);
     });
+  });
+
+  it('should not sign anyone in or create a room before the terms are accepted', () => {
+    const signIn = vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest');
+    model.createForm.controls.name.setValue('Alex');
+
+    model.createRoom();
+
+    expect(model.createForm.controls.terms.touched).toBe(true);
+    expect(signIn).not.toHaveBeenCalled();
+    expect(model.asksTerms()).toBe(true);
+  });
+
+  it('should not sign anyone in to look a code up before the terms are accepted', () => {
+    const signIn = vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest');
+    model.codeForm.setValue({ code: 'X7K2-92' });
+
+    model.joinByCode();
+
+    expect(model.view().codeError).toBe(LANDING_MESSAGES.termsFirst);
+    expect(signIn).not.toHaveBeenCalled();
+  });
+
+  it('should not ask again when this browser accepted the terms before', () => {
+    acceptTerms();
+
+    const again = TestBed.runInInjectionContext(() => new LandingViewModel());
+
+    expect(again.asksTerms()).toBe(false);
+    expect(again.createForm.controls.terms.valid).toBe(true);
   });
 });

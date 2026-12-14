@@ -8,16 +8,19 @@ export class LandingPage extends BasePage {
   public readonly roomNameField: Locator;
   public readonly createButton: Locator;
   public readonly facilitateBox: Locator;
+  /** The hero's "I accept the terms" box; gone once this browser has accepted. */
+  public readonly termsBox: Locator;
   protected readonly path = '/';
 
   public constructor(page: Page) {
     super(page);
     this.heading = page.getByRole('heading', { level: 1 });
     // The closing call to action repeats the name field; the hero form comes first.
-    this.nameField = page.getByLabel('Your name').first();
+    this.nameField = page.getByLabel('Display name').first();
     this.roomNameField = page.getByLabel(/Room name/);
     this.createButton = page.getByRole('button', { name: /Create (my )?room/ }).first();
     this.facilitateBox = page.getByRole('checkbox', { name: /facilitating/ });
+    this.termsBox = page.getByRole('checkbox', { name: /accept the Terms/ }).first();
   }
 
   /** Creates a room as `name` and waits for the room page; `facilitate` skips voting. */
@@ -25,6 +28,9 @@ export class LandingPage extends BasePage {
     await this.nameField.fill(name);
     await this.roomNameField.fill(roomName);
     await this.facilitateBox.setChecked(facilitate);
+    if (await this.termsBox.isVisible()) {
+      await this.termsBox.check();
+    }
     await this.createButton.click();
     await this.page.waitForURL(/\/r\/[^/]+$/);
     await this.settle();

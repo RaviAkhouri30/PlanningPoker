@@ -1,5 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { IAuthService } from '@core/interfaces/i-auth-service';
+import { CONTACT_EMAIL } from '@shared/constants/legal.constants';
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { testBackendProviders } from '@shared/testing/test-backend';
@@ -34,20 +36,34 @@ describe('MyRoomsPageComponent', () => {
     expect(page.querySelector('.list-head')?.textContent).toContain('Back up all as CSV');
   });
 
-  it('should warn before forgetting, then drop the room once confirmed', async () => {
-    const page = render(true);
+  async function forgetSprint(page: HTMLElement): Promise<void> {
     page.querySelector<HTMLButtonElement>('button[aria-label="Forget Sprint 42"]')?.click();
     await fixture.whenStable();
-    const dialog = page.querySelector('dialog')!;
-    expect(dialog.hasAttribute('open')).toBe(true);
-
-    [...dialog.querySelectorAll('button')]
-      .find((b) => b.textContent.includes('Forget room'))
-      ?.click();
+    expect(page.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+    page.querySelector<HTMLButtonElement>('dialog .btn--danger')?.click();
     await fixture.whenStable();
+  }
 
-    expect(dialog.hasAttribute('open')).toBe(false);
+  it('should warn before forgetting, then drop the room once confirmed', async () => {
+    const page = render(true);
+    TestBed.inject(IAuthService).signInAsGuest('Maya').subscribe();
+
+    await forgetSprint(page);
+
+    expect(page.querySelector('dialog')?.hasAttribute('open')).toBe(false);
     expect(page.querySelector('.empty')?.textContent).toContain('No rooms yet');
+    expect(page.querySelector('.not-deleted')).toBeNull();
+  });
+
+  it('should say who to write to when this browser can no longer delete the data', async () => {
+    const page = render(true);
+
+    await forgetSprint(page);
+
+    expect(page.querySelector('.not-deleted')?.textContent).toContain('was not deleted');
+    expect(page.querySelector('.not-deleted a')?.getAttribute('href')).toBe(
+      `mailto:${CONTACT_EMAIL}`,
+    );
   });
 
   it('should offer to start a room when the list is empty', () => {

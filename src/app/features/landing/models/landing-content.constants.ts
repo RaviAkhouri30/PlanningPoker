@@ -32,8 +32,8 @@ export interface IComparison {
 /** Copy from the design's landing page (Main.dc.html). */
 export const STEPS: readonly IStep[] = [
   {
-    title: 'Enter your name',
-    text: 'No email, no password. You become the moderator of a fresh room straight away.',
+    title: 'Pick a name',
+    text: 'A nickname is fine: no email, no password. You become the moderator of a fresh room straight away.',
   },
   {
     title: 'Share the link',

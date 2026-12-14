@@ -16,6 +16,7 @@ import {
   shareReplay,
   switchMap,
   take,
+  takeWhile,
   tap,
   timer,
 } from 'rxjs';
@@ -196,6 +197,9 @@ export class RoomViewModel extends ViewModel<IRoomState> {
       tap(([room, people, stories, myCard, roundVotes]) => {
         this.apply(room, { people, stories, myCard, roundVotes });
       }),
+      // A deleted room never comes back. Stopping here also drops the other listeners before the
+      // server erases this person's seat, which would otherwise turn "deleted" into an error.
+      takeWhile(([room]) => room !== null),
     );
   }
 

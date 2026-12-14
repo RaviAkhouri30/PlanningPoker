@@ -27,4 +27,38 @@ test.describe('Legal', () => {
     await expect(terms.accountsHeading).toBeVisible();
     expect((await axe().analyze()).violations).toEqual([]);
   });
+
+  test('should show the privacy policy from the footer, with no accessibility violations', async ({
+    landing,
+    page,
+    axe,
+  }) => {
+    await landing.open();
+
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
+    expect((await axe().analyze()).violations).toEqual([]);
+  });
+
+  test('should create no room until the terms are accepted', async ({ landing, page, axe }) => {
+    await landing.open();
+    await expect(landing.termsBox).not.toBeChecked();
+    await landing.nameField.fill('Alex');
+
+    await landing.createButton.click();
+
+    await expect(page.getByText('Tick the box to accept the terms first.').first()).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    expect((await axe().analyze()).violations).toEqual([]);
+  });
+
+  test('should load nothing from Google before a room is opened', async ({ landing, page }) => {
+    const hosts = new Set<string>();
+    page.on('request', (request) => hosts.add(new URL(request.url()).hostname));
+
+    await landing.open();
+
+    expect([...hosts]).toEqual(['localhost']);
+  });
 });

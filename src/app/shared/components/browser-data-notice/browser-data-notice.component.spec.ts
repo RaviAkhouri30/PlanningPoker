@@ -7,9 +7,7 @@ describe('BrowserDataNoticeComponent', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('aside')?.getAttribute('aria-label')).toBe(
-      'Saved in this browser',
-    );
+    expect(element.querySelector('aside')?.getAttribute('aria-label')).toBe('Your way back in');
     expect(element.textContent).toContain('Clearing browser data');
   });
 });

@@ -34,7 +34,8 @@ npm run start:live      # reads public/runtime-config.js
 npm run verify          # format, lint, diagrams, typecheck, unit coverage, api tests, build
 npm run e2e             # Playwright on the Fake backend, 3 viewports
 npm run test:rules      # firestore.rules on the emulator
-npm run e2e:firebase    # two browsers against the emulators
+npm run test:functions  # the clean-up functions on the emulators (needs npm --prefix functions ci)
+npm run e2e:firebase    # two browsers and the functions against the emulators
 ```
 
 ## Docs

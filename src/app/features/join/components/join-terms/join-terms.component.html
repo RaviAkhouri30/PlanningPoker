@@ -1,0 +1,15 @@
+<form class="card rise" (submit)="submit($event)" novalidate>
+  <h1 class="card__title">You’re invited to a planning room</h1>
+  <p class="card__text">
+    You’ll join as a guest, with no account and no email. Before we open the room, please accept the
+    terms.
+  </p>
+  <app-terms-check
+    idPrefix="join-terms"
+    [control]="control()"
+    [showError]="control().touched && control().invalid"
+  />
+  <button class="btn btn--primary btn--lg" type="submit">
+    Open the room <app-icon [name]="arrowIcon" />
+  </button>
+</form>

@@ -72,6 +72,16 @@ export class ParticipantsService {
   }
 
   /**
+   * Gives up a seat. The `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
+   * @returns Completes once stored.
+   */
+  public leave(roomId: string, uid: string): Observable<void> {
+    return this.store.commit([
+      { kind: StoreWriteKind.Delete, path: STORE_PATHS.participant(roomId, uid) },
+    ]);
+  }
+
+  /**
    * Tells the room this person is still there.
    * @returns Completes once stored.
    */

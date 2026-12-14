@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { COPYRIGHT_NOTICE } from '@shared/constants/legal.constants';
-import { TERMS_COMMANDS } from '@shared/constants/routes.constants';
+import { PRIVACY_COMMANDS, TERMS_COMMANDS } from '@shared/constants/routes.constants';
 
-/** The copyright line and the link to the terms, at the foot of every page. */
+/** The copyright line and the links to the terms and the privacy policy, at the foot of every page. */
 @Component({
   selector: 'app-site-footer',
   imports: [RouterLink],
@@ -14,4 +14,5 @@ import { TERMS_COMMANDS } from '@shared/constants/routes.constants';
 export class SiteFooterComponent {
   protected readonly notice = COPYRIGHT_NOTICE;
   protected readonly termsLink = TERMS_COMMANDS;
+  protected readonly privacyLink = PRIVACY_COMMANDS;
 }

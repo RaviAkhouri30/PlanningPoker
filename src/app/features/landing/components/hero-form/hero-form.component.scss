@@ -37,6 +37,11 @@
     color: t.color('text-faint');
   }
 
+  &__hint {
+    font-size: 13px;
+    color: t.color('text-muted');
+  }
+
   &__cta {
     flex-basis: 220px;
   }

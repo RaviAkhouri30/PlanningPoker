@@ -19,6 +19,13 @@ describe('TermsPageComponent', () => {
     expect(element.textContent).toContain(COPYRIGHT_NOTICE);
   });
 
+  it('should say that notes are optional and saved when the terms are shown', () => {
+    const text = render().textContent;
+
+    expect(text).toContain('The Notes field is optional');
+    expect(text).toContain('saved online with the story');
+  });
+
   it('should say no account is needed when the terms are shown', () => {
     const element = render();
 

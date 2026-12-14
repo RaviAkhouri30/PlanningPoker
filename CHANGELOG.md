@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] — 2026-12-14
+
+### Added
+
+- **Privacy policy** at `/privacy`, linked from every page: what is stored, why, who handles it, how
+  long it is kept and how to have it deleted.
+- **Accept the terms first.** Creating a room, joining by code and opening a room link ask to accept
+  the terms and privacy policy. Nobody is signed in as a guest, and no Google service loads, before
+  that. Asked once per browser, and again when the terms change.
+- **A warning when adding stories** to keep them free of confidential information.
+- Rooms and guest accounts nobody has used for 12 months are deleted every day (ADR-0014).
+
+### Changed
+
+- **Forget now deletes.** A room's moderator permanently deletes it for everyone, with its stories,
+  people and votes. Anyone else leaves the room, and their seat and votes are deleted.
+- "Your name" is now "Display name", and says a nickname is fine. Browsers no longer offer your real
+  name for it.
+- My rooms no longer suggests that rooms are stored only in the browser.
+
+### Security
+
+- Fonts are served from our own site instead of Google's, so opening the site no longer sends a
+  visitor's IP address to Google.
+
 ## [1.10.2] — 2026-11-26
 
 ### Fixed

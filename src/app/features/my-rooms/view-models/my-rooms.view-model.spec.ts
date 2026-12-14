@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { type Subscription, throwError } from 'rxjs';
+import { NEVER, type Observable, type Subscription, of, throwError } from 'rxjs';
+import { type MockInstance } from 'vitest';
 import { type FakeFileSaver } from '@core/backends/fake/fake-file-saver';
 import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { LoggerService } from '@core/services/logger.service';
@@ -12,7 +13,9 @@ import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { ToastService } from '@shared/services/toast.service';
 import { roomFields, seed, testBackendProviders } from '@shared/testing/test-backend';
-import { MY_ROOMS_MESSAGES } from '../models/my-rooms-messages.constants';
+import { MY_ROOMS_MESSAGES, REMOVAL_MESSAGES } from '../models/my-rooms-messages.constants';
+import { RoomRemoval } from '../models/room-removal.enum';
+import { RoomRemovalService } from '../services/room-removal.service';
 import { MyRoomsViewModel } from './my-rooms.view-model';
 
 describe('MyRoomsViewModel', () => {
@@ -45,6 +48,7 @@ describe('MyRoomsViewModel', () => {
         id: 'r1',
         name: MY_ROOMS_MESSAGES.untitled,
         code: 'X7K2-92',
+        isModerator: true,
         roleLabel: 'Moderator',
         visitLabel: 'Opened yesterday',
         open: ['/', 'r', 'r1'],
@@ -81,17 +85,63 @@ describe('MyRoomsViewModel', () => {
     expect(model.cards()).toHaveLength(1);
   });
 
-  it('should drop the room and say so when the forget is confirmed', () => {
-    const model = start();
-    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
-    rememberSprint();
-    model.askToForget('r1');
+  describe('once confirmed', () => {
+    let subscription: Subscription;
 
-    model.confirmForget();
+    /** Confirms forgetting the room, with the removal ending as `result$` does. */
+    function confirm(result$: Observable<RoomRemoval>): {
+      model: MyRoomsViewModel;
+      show: MockInstance<ToastService['show']>;
+    } {
+      const model = start();
+      vi.spyOn(TestBed.inject(LoggerService), 'error').mockImplementation(() => undefined);
+      vi.spyOn(TestBed.inject(RoomRemovalService), 'remove').mockReturnValue(result$);
+      const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+      subscription = model.init().subscribe();
+      rememberSprint();
+      model.askToForget('r1');
+      model.confirmForget();
+      return { model, show };
+    }
 
-    expect(model.cards()).toEqual([]);
-    expect(model.forgetting()).toBeNull();
-    expect(show).toHaveBeenCalledWith(MY_ROOMS_MESSAGES.forgotten, expect.anything());
+    afterEach(() => {
+      subscription.unsubscribe();
+      vi.restoreAllMocks();
+    });
+
+    it.each([RoomRemoval.Deleted, RoomRemoval.Left, RoomRemoval.Gone])(
+      'should drop the room and say what happened when it is %s',
+      (removal) => {
+        const { model, show } = confirm(of(removal));
+
+        expect(model.cards()).toEqual([]);
+        expect(model.forgetting()).toBeNull();
+        expect(model.removing()).toBe(false);
+        expect(show).toHaveBeenCalledWith(REMOVAL_MESSAGES.get(removal), expect.anything());
+      },
+    );
+
+    it('should say the data was not deleted when this browser lost its sign-in', () => {
+      const { model, show } = confirm(of(RoomRemoval.NotSignedIn));
+
+      expect(model.cards()).toEqual([]);
+      expect(model.notDeleted()).toBe('Sprint');
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    it('should keep the room on the list until the server has confirmed', () => {
+      const { model } = confirm(NEVER);
+
+      expect(model.cards()).toHaveLength(1);
+      expect(model.removing()).toBe(true);
+    });
+
+    it('should keep the room and say so when it could not be deleted', () => {
+      const { model, show } = confirm(throwError(() => new Error('offline')));
+
+      expect(model.cards()).toHaveLength(1);
+      expect(show).toHaveBeenCalledWith(MY_ROOMS_MESSAGES.forgetFailed, expect.anything());
+    });
   });
 
   it('should keep the room when the guest backs out of the forget', () => {

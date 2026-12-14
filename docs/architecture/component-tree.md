@@ -7,15 +7,17 @@ flowchart TB
   app --> join["/r/:roomId/join JoinPage"]
   app --> room["/r/:roomId RoomPage (roomMemberGuard)"]
   app --> terms["/terms TermsPage"]
+  app --> privacy["/privacy PrivacyPage"]
   app --> mine["/rooms MyRoomsPage (returningGuestGuard on /)"]
   mine --> bdn[browser-data-notice] & srl["saved-room-list: Open, CSV, Forget"]
-  srl -. "Forget: asks first" .-> frd["forget-room-dialog: can't be undone, note the code"]
+  srl -. "Forget: asks first" .-> frd["forget-room-dialog: delete for everyone, or leave"]
 
   landing --> lh[landing-header] & hf[hero-form] & hs[hero-stage] & hiw[how-it-works]
   hs --> hfl[hero-floats: demo join toasts]
   landing --> fg[feature-grid] & ga[guest-account] & faq[faq-list] & cta[closing-cta] & lf[landing-footer]
 
-  join --> rp[room-preview] & gjf[guest-join-form]
+  join --> jt["join-terms: first, until accepted"] & rp[room-preview] & gjf[guest-join-form]
+  hf & cta & jt --> tc["terms-check: accept the terms"]
 
   room --> rh[room-header] & sh[story-header] & pt["poker-table: the light stage"]
   pt -. "projects, while voting" .-> cd[card-deck]
@@ -30,7 +32,7 @@ flowchart TB
 ```
 
 Shared building blocks: `logo`, `icon`, `avatar` (an animal face, or initials for older seats),
-`avatar-picker` (on the create and join forms), `toast`, `site-footer` (copyright and terms link),
+`avatar-picker` (on the create and join forms), `toast`, `site-footer` (copyright, terms and privacy links),
 `theme-toggle` (in every page header: system, light, dark), `appModal` (opens a native `<dialog>`
 from state, used by both room dialogs), and the style directives
 `appDelay`, `appWidthPercent` and `appBackground` (templates never bind styles directly).

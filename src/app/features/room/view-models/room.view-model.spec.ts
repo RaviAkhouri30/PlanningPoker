@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, type Subscription, firstValueFrom, throwError } from 'rxjs';
 import { FAKE_GUEST_UID } from '@core/backends/fake/fake-auth.service';
+import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import { IAuthService } from '@core/interfaces/i-auth-service';
 import { IRealtimeStore } from '@core/interfaces/i-realtime-store';
 import { LoggerService } from '@core/services/logger.service';
@@ -193,6 +194,20 @@ describe('RoomViewModel', () => {
     watch.mockReturnValueOnce(throwError(() => new Error('denied')));
 
     expect(start().view().status).toBe(RoomStatus.Failed);
+  });
+
+  it('should say the room is gone, not fail, when the moderator deletes it meanwhile', async () => {
+    const model = start();
+    const store = TestBed.inject(IRealtimeStore);
+
+    await firstValueFrom(store.commit([{ kind: StoreWriteKind.Delete, path: 'rooms/r1' }]));
+    await firstValueFrom(
+      store.commit([{ kind: StoreWriteKind.Delete, path: `rooms/r1/participants/${ME}` }]),
+    );
+
+    expect(model.view().status).toBe(RoomStatus.Missing);
+    // Nothing is watched any more: the seat's deletion never reached the page.
+    expect(model.view().people).toHaveLength(2);
   });
 
   it('should keep going and say so when a write fails', () => {

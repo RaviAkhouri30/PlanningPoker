@@ -1,10 +1,20 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { EMPTY, type Observable, Subject, catchError, exhaustMap, finalize, tap } from 'rxjs';
+import {
+  EMPTY,
+  type Observable,
+  Subject,
+  catchError,
+  exhaustMap,
+  finalize,
+  merge,
+  tap,
+} from 'rxjs';
 import { LoggerService } from '@core/services/logger.service';
 import { CLOCK } from '@core/tokens/clock.token';
 import { ViewModel } from '@shared/base/view-model';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
 import { roomCommands } from '@shared/constants/routes.constants';
+import { RoomRole } from '@shared/enums/room-role.enum';
 import { ToastTone } from '@shared/enums/toast-tone.enum';
 import { type ISavedRoom } from '@shared/interfaces/i-saved-room';
 import { LocalProfileService } from '@shared/services/local-profile.service';
@@ -15,7 +25,13 @@ import { backupNotice } from '@shared/utils/backup-notice.util';
 import { firstNameOf } from '@shared/utils/display.util';
 import { timeAgo } from '@shared/utils/time-ago.util';
 import { type IRoomCard } from '../models/i-room-card';
-import { MY_ROOMS_MESSAGES, ROLE_LABELS } from '../models/my-rooms-messages.constants';
+import {
+  MY_ROOMS_MESSAGES,
+  REMOVAL_MESSAGES,
+  ROLE_LABELS,
+} from '../models/my-rooms-messages.constants';
+import { type RoomRemoval } from '../models/room-removal.enum';
+import { RoomRemovalService } from '../services/room-removal.service';
 
 /** What My rooms needs besides the list. */
 export interface IMyRoomsState {
@@ -25,11 +41,24 @@ export interface IMyRoomsState {
   readonly backingUp: boolean;
   /** The room waiting on "Forget room?" to be confirmed, if any. */
   readonly forgetting: string | null;
+  /** A room is being deleted or left, so Forget waits. */
+  readonly removing: boolean;
+  /** The last room that came off the list without its data being deleted, by name, if any. */
+  readonly notDeleted: string | null;
 }
+
+const IDLE: IMyRoomsState = {
+  now: 0,
+  backingUp: false,
+  forgetting: null,
+  removing: false,
+  notDeleted: null,
+};
 
 /**
  * My rooms: the rooms this browser has been in, from `MyRoomsService`, as cards to open, back up
- * or forget. The list is local to the browser; only a backup reads the rooms themselves.
+ * or forget. The list is local to the browser; a backup reads the rooms themselves, and forgetting
+ * one deletes it (its moderator) or leaves it (anyone else).
  */
 @Injectable()
 export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
@@ -59,17 +88,25 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
     return this.cards().find((card) => card.id === roomId) ?? null;
   });
 
+  /** A room is being deleted or left. */
+  public readonly removing = computed(() => this.data()?.removing === true);
+
+  /** The room that came off the list without its data being deleted, by name; else `null`. */
+  public readonly notDeleted = computed(() => this.data()?.notDeleted ?? null);
+
   // Read lazily by the computeds above, so declaring them after is safe.
   private readonly myRooms = inject(MyRoomsService);
   private readonly profiles = inject(LocalProfileService);
   private readonly toast = inject(ToastService);
   private readonly backup = inject(RoomBackupService);
+  private readonly removal = inject(RoomRemovalService);
   private readonly logger = inject(LoggerService);
   private readonly backups = new Subject<readonly string[]>();
+  private readonly removals = new Subject<ISavedRoom>();
 
   public constructor() {
     super();
-    this.setData({ now: inject(CLOCK).now(), backingUp: false, forgetting: null });
+    this.setData({ ...IDLE, now: inject(CLOCK).now() });
   }
 
   private static card(room: ISavedRoom, now: number): IRoomCard {
@@ -77,6 +114,7 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
       id: room.id,
       name: room.name || MY_ROOMS_MESSAGES.untitled,
       code: room.code,
+      isModerator: room.role === RoomRole.Moderator,
       roleLabel: ROLE_LABELS.get(room.role) ?? '',
       visitLabel: MY_ROOMS_MESSAGES.openedPrefix + timeAgo(room.lastVisit, now),
       open: roomCommands(room.id),
@@ -103,20 +141,51 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
     this.patch({ forgetting: null });
   }
 
-  /** Takes the room waiting on "Forget room?" off this browser's list. */
+  /** Deletes (or leaves) the room waiting on "Forget room?", then takes it off the list. */
   public confirmForget(): void {
     const roomId = this.data()?.forgetting ?? null;
     this.patch({ forgetting: null });
-    if (roomId === null) {
-      return;
+    const room = this.myRooms.rooms().find((saved) => saved.id === roomId);
+    if (room !== undefined) {
+      this.removals.next(room);
     }
-    this.myRooms.forget(roomId);
-    this.toast.show(MY_ROOMS_MESSAGES.forgotten, ToastTone.Success);
   }
 
   protected override attachCommandHandler(): Observable<unknown> {
-    // exhaustMap: a second click while a file is being made is ignored, not queued.
-    return this.backups.pipe(exhaustMap((roomIds) => this.download(roomIds)));
+    return merge(
+      // exhaustMap: a second click while a file is being made is ignored, not queued.
+      this.backups.pipe(exhaustMap((roomIds) => this.download(roomIds))),
+      // exhaustMap here too: the Forget buttons wait, so nothing is dropped.
+      this.removals.pipe(exhaustMap((room) => this.remove(room))),
+    );
+  }
+
+  /** The room stays on the list until the server confirms, so a failure can be tried again. */
+  private remove(room: ISavedRoom): Observable<RoomRemoval> {
+    this.patch({ removing: true, notDeleted: null });
+    return this.removal.remove(room).pipe(
+      tap((removal) => {
+        this.myRooms.forget(room.id);
+        this.report(room, removal);
+      }),
+      catchError((error: unknown) => {
+        this.logger.error('Forgetting a room', error);
+        this.toast.show(MY_ROOMS_MESSAGES.forgetFailed, ToastTone.Error);
+        return EMPTY;
+      }),
+      finalize(() => {
+        this.patch({ removing: false });
+      }),
+    );
+  }
+
+  private report(room: ISavedRoom, removal: RoomRemoval): void {
+    const message = REMOVAL_MESSAGES.get(removal);
+    if (message === undefined) {
+      this.patch({ notDeleted: room.name || MY_ROOMS_MESSAGES.untitled });
+    } else {
+      this.toast.show(message, ToastTone.Success);
+    }
   }
 
   private download(roomIds: readonly string[]): Observable<IBackupResult> {
@@ -141,11 +210,6 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
   }
 
   private patch(change: Partial<IMyRoomsState>): void {
-    this.updateData((current) => ({
-      now: current?.now ?? 0,
-      backingUp: current?.backingUp ?? false,
-      forgetting: current?.forgetting ?? null,
-      ...change,
-    }));
+    this.updateData((current) => ({ ...(current ?? IDLE), ...change }));
   }
 }

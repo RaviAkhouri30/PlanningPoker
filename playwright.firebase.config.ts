@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Firebase suite (CLAUDE.md §9): the real Firestore and Auth SDKs against the local emulators,
- * in two browsers. Separate from the main config, which stays on the deterministic Fake backend.
+ * Firebase suite (CLAUDE.md §9): the real Firestore and Auth SDKs and our functions against the
+ * local emulators, in two browsers. Separate from the main config, which stays on the deterministic Fake backend.
  * Needs Java for the emulator.
  */
 // E2E_FIREBASE_PORT moves the dev server when 4310 is taken by something else on the machine.
@@ -36,7 +36,8 @@ export default defineConfig({
     // group, so Playwright's default SIGKILL would orphan it (and hold port 8080). SIGINT lets
     // the CLI shut its emulators down first.
     command:
-      'npx firebase emulators:exec --only firestore,auth --project demo-planning-poker ' +
+      'npm --prefix functions run build && ' +
+      'npx firebase emulators:exec --only firestore,auth,functions --project demo-planning-poker ' +
       `"npx ng serve --configuration emulator --port ${String(PORT)}"`,
     url: BASE_URL,
     reuseExistingServer: false,

@@ -21,6 +21,9 @@
         (join)="model.join()"
       />
     }
+    @case (statuses.Terms) {
+      <app-join-terms [control]="model.termsControl" (accept)="model.acceptTerms()" />
+    }
     @case (statuses.Loading) {
       <!-- A heading even while loading, so the page is never without one. -->
       <div class="notice" role="status"><h1 class="notice__status">Opening the room…</h1></div>

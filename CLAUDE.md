@@ -22,6 +22,7 @@ recorded as ADRs (real-time Firestore, anonymous guests).
 | Database          | Firestore 13 **with real-time listeners**, behind the `IRealtimeStore` port (ADR-0006)        |
 | Authentication    | Firebase Auth, anonymous guests for now, behind the `IAuthService` port (ADR-0007)            |
 | Hosting           | Azure Static Web Apps + managed Azure Functions in `api/` (ADR-0009)                          |
+| Data clean-up     | Firebase functions in `functions/`: cascading deletes, daily retention (ADR-0014)             |
 | Unit tests        | Vitest 4 (`@angular/build:unit-test`) + `@vitest/coverage-v8`                                 |
 | Rules tests       | `@firebase/rules-unit-testing` on the Firestore emulator (`tests/rules`)                      |
 | E2E tests         | Playwright 1.64 + `@axe-core/playwright`                                                      |
@@ -47,9 +48,11 @@ npm test               # Vitest, single run                  (test:watch for wat
 npm run test:coverage  # Vitest + coverage, fails below 90%  → coverage/planning-poker/
 npm run test:api       # the Azure Functions' tests, fails below 90% (needs `npm --prefix api ci` once)
 npm run test:rules     # firestore.rules tests on the emulator (needs Java)
+npm run test:functions # the Firebase functions on the emulators, fails below 90% (`npm --prefix functions ci` once)
 npm run e2e            # Playwright on the Fake backend: desktop, tablet, mobile (e2e:install once)
 npm run e2e:firebase   # two-browser journey against the emulators, 3 viewports (needs Java)
 npm run deploy:rules   # deploy firestore.rules + indexes (only with the owner's OK: real project)
+npm run deploy:functions # deploy functions/ (only with the owner's OK; before deploy:rules, ADR-0014)
 npm run sonar          # SonarQube scan (needs SONAR_HOST_URL and SONAR_TOKEN env vars)
 npm run check:diagrams # render every Mermaid diagram in the Markdown, fail on a broken one
 npm run verify         # format:check + lint + check:diagrams + typecheck + test:coverage + test:api + build
@@ -139,6 +142,7 @@ src/styles/        design tokens and global partials (_tokens, _base, _sections,
 tests/rules/       firestore.rules tests (emulator)
 e2e/               specs/*.e2e.ts, pages/ (Page Objects), fixtures/
 api/               Azure Functions (own package and tests)
+functions/         Firebase functions: erase deleted rooms, inactive data (own package and tests)
 docs/              architecture, ADRs, AIDLC records
 ```
 
@@ -192,7 +196,7 @@ docs/              architecture, ADRs, AIDLC records
 - Bridge the two only inside VMs.
 - **No `Promise`, `async`, `await`, `.then()` or `new Promise` in production code.** ESLint
   enforces this. Promise-based SDK calls are wrapped **only in `core/backends`** with
-  `defer(() => sdkCall())`. `main.ts` and the Azure Functions entry points are the other exceptions.
+  `defer(() => sdkCall())`. `main.ts` and the Azure and Firebase functions' entry points are the other exceptions.
 - Never nest `subscribe()`. Pick `switchMap` / `concatMap` / `mergeMap` / `exhaustMap` on
   purpose and comment why (room commands use `concatMap` so writes keep their order).
 - Subscribe only in `BaseComponent`. Long-lived streams `catchError` so one failure can't kill

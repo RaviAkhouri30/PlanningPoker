@@ -9,28 +9,36 @@
 >
   @if (room(); as current) {
     <div class="modal__copy">
-      <h2 class="modal__title" id="forget-title">Forget {{ current.name }}?</h2>
-      <div class="modal__text" id="forget-text">
-        <p>
-          This can't be undone. You're signed in as a guest, with no account, so this list is the
-          only place this browser remembers the room.
-        </p>
-        @if (current.code) {
-          <p class="keep">
-            To get back in later you'll need its link or the code
-            <strong class="keep__code">{{ current.code }}</strong
-            >. Note it down first.
+      @if (current.isModerator) {
+        <h2 class="modal__title" id="forget-title">Delete {{ current.name }} for everyone?</h2>
+        <div class="modal__text" id="forget-text">
+          <p>
+            You're this room's moderator, so forgetting it permanently deletes the room, its stories
+            and its votes for the whole team.
           </p>
-        } @else {
-          <p class="keep">To get back in later you'll need its link. Copy it first.</p>
-        }
-      </div>
+          <p class="keep">This can't be undone. Save a CSV copy first if you need one.</p>
+        </div>
+      } @else {
+        <h2 class="modal__title" id="forget-title">Leave {{ current.name }}?</h2>
+        <div class="modal__text" id="forget-text">
+          <p>
+            This permanently deletes your seat and your votes. The room stays for the others, as
+            only its moderator can delete it.
+          </p>
+          <p class="keep">
+            This can't be undone. To join again you'll need the room's link{{
+              current.code ? ' or the code ' : ''
+            }}<strong class="keep__code">{{ current.code }}</strong
+            >.
+          </p>
+        </div>
+      }
     </div>
     <div class="actions">
       <!-- Cancel takes the focus: the safe choice is the one Enter picks. -->
       <button class="btn" type="button" autofocus (click)="closed.emit()">Keep it</button>
       <button class="btn btn--danger" type="button" (click)="confirmForget.emit()">
-        Forget room
+        {{ current.isModerator ? 'Delete permanently' : 'Leave permanently' }}
       </button>
     </div>
   }

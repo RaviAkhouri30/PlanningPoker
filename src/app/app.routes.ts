@@ -2,6 +2,7 @@ import { type Routes } from '@angular/router';
 import {
   JOIN_ROUTE_SEGMENT,
   MY_ROOMS_ROUTE_SEGMENT,
+  PRIVACY_ROUTE_SEGMENT,
   ROOM_ID_PARAM,
   ROOM_ROUTE_SEGMENT,
   TERMS_ROUTE_SEGMENT,
@@ -41,6 +42,11 @@ export const routes: Routes = [
     path: TERMS_ROUTE_SEGMENT,
     title: 'PlanningPoker — Terms of use',
     loadComponent: () => import('@features/legal/terms-page.component'),
+  },
+  {
+    path: PRIVACY_ROUTE_SEGMENT,
+    title: 'PlanningPoker — Privacy policy',
+    loadComponent: () => import('@features/legal/privacy-page.component'),
   },
   { path: '**', redirectTo: '' },
 ];

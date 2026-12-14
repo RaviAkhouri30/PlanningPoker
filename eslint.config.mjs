@@ -61,6 +61,9 @@ export default defineConfig(
       'api/dist/**',
       'api/coverage/**',
       'api/vitest.config.ts',
+      'functions/dist/**',
+      'functions/coverage/**',
+      'functions/vitest.config.ts',
     ],
   },
   {
@@ -170,6 +173,7 @@ export default defineConfig(
       '**/*.spec.ts',
       'src/app/**/testing/**/*.ts',
       'api/src/testing/**/*.ts',
+      'functions/src/testing/**/*.ts',
       'tests/rules/testing/**/*.ts',
       'e2e/**/*.ts',
       'playwright.config.ts',

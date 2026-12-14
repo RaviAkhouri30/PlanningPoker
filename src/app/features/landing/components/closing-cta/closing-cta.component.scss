@@ -54,6 +54,10 @@
     color: t.color('hint-text');
   }
 
+  &__terms {
+    flex-basis: 100%;
+  }
+
   @media (max-width: 620px) {
     padding-inline: t.$gutter-mobile;
   }

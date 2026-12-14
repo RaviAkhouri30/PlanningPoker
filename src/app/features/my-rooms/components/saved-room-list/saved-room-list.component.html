@@ -20,6 +20,7 @@
           class="btn"
           type="button"
           [attr.aria-label]="'Forget ' + room.name"
+          [disabled]="removing()"
           (click)="forgetRoom.emit(room.id)"
         >
           Forget

@@ -1,0 +1,21 @@
+<label class="check">
+  <input
+    class="check__box"
+    type="checkbox"
+    [id]="idPrefix()"
+    [formControl]="control()"
+    [attr.aria-invalid]="showError()"
+    [attr.aria-describedby]="showError() ? idPrefix() + '-error' : null"
+  />
+  <!-- New tab: reading them must not lose what was typed. -->
+  <span
+    >I accept the
+    <a class="check__link" [routerLink]="termsLink" target="_blank">Terms of use</a> and have read
+    the <a class="check__link" [routerLink]="privacyLink" target="_blank">Privacy policy</a>.</span
+  >
+</label>
+@if (showError()) {
+  <span class="check__error" role="alert" [id]="idPrefix() + '-error'"
+    >Tick the box to accept the terms first.</span
+  >
+}

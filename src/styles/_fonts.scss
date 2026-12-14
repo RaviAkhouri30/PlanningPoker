@@ -1,3 +1,6 @@
+// The web fonts themselves are served from this site (the @fontsource-variable packages, listed in
+// angular.json), never from Google: a visitor's IP address stays with us (AIDLC 0013).
+//
 // Fallback faces sized to match the web fonts, so the page doesn't move when Inter and Space
 // Grotesk arrive (Lighthouse measured a 0.24 layout shift from the swap on mobile). Each face is
 // Arial (or the metric-compatible Arimo) scaled to the web font's average width, with the web

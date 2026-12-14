@@ -31,15 +31,37 @@ test.describe('My rooms', () => {
     await expect(landing.nameField).toHaveValue('Alex Kim');
     await page.getByRole('link', { name: 'My rooms' }).click();
 
-    // Forget warns first, since a guest has no account to get the room back from.
+    // Forget warns first: the moderator would delete the room for everyone.
     await myRooms.askToForget('Sprint 42');
-    await expect(myRooms.forgetDialog).toContainText("can't be undone");
+    await expect(myRooms.forgetDialog).toContainText('Delete Sprint 42 for everyone?');
     expect((await axe().analyze()).violations).toEqual([]);
     await myRooms.forgetDialog.getByRole('button', { name: 'Keep it' }).click();
     await expect(myRooms.room('Sprint 42')).toBeVisible();
 
+    // The Fake backend forgot the guest on reload, like a browser that lost its sign-in: the page
+    // must not claim the data is deleted.
     await myRooms.forget('Sprint 42');
 
+    await expect(myRooms.emptyState).toBeVisible();
+    await expect(page.getByText('its data was not deleted')).toBeVisible();
+    expect((await axe().analyze()).violations).toEqual([]);
+  });
+
+  test('should delete the room for good when its moderator forgets it', async ({
+    landing,
+    page,
+  }) => {
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 42');
+    await new RoomPage(page).skipTour();
+    // In-app links only (no reload): the Fake backend keeps rooms in memory.
+    await page.getByRole('link', { name: 'PlanningPoker home' }).click();
+    await page.getByRole('link', { name: 'My rooms' }).click();
+    const myRooms = new MyRoomsPage(page);
+
+    await myRooms.forget('Sprint 42');
+
+    await expect(page.getByText('Room permanently deleted.')).toBeVisible();
     await expect(myRooms.emptyState).toBeVisible();
   });
 

@@ -9,6 +9,7 @@ flowchart LR
   ci --> cfg["write-runtime-config.mjs from FIREBASE_* secrets"]
   cfg --> swa[Azure Static Web Apps: app + managed Functions]
   rules[firestore.rules] -- npm run deploy:rules, by hand --> fs[(Firebase project)]
+  fns[functions/] -- npm run deploy:functions, by hand --> fs
   swa -- browsers talk directly to --> fs
 ```
 
@@ -30,5 +31,7 @@ flowchart LR
   branch `main`). Its deployment token is the `AZURE_STATIC_WEB_APPS_API_TOKEN_BRAVE_POND_019AB0610`
   secret. `azure-static-web-apps.yml` is the only deploy workflow: Azure's generated one was removed
   because its Oryx build can't run Angular 22 and doesn't write `runtime-config.js`.
+- **Order matters when deletion changes (ADR-0014):** functions, then rules, then push to `main`. Each
+  step is safe without the next; the other way round a deleted room would leave its contents behind.
 - Before going live: deploy the rules, turn on Anonymous sign-in, add the site's domain to Auth's
   authorised domains, and consider App Check.

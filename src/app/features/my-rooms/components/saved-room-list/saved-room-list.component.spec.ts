@@ -8,6 +8,7 @@ describe('SavedRoomListComponent', () => {
     id: 'r1',
     name: 'Sprint 42',
     code: 'X7K2-92',
+    isModerator: true,
     roleLabel: 'Moderator',
     visitLabel: 'Opened yesterday',
     open: ['/', 'r', 'r1'],

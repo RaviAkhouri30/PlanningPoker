@@ -1,25 +1,26 @@
 <form class="panel" id="start" [formGroup]="forms().create" (ngSubmit)="create.emit()" novalidate>
   <div class="panel__row">
     <div class="field-group">
-      <label class="field-label" for="hero-name">Your name</label>
+      <label class="field-label" for="hero-name">Display name</label>
       <input
         id="hero-name"
         class="field field--lg"
         type="text"
         placeholder="e.g. Alex"
         formControlName="name"
-        autocomplete="name"
+        autocomplete="nickname"
         [attr.aria-invalid]="
           forms().create.controls.name.invalid && forms().create.controls.name.touched
         "
-        aria-describedby="hero-name-error"
+        aria-describedby="hero-name-hint hero-name-error"
       />
+      <span class="panel__hint" id="hero-name-hint">A nickname is fine. Your team sees it.</span>
       @if (forms().create.controls.name.touched && forms().create.controls.name.errors) {
         <span class="field-error" id="hero-name-error">
           @if (forms().create.controls.name.hasError('tooLong')) {
             Use 40 characters or fewer.
           } @else {
-            Enter your name so the team knows who you are.
+            Enter a name so the team knows who you are.
           }
         </span>
       }
@@ -51,6 +52,13 @@
       voted.</span
     >
   </label>
+  @if (asksTerms()) {
+    <app-terms-check
+      idPrefix="hero-terms"
+      [control]="forms().create.controls.terms"
+      [showError]="forms().create.controls.terms.touched && forms().create.controls.terms.invalid"
+    />
+  }
   <div class="panel__row panel__row--center">
     <button class="btn btn--primary btn--lg panel__cta" type="submit" [disabled]="state().creating">
       {{ state().creating ? 'Creating your room…' : createLabel() }}

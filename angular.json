@@ -51,7 +51,11 @@
                 "ignore": ["runtime-config.example.js"]
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": [
+              "node_modules/@fontsource-variable/inter/wght.css",
+              "node_modules/@fontsource-variable/space-grotesk/wght.css",
+              "src/styles.scss"
+            ],
             "stylePreprocessorOptions": {
               "includePaths": ["node_modules", "src/styles"],
               "sass": {

@@ -3,6 +3,8 @@ import { type Room } from '@shared/models/room.model';
 
 /** Where the join page is with loading the room. */
 export enum JoinStatus {
+  /** The terms come first: opening the room signs the visitor in as a guest. */
+  Terms = 'terms',
   Loading = 'loading',
   Ready = 'ready',
   /** No room has this link. */

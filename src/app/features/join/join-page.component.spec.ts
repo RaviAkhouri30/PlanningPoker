@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import {
+  acceptTerms,
   participantFields,
   roomFields,
   seed,
@@ -27,7 +28,10 @@ describe('JoinPageComponent', () => {
     });
   });
 
-  async function render(): Promise<HTMLElement> {
+  async function render(accepted = true): Promise<HTMLElement> {
+    if (accepted) {
+      acceptTerms();
+    }
     fixture = TestBed.createComponent(JoinPageComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -83,5 +87,18 @@ describe('JoinPageComponent', () => {
     const page = await render();
 
     expect(page.querySelector('h1')?.textContent).toContain('doesn’t exist');
+  });
+
+  it('should ask for the terms first, then open the room', async () => {
+    await seed({ 'rooms/r1': roomFields() });
+    const page = await render(false);
+    expect(page.querySelector('h1')?.textContent).toContain('invited to a planning room');
+
+    page.querySelector<HTMLInputElement>('#join-terms')?.click();
+    page.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.querySelector('h1')?.textContent).toContain('Sprint 42');
   });
 });

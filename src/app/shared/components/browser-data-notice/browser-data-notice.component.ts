@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { INACTIVE_MONTHS } from '@shared/constants/legal.constants';
 import { IconName } from '@shared/enums/icon-name.enum';
 
 /**
@@ -15,4 +16,5 @@ import { IconName } from '@shared/enums/icon-name.enum';
 })
 export class BrowserDataNoticeComponent {
   protected readonly alertIcon = IconName.Alert;
+  protected readonly inactiveMonths = INACTIVE_MONTHS;
 }

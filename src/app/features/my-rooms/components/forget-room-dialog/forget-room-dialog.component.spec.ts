@@ -7,6 +7,7 @@ describe('ForgetRoomDialogComponent', () => {
     id: 'r1',
     name: 'Sprint 42',
     code: 'X7K2-92',
+    isModerator: true,
     roleLabel: 'Moderator',
     visitLabel: 'Opened yesterday',
     open: ['/', 'r', 'r1'],
@@ -28,29 +29,38 @@ describe('ForgetRoomDialogComponent', () => {
     expect(render(null).hasAttribute('open')).toBe(false);
   });
 
-  it('should warn that it cannot be undone and show the code when a room is picked', () => {
+  it('should say the room is deleted for everyone when the guest moderates it', () => {
     const dialog = render(room);
 
     expect(dialog.hasAttribute('open')).toBe(true);
-    expect(dialog.querySelector('h2')?.textContent).toBe('Forget Sprint 42?');
+    expect(dialog.querySelector('h2')?.textContent).toBe('Delete Sprint 42 for everyone?');
+    expect(dialog.textContent).toContain('permanently deletes the room');
     expect(dialog.textContent).toContain("can't be undone");
-    expect(dialog.textContent).toContain('guest');
+  });
+
+  it('should say only the seat and votes go, and show the code, when someone else moderates', () => {
+    const dialog = render({ ...room, isModerator: false });
+
+    expect(dialog.querySelector('h2')?.textContent).toBe('Leave Sprint 42?');
+    expect(dialog.textContent).toContain('The room stays');
     expect(dialog.querySelector('.keep__code')?.textContent).toBe('X7K2-92');
   });
 
   it('should ask for the link only when the room has no code', () => {
-    const dialog = render({ ...room, code: '' });
+    const dialog = render({ ...room, isModerator: false, code: '' });
 
-    expect(dialog.querySelector('.keep__code')).toBeNull();
-    expect(dialog.querySelector('.keep')?.textContent).toContain('its link');
+    expect(dialog.querySelector('.keep')?.textContent).not.toContain('code');
   });
 
-  it('should confirm when Forget room is pressed', () => {
-    const dialog = render(room);
+  it.each([
+    [true, 'Delete permanently'],
+    [false, 'Leave permanently'],
+  ])('should confirm when the button is pressed (moderator: %s)', (isModerator, label) => {
+    const dialog = render({ ...room, isModerator });
     const confirmed = vi.fn();
     fixture.componentInstance.confirmForget.subscribe(confirmed);
 
-    button(dialog, 'Forget room').click();
+    button(dialog, label).click();
 
     expect(confirmed).toHaveBeenCalledTimes(1);
   });
