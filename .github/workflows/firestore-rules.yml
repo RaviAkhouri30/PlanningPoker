@@ -1,0 +1,45 @@
+name: Deploy Firestore rules
+
+# Deploys firestore.rules and firestore.indexes.json to the live project on demand, from the
+# Actions tab or the GitHub mobile app (Actions → Deploy Firestore rules → Run workflow). The
+# site workflow already deploys them on every merge to main; this one is for rules-only changes
+# or a redeploy. Runs the emulator rules tests first. Needs the FIREBASE_SERVICE_ACCOUNT secret
+# (ADR-0013, docs/architecture/deployment.md).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to deploy the rules from
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy_rules:
+    runs-on: ubuntu-latest
+    name: Test and deploy the rules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # The Firestore and Auth emulators behind the rules tests run on Java.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Firestore rules tests
+        run: npm run test:rules
+      - name: Deploy Firestore rules
+        run: scripts/deploy-rules-ci.sh
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

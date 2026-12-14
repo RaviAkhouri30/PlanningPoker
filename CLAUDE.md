@@ -49,7 +49,8 @@ npm run test:api       # the Azure Functions' tests, fails below 90% (needs `npm
 npm run test:rules     # firestore.rules tests on the emulator (needs Java)
 npm run e2e            # Playwright on the Fake backend: desktop, tablet, mobile (e2e:install once)
 npm run e2e:firebase   # two-browser journey against the emulators, 3 viewports (needs Java)
-npm run deploy:rules   # deploy firestore.rules + indexes (only with the owner's OK: real project)
+npm run deploy:rules   # deploy firestore.rules + indexes (only with the owner's OK: real project;
+                       # CI also deploys them on every merge to main, before the site: ADR-0013)
 npm run sonar          # SonarQube scan (needs SONAR_HOST_URL and SONAR_TOKEN env vars)
 npm run check:diagrams # render every Mermaid diagram in the Markdown, fail on a broken one
 npm run verify         # format:check + lint + check:diagrams + typecheck + test:coverage + test:api + build

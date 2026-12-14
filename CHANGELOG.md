@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.1] — 2026-12-02
+
+### Changed
+
+- CI deploys `firestore.rules` and the indexes on every merge to `main`, after the rules tests and
+  **before** the site, so the site never runs ahead of its rules (ADR-0013). A new **Deploy
+  Firestore rules** workflow deploys them on demand, from the Actions tab or the GitHub mobile app.
+  Both need the `FIREBASE_SERVICE_ACCOUNT` secret; until it is added, the site workflow skips the
+  rules with a warning.
+
 ## [1.12.0] — 2026-12-01
 
 ### Added
