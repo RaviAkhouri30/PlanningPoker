@@ -176,6 +176,11 @@ test.describe('Room flow', () => {
     await expect(page.getByText('You are facilitating. The players vote.')).toBeVisible();
     await expect(room.card('5')).toBeDisabled();
     await expect(room.votingSwitch).toHaveAttribute('aria-checked', 'false');
+    // Alone at the table, the facilitator is pointed to the invite, not to a vote count of 0 / 0.
+    await expect(page.getByText('No players yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Invite your team' }).click();
+    await expect(room.inviteDialog).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await room.votingSwitch.click();
 

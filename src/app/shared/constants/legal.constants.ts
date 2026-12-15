@@ -11,11 +11,12 @@ export const COPYRIGHT_NOTICE = `© ${String(COPYRIGHT_YEAR)} ${COPYRIGHT_HOLDER
 export const TERMS_UPDATED = '14 December 2026';
 
 /** When the privacy policy was last changed, as shown on its page. */
-export const PRIVACY_UPDATED = '15 December 2026';
+export const PRIVACY_UPDATED = '16 December 2026';
 
 /**
- * The version of the terms and privacy policy a guest accepts. Change it when either changes in a
- * way people should agree to again: everyone is then asked once more.
+ * The version of the terms and privacy policy a guest accepts. Change it only when either changes
+ * in a way people should agree to again: everyone is then asked once more, by the join page or the
+ * room's dialog. A privacy change that only informs updates `PRIVACY_UPDATED` alone (ADR-0018).
  */
 export const TERMS_VERSION = '2026-12-14';
 

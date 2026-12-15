@@ -39,17 +39,27 @@ export class PokerTableComponent {
   public readonly voteAgain = output();
   /** The moderator asked to add a story from the empty table. */
   public readonly addStory = output();
+  /** The moderator asked to invite the team, from a table with no players yet. */
+  public readonly invite = output();
 
   /** Players with no card once the cards are flipped: the grey part of the chart. */
   protected readonly noVoteCount = computed(
     () => this.seats().filter((seat) => seat.card === null).length,
   );
-  protected readonly waitLabel = computed(() =>
-    this.seats().length > 0 && this.votedCount() === this.seats().length
+  /** Nobody sits at the table yet (a facilitator alone): the team still has to be invited. */
+  protected readonly noPlayers = computed(() => this.seats().length === 0);
+  protected readonly waitLabel = computed(() => {
+    if (this.noPlayers()) {
+      return ROOM_MESSAGES.noPlayers;
+    }
+    return this.votedCount() === this.seats().length
       ? ROOM_MESSAGES.everyone
-      : ROOM_MESSAGES.waiting,
-  );
+      : ROOM_MESSAGES.waiting;
+  });
   protected readonly hint = computed(() => {
+    if (this.noPlayers()) {
+      return this.isModerator() ? ROOM_MESSAGES.invitePlayers : ROOM_MESSAGES.waitPlayers;
+    }
     if (this.autoReveal()) {
       return ROOM_MESSAGES.autoOn;
     }
@@ -64,4 +74,5 @@ export class PokerTableComponent {
   protected readonly eyeIcon = IconName.Eye;
   protected readonly cardsIcon = IconName.Cards;
   protected readonly plusIcon = IconName.Plus;
+  protected readonly linkIcon = IconName.Link;
 }

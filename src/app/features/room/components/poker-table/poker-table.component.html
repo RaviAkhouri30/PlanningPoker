@@ -57,7 +57,11 @@
             <span class="status__label">{{ waitLabel() }}</span>
             <span class="status__hint">{{ hint() }}</span>
           </span>
-          @if (isModerator()) {
+          @if (isModerator() && noPlayers()) {
+            <button class="btn btn--primary" type="button" (click)="invite.emit()">
+              <app-icon [name]="linkIcon" />Invite your team
+            </button>
+          } @else if (isModerator()) {
             <button
               class="btn btn--primary"
               type="button"

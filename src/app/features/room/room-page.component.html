@@ -44,6 +44,7 @@
               (accept)="model.commands.accept($event)"
               (voteAgain)="model.commands.voteAgain()"
               (addStory)="model.storyCommands.setAddStoryOpen(true)"
+              (invite)="model.commands.setInviteOpen(true)"
             >
               @if (!room.revealed) {
                 <app-card-deck
@@ -167,3 +168,5 @@
     </div>
   }
 }
+<!-- A returning guest accepts the current terms before using the room (ADR-0018). -->
+<app-terms-update-dialog />

@@ -11,7 +11,6 @@ describe('ClosingCtaComponent', () => {
     const fixture = TestBed.createComponent(ClosingCtaComponent);
     fixture.componentRef.setInput('name', name);
     fixture.componentRef.setInput('terms', new FormControl(false, { nonNullable: true }));
-    fixture.componentRef.setInput('asksTerms', true);
     const create = vi.fn();
     fixture.componentInstance.create.subscribe(create);
     fixture.detectChanges();
@@ -22,7 +21,7 @@ describe('ClosingCtaComponent', () => {
     fixture.detectChanges();
 
     expect(create).toHaveBeenCalled();
-    expect(element.querySelector('[role="alert"]')).not.toBeNull();
+    expect(element.querySelector('.cta__error')).not.toBeNull();
     expect(element.querySelector('#cta-terms')).not.toBeNull();
   });
 });

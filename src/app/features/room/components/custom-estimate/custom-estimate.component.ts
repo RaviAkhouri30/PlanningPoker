@@ -30,6 +30,7 @@ export class CustomEstimateComponent {
   protected readonly value = this.form.controls.value;
   protected readonly limits = LIMITS;
   protected readonly checkIcon = IconName.Check;
+  protected readonly alertIcon = IconName.Alert;
 
   /** Sends the estimate, or shows what is wrong. */
   protected submit(): void {

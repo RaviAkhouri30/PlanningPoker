@@ -16,7 +16,6 @@
         [createLabel]="model.createLabel()"
         [avatar]="model.avatar()"
         [avatarColour]="model.avatarColour()"
-        [asksTerms]="model.asksTerms()"
         (avatarPick)="model.pickAvatar($event)"
         (create)="model.createRoom()"
         (joinCode)="model.joinByCode()"
@@ -37,7 +36,6 @@
   <app-closing-cta
     [name]="model.createForm.controls.name"
     [terms]="model.createForm.controls.terms"
-    [asksTerms]="model.asksTerms()"
     [creating]="model.view().creating"
     (create)="model.createRoom()"
   />

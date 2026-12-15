@@ -101,6 +101,42 @@ test.describe('Firebase room', () => {
     }
   });
 
+  test('should ask a returning guest to accept changed terms before using the room', async ({
+    landing,
+    page,
+  }) => {
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 45');
+    const room = new RoomPage(page);
+    await room.skipTour();
+
+    // The terms changed since this browser accepted them (ADR-0018).
+    await page.evaluate(() => {
+      localStorage.setItem('planning-poker.terms', '2020-01-01');
+    });
+    await page.reload();
+    const dialog = page.getByRole('alertdialog', { name: 'We’ve updated our terms' });
+    await expect(dialog).toBeVisible();
+    expect((await axeFor(page).analyze()).violations).toEqual([]);
+    // It can't be waved away: Escape keeps it open, and Accept needs the tick.
+    await page.keyboard.press('Escape');
+    await dialog.getByRole('button', { name: 'Accept and continue' }).click();
+    await expect(dialog.getByText('Tick the box to accept the terms first.')).toBeVisible();
+
+    await dialog.getByRole('checkbox', { name: /accept the Terms/ }).check();
+    await dialog.getByRole('button', { name: 'Accept and continue' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(room.headerAddStoryButton).toBeEnabled();
+
+    // A guest whose rooms predate the terms is asked too, with words that fit.
+    await page.evaluate(() => {
+      localStorage.removeItem('planning-poker.terms');
+    });
+    await page.reload();
+    await expect(page.getByRole('alertdialog', { name: 'Please accept our terms' })).toBeVisible();
+  });
+
   test('should erase a seat when a player leaves, and everything when the moderator forgets', async ({
     landing,
     page,

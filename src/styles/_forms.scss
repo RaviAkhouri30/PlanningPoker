@@ -37,8 +37,22 @@
 }
 
 .field-error {
-  font: 500 13px t.$font-body;
-  color: t.color('accent-deep');
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font: 600 13px/1.4 t.$font-body;
+  // Red, not the accent: an error must not look like a link or a hint (WCAG 1.4.1 adds the icon).
+  color: t.color('danger-text');
+
+  app-icon {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
+// An invalid field shows it in its border too, not only in the message under it.
+.field[aria-invalid='true'] {
+  border-color: t.color('danger');
 }
 
 .field-group {

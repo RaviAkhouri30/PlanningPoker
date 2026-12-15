@@ -21,12 +21,13 @@
     </div>
     @if (canAddStory()) {
       <button
-        class="btn"
+        class="btn bar__compact"
         type="button"
+        title="Add story"
         [attr.data-tour]="targets.AddStory"
         (click)="addStory.emit()"
       >
-        <app-icon [name]="plusIcon" [size]="16" />Add story
+        <app-icon [name]="plusIcon" [size]="16" /><span class="bar__label">Add story</span>
       </button>
     }
     <button
@@ -37,8 +38,8 @@
     >
       <app-icon [name]="linkIcon" [size]="16" />Invite
     </button>
-    <a class="btn btn--teal" title="Switch to another room" [routerLink]="myRooms"
-      ><app-icon [name]="roomsIcon" [size]="16" />My rooms</a
+    <a class="btn btn--teal bar__compact" title="Switch to another room" [routerLink]="myRooms"
+      ><app-icon [name]="roomsIcon" [size]="16" /><span class="bar__label">My rooms</span></a
     >
     <app-theme-toggle />
     <button

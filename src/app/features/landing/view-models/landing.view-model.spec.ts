@@ -9,6 +9,7 @@ import { IAuthService } from '@core/interfaces/i-auth-service';
 import { IRealtimeStore } from '@core/interfaces/i-realtime-store';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
+import { ToastTone } from '@shared/enums/toast-tone.enum';
 import { ToastService } from '@shared/services/toast.service';
 import {
   acceptTerms,
@@ -240,7 +241,25 @@ describe('LandingViewModel', () => {
 
     expect(model.createForm.controls.terms.touched).toBe(true);
     expect(signIn).not.toHaveBeenCalled();
-    expect(model.asksTerms()).toBe(true);
+  });
+
+  it('should show an error toast when the terms box is missed on create', () => {
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+    model.createForm.controls.name.setValue('Alex');
+
+    model.createRoom();
+
+    expect(show).toHaveBeenCalledWith(LANDING_MESSAGES.termsToast, ToastTone.Error);
+  });
+
+  it('should show no toast when only the name is missing on create', () => {
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+    model.createForm.controls.terms.setValue(true);
+
+    model.createRoom();
+
+    expect(model.createForm.controls.name.touched).toBe(true);
+    expect(show).not.toHaveBeenCalled();
   });
 
   it('should not sign anyone in to look a code up before the terms are accepted', () => {
@@ -253,12 +272,24 @@ describe('LandingViewModel', () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it('should not ask again when this browser accepted the terms before', () => {
+  it('should leave the terms box unticked for every new room even when accepted before', () => {
     acceptTerms();
 
     const again = TestBed.runInInjectionContext(() => new LandingViewModel());
 
-    expect(again.asksTerms()).toBe(false);
-    expect(again.createForm.controls.terms.valid).toBe(true);
+    expect(again.createForm.controls.terms.value).toBe(false);
+    expect(again.createForm.controls.terms.invalid).toBe(true);
+  });
+
+  it('should look a code up without the box when this browser accepted the current terms', async () => {
+    acceptTerms();
+    await seed({ 'roomCodes/X7K2-92QP': { roomId: 'room-aaaaaaaaaaaa' } });
+    model.codeForm.setValue({ code: 'X7K2-92QP' });
+
+    model.joinByCode();
+
+    await vi.waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'room-aaaaaaaaaaaa']);
+    });
   });
 });

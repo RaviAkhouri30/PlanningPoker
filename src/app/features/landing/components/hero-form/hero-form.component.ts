@@ -4,6 +4,7 @@ import { AvatarPickerComponent } from '@shared/components/avatar-picker/avatar-p
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { TermsCheckComponent } from '@shared/components/terms-check/terms-check.component';
 import { type Animal } from '@shared/enums/animal.enum';
+import { FocusInvalidDirective } from '@shared/directives/focus-invalid.directive';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type ILandingState } from '../../models/i-landing-state';
 
@@ -22,7 +23,13 @@ export interface IHeroForms {
 /** The hero's card: name, avatar and room name to create a room, and "Got a code?" to join one. */
 @Component({
   selector: 'app-hero-form',
-  imports: [ReactiveFormsModule, IconComponent, AvatarPickerComponent, TermsCheckComponent],
+  imports: [
+    ReactiveFormsModule,
+    IconComponent,
+    AvatarPickerComponent,
+    TermsCheckComponent,
+    FocusInvalidDirective,
+  ],
   templateUrl: './hero-form.component.html',
   styleUrl: './hero-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,9 +50,6 @@ export class HeroFormComponent {
   /** The seat colour behind the animal. */
   public readonly avatarColour = input(0);
 
-  /** Show the terms box: this browser hasn't accepted them yet. */
-  public readonly asksTerms = input(false);
-
   /** Asked to create the room. */
   public readonly create = output();
   /** An avatar was picked. */
@@ -55,4 +59,5 @@ export class HeroFormComponent {
 
   protected readonly arrowIcon = IconName.ArrowRight;
   protected readonly linkIcon = IconName.Link;
+  protected readonly alertIcon = IconName.Alert;
 }

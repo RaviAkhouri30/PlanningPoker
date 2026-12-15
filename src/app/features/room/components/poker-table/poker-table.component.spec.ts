@@ -132,4 +132,32 @@ describe('PokerTableComponent', () => {
   it('should not offer to add stories when the viewer is not the moderator', () => {
     expect(render({ hasStory: false }).element.querySelector('.empty .btn')).toBeNull();
   });
+
+  it('should ask the moderator to invite the team when nobody sits at the table', () => {
+    const fixture = TestBed.createComponent(PokerTableComponent);
+    fixture.componentRef.setInput('seats', []);
+    fixture.componentRef.setInput('hasStory', true);
+    fixture.componentRef.setInput('isModerator', true);
+    const invite = vi.fn();
+    fixture.componentInstance.invite.subscribe(invite);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    element.querySelector<HTMLButtonElement>('.btn--primary')?.click();
+
+    expect(element.textContent).toContain(ROOM_MESSAGES.noPlayers);
+    expect(element.textContent).toContain(ROOM_MESSAGES.invitePlayers);
+    expect(invite).toHaveBeenCalled();
+  });
+
+  it('should tell others the players have still to join when nobody sits at the table', () => {
+    const fixture = TestBed.createComponent(PokerTableComponent);
+    fixture.componentRef.setInput('seats', []);
+    fixture.componentRef.setInput('hasStory', true);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.textContent).toContain(ROOM_MESSAGES.waitPlayers);
+    expect(element.querySelector('.btn--primary')).toBeNull();
+  });
 });

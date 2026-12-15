@@ -1,0 +1,41 @@
+<dialog
+  class="modal"
+  role="alertdialog"
+  [appModal]="model.open()"
+  aria-labelledby="terms-update-title"
+  aria-describedby="terms-update-text"
+  (cancel)="stayOpen($event)"
+>
+  @if (model.open()) {
+    <form class="terms" (submit)="submit($event)" novalidate>
+      <div class="modal__copy">
+        <span class="terms__badge">Updated {{ updated }}</span>
+        @if (model.outdated()) {
+          <h2 class="modal__title" id="terms-update-title">We’ve updated our terms</h2>
+          <p class="modal__text" id="terms-update-text">
+            The Terms of use or the Privacy policy changed since you last accepted them. Please read
+            them and accept the new version to keep using your rooms.
+          </p>
+        } @else {
+          <h2 class="modal__title" id="terms-update-title">Please accept our terms</h2>
+          <p class="modal__text" id="terms-update-text">
+            Your rooms were made before PlanningPoker asked guests to accept its Terms of use.
+            Please read them and the Privacy policy, then accept to keep using your rooms.
+          </p>
+        }
+      </div>
+      <app-terms-check
+        idPrefix="terms-update"
+        [control]="model.control"
+        [showError]="model.control.touched && model.control.invalid"
+      />
+      <p class="terms__note">
+        Rather not? Leave for My rooms: you can still back up, leave or delete your rooms there.
+      </p>
+      <div class="terms__actions">
+        <button class="btn" type="button" (click)="model.leave()">Leave</button>
+        <button class="btn btn--primary" type="submit">Accept and continue</button>
+      </div>
+    </form>
+  }
+</dialog>

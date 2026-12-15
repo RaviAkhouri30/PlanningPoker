@@ -28,13 +28,34 @@ sequenceDiagram
   participant VM as JoinViewModel
   participant Store as IRealtimeStore
   Maya->>Guard: open /r/{roomId}
-  Guard-->>Maya: not in the room, or terms not accepted: /r/{roomId}/join
-  Maya->>VM: accept the terms (first time in this browser)
+  Guard-->>Maya: not in the room, or a newcomer who hasn't accepted the terms: /r/{roomId}/join
+  Maya->>VM: accept the terms (until this browser accepts the current version)
   VM->>Store: sign in as a nameless guest
   VM->>Store: watch room + participants (preview, free colour)
   Maya->>VM: name, colour, player, Join
   VM->>Store: signInAsGuest, then set participants/{uid}
   VM->>Maya: navigate to /r/{roomId}
+```
+
+## Returning guest, terms changed (ADR-0018)
+
+```mermaid
+sequenceDiagram
+  actor Alex
+  participant Guard as roomMemberGuard
+  participant Terms as TermsService
+  participant Dialog as TermsUpdateDialog
+  Alex->>Guard: open /r/{roomId}
+  Guard->>Terms: accepted, outdated, or room saved here?
+  Guard-->>Alex: the room (after the seat check)
+  Dialog->>Terms: current version accepted?
+  Dialog-->>Alex: blocking dialog, Escape keeps it open
+  alt tick and Accept and continue
+    Alex->>Dialog: accept
+    Dialog->>Terms: accept()
+  else Leave
+    Dialog-->>Alex: /rooms (back up, leave or delete rooms)
+  end
 ```
 
 ## Start, stop, vote, flip and settle

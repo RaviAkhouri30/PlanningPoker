@@ -4,7 +4,7 @@
       <h2 class="cta__title" id="cta-title">Your next estimate is one link away.</h2>
       <p class="cta__text">No download. No sign-up. Works on any device.</p>
     </div>
-    <form class="cta__form" (submit)="submit($event)" novalidate>
+    <form class="cta__form" appFocusInvalid (submit)="submit($event)" novalidate>
       <label class="visually-hidden" for="cta-name">Display name</label>
       <input
         id="cta-name"
@@ -20,14 +20,12 @@
           >Enter a name so the team knows who you are.</span
         >
       }
-      @if (asksTerms()) {
-        <app-terms-check
-          class="cta__terms on-dark"
-          idPrefix="cta-terms"
-          [control]="terms()"
-          [showError]="terms().touched && terms().invalid"
-        />
-      }
+      <app-terms-check
+        class="cta__terms on-dark"
+        idPrefix="cta-terms"
+        [control]="terms()"
+        [showError]="terms().touched && terms().invalid"
+      />
     </form>
   </div>
 </section>

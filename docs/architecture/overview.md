@@ -70,9 +70,13 @@ the one link works for everybody. `returningGuestGuard` sends a guest who arrive
 saved in this browser to `/rooms`; links inside the app still reach the home page.
 
 **Terms first.** `TermsService` remembers which version of the terms this browser accepted
-(`planning-poker.terms`). Until then the create form, the code form and the join page ask, and
-`roomMemberGuard` sends room links to the join page, so nobody is signed in, and neither Firebase nor
-reCAPTCHA loads, before accepting. Changing `TERMS_VERSION` asks everyone again.
+(`planning-poker.terms`). The create form asks for every new room, with the box never ticked in
+advance. The code form and the join page ask until this browser accepts the current version.
+`roomMemberGuard` sends a newcomer's room links to the join page, so nobody is signed in, and
+neither Firebase nor reCAPTCHA loads, before they accept. A returning guest (one who accepted an
+older version, or whose saved room predates the terms) goes on to the room. There a blocking
+`terms-update-dialog` asks them to accept the current version, or to leave for My rooms. Change
+`TERMS_VERSION` only for material changes (ADR-0018).
 
 The guest's name, avatar and room list live in this browser (`IPreferenceStore`, keys
 `planning-poker.profile` and `planning-poker.rooms`), through `LocalProfileService` and

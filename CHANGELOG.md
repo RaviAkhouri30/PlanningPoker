@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] — 2026-12-16
+
+### Added
+
+- **A terms dialog for returning guests** (ADR-0018). When the terms change, or when a guest's rooms
+  date from before PlanningPoker asked for them, opening a room shows a dialog to accept the
+  current version. It can't be dismissed: accept, or leave for My rooms, where rooms can still be
+  backed up, left or deleted. The join page says "We've updated our terms" in the same case.
+- An alone facilitator sees "No players yet" and an "Invite your team" button instead of "0 / 0".
+
+### Changed
+
+- **The terms box shows on every new room**, never ticked in advance, even after an earlier
+  acceptance. Joining a room still asks once per version of the terms.
+- A missed terms box turns red, with an icon and a message. An error toast appears and the focus
+  moves to the box.
+- Form errors are red with an icon, instead of the accent colour, and an invalid field gets a red
+  border.
+- "Or settle on another value": the field and "Set estimate" are now one control, with a hint, and
+  fit the table on a phone.
+- On a phone, the room header's "Add story" and "My rooms" are icon buttons, so the actions fit
+  on one row.
+- The privacy policy says the app asks again before you open a room, too, and that you can still
+  manage your rooms if you decline.
+
+### Fixed
+
+- Results say "1 vote", not "1 votes".
+- On a phone, the results panel no longer grows wider than the table.
+
 ## [1.14.2] — 2026-12-16
 
 ### Security

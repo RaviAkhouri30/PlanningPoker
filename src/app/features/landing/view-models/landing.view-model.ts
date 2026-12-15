@@ -48,7 +48,9 @@ import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 export class LandingViewModel extends ViewModel<ILandingState> {
   /**
    * The display name, the avatar, the optional room name, whether the organiser only facilitates,
-   * and the accepted terms (already true when this browser accepted the current version).
+   * and the accepted terms. The box starts unticked for every room, even when this browser
+   * accepted the current version before: the owner's call, so each room is created with an
+   * explicit acceptance.
    * The name and avatar start as this browser last used them; a first visit gets a random animal.
    */
   public readonly createForm = new FormGroup({
@@ -69,7 +71,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
      * owner's call, as most rooms are created by whoever runs the session.
      */
     facilitate: new FormControl(true, { nonNullable: true }),
-    terms: new FormControl(inject(TermsService).accepted(), {
+    terms: new FormControl(false, {
       nonNullable: true,
       validators: [mustBeAccepted],
     }),
@@ -95,9 +97,6 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   /** Whether this browser has rooms to go back to (the header links to My rooms). */
   public readonly hasRooms = computed(() => this.myRooms.rooms().length > 0);
 
-  /** Whether the forms still have to ask for the terms: nobody is signed in before accepting. */
-  public readonly asksTerms = computed(() => !this.terms.accepted());
-
   /** The picked animal, for the picker. */
   public readonly avatar: Signal<Animal>;
 
@@ -111,7 +110,6 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   private readonly toast = inject(ToastService);
   private readonly logger = inject(LoggerService);
   private readonly profiles = inject(LocalProfileService);
-  // Read lazily by `asksTerms`, so declaring it after is safe.
   private readonly terms = inject(TermsService);
   // Read lazily by `hasRooms`, so declaring it after is safe.
   private readonly myRooms = inject(MyRoomsService);
@@ -133,10 +131,16 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     });
   }
 
-  /** Creates the room, or shows the form's errors when it isn't valid. */
+  /**
+   * Creates the room, or shows the form's errors when it isn't valid. A missed terms box also gets
+   * a toast: it sits under a long form, and on a phone its message can be off the screen.
+   */
   public createRoom(): void {
     if (this.createForm.invalid) {
       this.createForm.markAllAsTouched();
+      if (this.createForm.controls.terms.invalid) {
+        this.toast.show(LANDING_MESSAGES.termsToast, ToastTone.Error);
+      }
       return;
     }
     this.terms.accept();
@@ -155,11 +159,13 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       this.patch({ codeError: LANDING_MESSAGES.codeInvalid });
       return;
     }
-    // Looking a code up signs the visitor in as a guest, so the terms come first here too.
+    // Looking a code up signs the visitor in as a guest, so the terms come first here too,
+    // unless this browser already accepted the current version (joining asks once per version).
     const terms = this.createForm.controls.terms;
-    if (terms.invalid) {
+    if (!this.terms.accepted() && terms.invalid) {
       terms.markAsTouched();
       this.patch({ codeError: LANDING_MESSAGES.termsFirst });
+      this.toast.show(LANDING_MESSAGES.termsToast, ToastTone.Error);
       return;
     }
     this.terms.accept();

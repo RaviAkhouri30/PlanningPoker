@@ -2,6 +2,7 @@ import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BaseComponent } from '@shared/base/base-component';
+import { TermsUpdateDialogComponent } from '@shared/components/terms-update-dialog/terms-update-dialog.component';
 import { type Story } from '@shared/models/story.model';
 import { StoryTab } from './models/i-room-state';
 import { type IRoomState, RoomStatus } from './models/i-room-state';
@@ -39,6 +40,7 @@ import { RoomViewModel } from './view-models/room.view-model';
     EditStoryDialogComponent,
     DeleteStoryDialogComponent,
     RoomTourComponent,
+    TermsUpdateDialogComponent,
   ],
   templateUrl: './room-page.component.html',
   styleUrl: './room-page.component.scss',

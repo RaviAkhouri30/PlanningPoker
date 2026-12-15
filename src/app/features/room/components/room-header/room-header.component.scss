@@ -81,6 +81,21 @@
     &__spacer {
       display: none;
     }
+
+    // Icon-only on a phone, so the actions fit on one row; the hidden label stays the name.
+    &__compact {
+      width: 44px;
+      padding: 0;
+    }
+
+    &__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
 
