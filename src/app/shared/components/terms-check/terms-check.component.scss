@@ -3,10 +3,23 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  border-radius: t.$radius-sm;
   font-size: 14px;
   line-height: 1.45;
   color: t.color('text-muted');
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+// Missed: the whole box turns red, so it can't be overlooked under a long form.
+:host(.is-invalid) {
+  margin: -10px -12px;
+  padding: 10px 12px;
+  border-color: t.color('danger');
+  background: t.color('danger-wash');
 }
 
 .check {
@@ -17,9 +30,9 @@
 
   &__box {
     flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 1px 0 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
     accent-color: t.color('accent');
     cursor: pointer;
   }
@@ -31,8 +44,11 @@
   }
 
   &__error {
-    font: 500 13px t.$font-body;
-    color: t.color('accent-deep');
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 13px t.$font-body;
+    color: t.color('danger-text');
   }
 }
 
@@ -45,6 +61,28 @@
   }
 
   .check__error {
-    color: t.color('hint-text');
+    color: t.color('coral');
+  }
+}
+
+:host(.on-dark.is-invalid) {
+  border-color: t.color('coral');
+  background: t.color('table-raised');
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // A short nudge draws the eye to the box when Create is pressed without it.
+  :host(.is-invalid) {
+    animation: nudge 0.36s t.$ease-out;
+  }
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-4px);
+  }
+
+  75% {
+    transform: translateX(4px);
   }
 }

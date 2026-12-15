@@ -32,6 +32,7 @@ describe('CustomEstimateComponent', () => {
     expect(set).toHaveBeenCalledWith('6');
     expect(element.querySelector('input')?.value).toBe('');
     expect(element.querySelector('.field-error')).toBeNull();
+    expect(element.querySelector('#custom-estimate-hint')?.textContent).toContain('up to 8');
   });
 
   it('should explain and send nothing when the estimate is blank or too long', () => {
@@ -43,5 +44,6 @@ describe('CustomEstimateComponent', () => {
     expect(set).not.toHaveBeenCalled();
     expect(element.querySelector('.field-error')?.textContent).toContain('up to 8 characters');
     expect(element.querySelector('input')?.getAttribute('aria-invalid')).toBe('true');
+    expect(element.querySelector('.custom__group--invalid')).not.toBeNull();
   });
 });

@@ -84,6 +84,9 @@ export class JoinViewModel extends ViewModel<IJoinState> {
     validators: [mustBeAccepted],
   });
 
+  /** This browser accepted an older version of the terms: the step says they changed. */
+  public readonly termsUpdated = inject(TermsService).outdated;
+
   /** The page's state, never undefined. */
   public readonly view = computed(() => this.data() ?? LOADING_JOIN);
 
@@ -216,8 +219,9 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   }
 
   /**
-   * The room's guard sends everyone who hasn't accepted the terms here, even people with a seat:
-   * once they accept, they go straight back to it.
+   * The room's guard sends newcomers who haven't accepted the terms here, and someone whose seat
+   * lives in another browser can arrive too: once they accept, a seated visitor goes straight
+   * back to the room.
    */
   private returnToSeat(room: Room | null, people: readonly Participant[], uid: string): void {
     const seated = room !== null && people.some((person) => person.uid === uid);

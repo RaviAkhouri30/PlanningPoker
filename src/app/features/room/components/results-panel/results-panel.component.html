@@ -6,9 +6,7 @@
     <div class="average">
       <span class="average__label">Average</span>
       <span class="average__value">{{ stats().averageLabel }}</span>
-      <span class="average__note"
-        >Median {{ stats().medianLabel }} · {{ stats().numericCount }} votes</span
-      >
+      <span class="average__note">Median {{ stats().medianLabel }} · {{ votesLabel() }}</span>
     </div>
     <div class="chart">
       <ul class="bars" aria-label="Votes per card">

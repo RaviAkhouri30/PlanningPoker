@@ -1,22 +1,30 @@
 <form class="custom" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <label class="field-label" for="custom-estimate">Or settle on another value</label>
-  <div class="custom__row">
+  <!-- One group, so the field and its button read as a single control. -->
+  <div class="custom__group" [class.custom__group--invalid]="value.invalid && value.touched">
     <input
       id="custom-estimate"
-      class="field custom__field"
+      class="custom__field"
       type="text"
       placeholder="e.g. 6"
       autocomplete="off"
       formControlName="value"
       [attr.maxlength]="limits.estimate"
-      aria-describedby="custom-estimate-error"
+      aria-describedby="custom-estimate-hint custom-estimate-error"
       [attr.aria-invalid]="value.invalid && value.touched"
     />
-    <button class="btn" type="submit"><app-icon [name]="checkIcon" />Set estimate</button>
+    <button class="custom__button" type="submit">
+      <app-icon [name]="checkIcon" [size]="18" />Set estimate
+    </button>
   </div>
   @if (value.touched && value.errors) {
-    <span class="field-error" id="custom-estimate-error">
-      Type the agreed estimate, up to {{ limits.estimate }} characters.
+    <span class="field-error" id="custom-estimate-error" role="alert">
+      <app-icon [name]="alertIcon" [size]="16" />Type the agreed estimate, up to
+      {{ limits.estimate }} characters.
     </span>
+  } @else {
+    <span class="custom__hint" id="custom-estimate-hint"
+      >Any value up to {{ limits.estimate }} characters, such as 6 or XL.</span
+    >
   }
 </form>

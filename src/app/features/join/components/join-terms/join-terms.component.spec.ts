@@ -17,4 +17,16 @@ describe('JoinTermsComponent', () => {
 
     expect(accept).toHaveBeenCalledTimes(1);
   });
+
+  it('should say the terms changed when this browser accepted an older version', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(JoinTermsComponent);
+    fixture.componentRef.setInput('control', new FormControl(false, { nonNullable: true }));
+    fixture.componentRef.setInput('updated', true);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain(
+      'updated our terms',
+    );
+  });
 });

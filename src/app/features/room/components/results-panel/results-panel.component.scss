@@ -1,5 +1,12 @@
 @use 'tokens' as t;
 
+// Full width of the table, so children sized in % (the custom estimate) can't widen it.
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .results {
   position: relative;
   width: 100%;

@@ -4,24 +4,26 @@ import { TERMS_VERSION } from '@shared/constants/legal.constants';
 import { TERMS_STORAGE_KEY } from '@shared/constants/local-data.constants';
 
 /**
- * Whether the terms and the privacy policy were accepted in this browser. Nobody is signed in as a
- * guest before that: the create form, the code form and the join page all ask first. Accepting is
- * remembered per version, so a change to the terms asks again.
+ * Remembers, in this browser, which version of the terms and privacy policy the guest accepted.
+ * A new `TERMS_VERSION` asks everyone again (ADR-0018).
  */
 @Service()
 export class TermsService {
-  /** The current version was accepted. */
+  /** This browser accepted the current version. */
   public readonly accepted: Signal<boolean>;
+  /** This browser accepted an older version: the terms changed since. */
+  public readonly outdated: Signal<boolean>;
 
   private readonly preferences = inject(IPreferenceStore);
   private readonly version = signal(this.preferences.read(TERMS_STORAGE_KEY));
 
   public constructor() {
-    // Assigned here because it reads `version`, a private field declared after the public one.
+    // Assigned here because they read `version`, a private field declared after the public ones.
     this.accepted = computed(() => this.version() === TERMS_VERSION);
+    this.outdated = computed(() => this.version() !== null && !this.accepted());
   }
 
-  /** Remembers that the current version was accepted. */
+  /** Records that the current version was accepted. */
   public accept(): void {
     this.version.set(TERMS_VERSION);
     this.preferences.write(TERMS_STORAGE_KEY, TERMS_VERSION);

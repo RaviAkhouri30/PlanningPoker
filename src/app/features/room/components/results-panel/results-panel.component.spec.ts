@@ -39,6 +39,15 @@ describe('ResultsPanelComponent', () => {
     expect(accept).toHaveBeenCalledWith('5');
   });
 
+  it('should count one vote in the singular and more in the plural', () => {
+    expect(render(['5'], false).element.querySelector('.average__note')?.textContent).toContain(
+      '1 vote',
+    );
+    expect(
+      render(['5', '8'], false).element.querySelector('.average__note')?.textContent,
+    ).toContain('2 votes');
+  });
+
   it('should offer alternatives, a hint and another vote on a split', () => {
     const { element, accept, again } = render(['3', '13', '5'], true);
 

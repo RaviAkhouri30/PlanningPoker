@@ -1,9 +1,17 @@
-<form class="card rise" (submit)="submit($event)" novalidate>
-  <h1 class="card__title">You’re invited to a planning room</h1>
-  <p class="card__text">
-    You’ll join as a guest, with no account and no email. Before we open the room, please accept the
-    terms.
-  </p>
+<form class="card rise" appFocusInvalid (submit)="submit($event)" novalidate>
+  @if (updated()) {
+    <h1 class="card__title">We’ve updated our terms</h1>
+    <p class="card__text">
+      The Terms of use or the Privacy policy changed since you last accepted them. Please read them
+      and accept the new version before we open the room.
+    </p>
+  } @else {
+    <h1 class="card__title">You’re invited to a planning room</h1>
+    <p class="card__text">
+      You’ll join as a guest, with no account and no email. Before we open the room, please accept
+      the terms.
+    </p>
+  }
   <app-terms-check
     idPrefix="join-terms"
     [control]="control()"

@@ -136,6 +136,8 @@ test.describe('Room limits', () => {
     await expect(landing.nameField).toHaveValue('Alex Kim');
 
     await landing.roomNameField.fill('Sprint 43');
+    // Every new room asks for the terms again (ADR-0018).
+    await landing.termsBox.check();
     await landing.createButton.click();
 
     await expect(page.locator('.toast-region')).toContainText('Wait half a minute');

@@ -1,0 +1,30 @@
+@use 'tokens' as t;
+
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  &__badge {
+    align-self: flex-start;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border-radius: t.$radius-pill;
+    background: t.color('accent-wash');
+    color: t.color('accent-text');
+    font: 600 12px t.$font-body;
+  }
+
+  &__note {
+    color: t.color('text-muted');
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

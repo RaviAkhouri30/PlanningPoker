@@ -4,6 +4,7 @@ import { FULL_PERCENT } from '@shared/constants/voting.constants';
 import { WidthPercentDirective } from '@shared/directives/width-percent.directive';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type VotingStats } from '@shared/models/voting-stats.model';
+import { ROOM_MESSAGES } from '../../models/room-messages.constants';
 import { SCORE_LEGEND } from '../../models/score-legend.constants';
 import { ConfettiBurstComponent } from '../confetti-burst/confetti-burst.component';
 import { CustomEstimateComponent } from '../custom-estimate/custom-estimate.component';
@@ -40,6 +41,11 @@ export class ResultsPanelComponent {
   protected readonly noVotePercent = computed(() => {
     const top = Math.max(1, ...this.stats().distribution.map((bar) => bar.count));
     return Math.min(FULL_PERCENT, Math.round((this.noVoteCount() / top) * FULL_PERCENT));
+  });
+  /** "1 vote", "4 votes": the numeric votes behind the average. */
+  protected readonly votesLabel = computed(() => {
+    const count = this.stats().numericCount;
+    return `${String(count)} ${count === 1 ? ROOM_MESSAGES.voteOne : ROOM_MESSAGES.voteMany}`;
   });
   protected readonly ringOffset = computed(() =>
     (RING_LENGTH * (1 - this.stats().agreementPercent / FULL_PERCENT)).toFixed(1),

@@ -70,19 +70,25 @@ describe('HeroFormComponent', () => {
     });
 
     expect(element.querySelector('.panel__cta')?.textContent).toContain('Creating your room');
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+    expect(element.querySelector('#hero-code-error')?.textContent).toContain(
       'No room has that code.',
     );
   });
 
-  it('should ask for the terms only when this browser has not accepted them', () => {
-    const { element, fixture } = render();
-    expect(element.querySelector('app-terms-check')).toBeNull();
+  it('should always ask for the terms and explain a missing tick', () => {
+    const { element } = render();
 
-    fixture.componentRef.setInput('asksTerms', true);
+    expect(element.querySelector('app-terms-check')).not.toBeNull();
+    expect(element.querySelector('#hero-terms-error')?.textContent).toContain('accept the terms');
+  });
+
+  it('should move the focus to the first invalid field when submitted', () => {
+    const { element, fixture } = render();
+
+    element.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
 
-    expect(element.querySelector('#hero-terms-error')?.textContent).toContain('accept the terms');
+    expect(document.activeElement?.id).toBe('hero-name');
   });
 
   it('should record that the organiser only facilitates when the box is ticked', () => {

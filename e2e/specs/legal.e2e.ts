@@ -1,4 +1,6 @@
 import { expect, test } from '../fixtures/test';
+import { MyRoomsPage } from '../pages/my-rooms.page';
+import { RoomPage } from '../pages/room.page';
 import { TermsPage } from '../pages/terms.page';
 
 /** The copyright footer on every page and the terms it links to. */
@@ -49,8 +51,24 @@ test.describe('Legal', () => {
     await landing.createButton.click();
 
     await expect(page.getByText('Tick the box to accept the terms first.').first()).toBeVisible();
+    // The box is easy to miss under the form: a toast says it too, and the focus goes to it.
+    await expect(landing.toast).toContainText('accept the Terms of use');
+    await expect(landing.termsBox).toBeFocused();
     await expect(page).toHaveURL(/\/$/);
     expect((await axe().analyze()).violations).toEqual([]);
+  });
+
+  test('should ask for the terms again for every new room', async ({ landing, page }) => {
+    await landing.open();
+    await landing.createRoom('Alex', 'Sprint 42');
+    const room = new RoomPage(page);
+    await room.skipTour();
+
+    await room.myRoomsLink.click();
+    await new MyRoomsPage(page).newRoomLink.click();
+
+    await expect(landing.termsBox).toBeVisible();
+    await expect(landing.termsBox).not.toBeChecked();
   });
 
   test('should load nothing from Google before a room is opened', async ({ landing, page }) => {

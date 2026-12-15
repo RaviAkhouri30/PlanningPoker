@@ -16,6 +16,6 @@
 </label>
 @if (showError()) {
   <span class="check__error" role="alert" [id]="idPrefix() + '-error'"
-    >Tick the box to accept the terms first.</span
+    ><app-icon [name]="alertIcon" [size]="16" />Tick the box to accept the terms first.</span
   >
 }

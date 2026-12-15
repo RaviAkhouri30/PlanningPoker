@@ -28,4 +28,23 @@ describe('TermsService', () => {
 
     expect(TestBed.inject(TermsService).accepted()).toBe(false);
   });
+
+  it('should be outdated when an older version was accepted', () => {
+    TestBed.inject(IPreferenceStore).write(TERMS_STORAGE_KEY, '2020-01-01');
+
+    expect(TestBed.inject(TermsService).outdated()).toBe(true);
+  });
+
+  it('should not be outdated when nothing was ever accepted', () => {
+    expect(TestBed.inject(TermsService).outdated()).toBe(false);
+  });
+
+  it('should not be outdated once the current version is accepted', () => {
+    TestBed.inject(IPreferenceStore).write(TERMS_STORAGE_KEY, '2020-01-01');
+    const terms = TestBed.inject(TermsService);
+
+    terms.accept();
+
+    expect(terms.outdated()).toBe(false);
+  });
 });

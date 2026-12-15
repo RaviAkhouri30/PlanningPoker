@@ -20,7 +20,8 @@ the owner's approval before the next starts (CLAUDE.md §11).
 | 0013 | [Privacy and deletion](0013-privacy-and-deletion/01-inception.md) | 1.13.0  | Done, deployed |
 | 0014 | [Rate limits](0014-rate-limits/01-inception.md) | 1.14.0  | Merged to `main` |
 | 0015 | [Security audit fixes](0015-security-audit-fixes/01-inception.md) | 1.14.1  | Committed and pushed (`fix/security-audit`), not deployed |
-| 0016 | [Security audit 2 fixes](0016-security-audit-2-fixes/01-inception.md) | 1.14.2  | Built, not committed or deployed |
+| 0016 | [Security audit 2 fixes](0016-security-audit-2-fixes/01-inception.md) | 1.14.2  | Merged to `main` |
+| 0017 | [UX polish and terms re-acceptance](0017-ux-polish/01-inception.md) | 1.15.0  | Built, not committed or deployed |
 
 Next candidates: discussion threads, session summary (copy as text), accounts (email, Google,
 GitHub, guest linking), dashboard and history, integrations.

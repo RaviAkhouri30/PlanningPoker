@@ -40,5 +40,6 @@ describe('TermsCheckComponent', () => {
     fixture.detectChanges();
 
     expect(element.querySelector('#terms-error')?.textContent).toContain('accept the terms');
+    expect(element.classList).toContain('is-invalid');
   });
 });
