@@ -48,6 +48,14 @@ describe('RoomRemovalService', () => {
     await expect(stored('rooms/r1')).resolves.toBeNull();
   });
 
+  it('should mark the room deleted in the same commit, so nobody recreates it before the erase', async () => {
+    await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
+
+    await remove(RoomRole.Moderator);
+
+    await expect(stored('deletedRooms/r1')).resolves.not.toBeNull();
+  });
+
   it.each([RoomRole.Player, RoomRole.Spectator])(
     'should give up only the seat when a %s forgets it',
     async (role) => {
@@ -59,6 +67,26 @@ describe('RoomRemovalService', () => {
       await expect(stored('rooms/r1')).resolves.not.toBeNull();
     },
   );
+
+  it('should count the leaver out while the room exists', async () => {
+    await seed({
+      'rooms/r1': roomFields(),
+      [seat]: participantFields(),
+      'rooms/r1/counters/people': { count: 2, last: 'x', at: 1 },
+    });
+
+    await remove(RoomRole.Player);
+
+    await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({ count: 1 });
+  });
+
+  it('should leave a deleted room without a counter write', async () => {
+    await seed({ [seat]: participantFields() });
+
+    await expect(remove(RoomRole.Player)).resolves.toBe(RoomRemoval.Left);
+
+    await expect(stored('rooms/r1/counters/people')).resolves.toBeNull();
+  });
 
   it('should say there was nothing left when the seat is already gone', async () => {
     await expect(remove(RoomRole.Player)).resolves.toBe(RoomRemoval.Gone);

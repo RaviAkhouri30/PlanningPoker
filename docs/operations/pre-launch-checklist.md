@@ -110,7 +110,7 @@ curl -sI https://www.planningpoker.in/ | grep -iE 'x-frame|content-security|stri
 - [ ] Google Cloud console → IAM: the default compute service account
       (`<project-number>-compute@developer.gserviceaccount.com`) has **Editor**, or at least
       **Firebase Rules Admin** and **Monitoring Viewer**.
-- [ ] Logging → Logs Explorer: `resource.labels.service_name="watchusage" severity>=ERROR` →
+- [ ] Logging → Logs Explorer: `resource.type="cloud_run_revision" resource.labels.service_name="watchusage" severity>=ERROR` →
       **Create alert** → your email. Then check that "Usage today" appears in the logs every 5 minutes.
 - [ ] Try the pause once: in Firestore create `system/usageWatch` with `command: "pause"`, wait up to
       5 minutes, see "PlanningPoker is paused for today", then set `command: "open"`.

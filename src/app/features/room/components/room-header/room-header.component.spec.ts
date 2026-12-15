@@ -21,7 +21,7 @@ describe('RoomHeaderComponent', () => {
     header.querySelector<HTMLButtonElement>('.btn')?.click();
 
     expect(header.textContent).toContain('Sprint 42');
-    expect(header.textContent).toContain('3 online · code AAAA-AA');
+    expect(header.textContent).toContain('3 online · code AAAA-AAAA');
     expect(header.querySelector('[role="timer"]')?.textContent).toContain('01:05');
     expect(header.querySelector('app-avatar')).not.toBeNull();
     expect(invite).toHaveBeenCalled();

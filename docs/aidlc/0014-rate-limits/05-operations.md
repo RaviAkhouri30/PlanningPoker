@@ -13,7 +13,7 @@
 ## Monitoring
 
 - **Email on a pause (owner, once):** Google Cloud console → Logging → Logs Explorer, query
-  `resource.labels.service_name="watchusage" severity>=ERROR` → **Create alert**, notify your email.
+  `resource.type="cloud_run_revision" resource.labels.service_name="watchusage" severity>=ERROR` → **Create alert**, notify your email.
   It fires on "Firestore paused for the rest of the day" and on "Usage could not be read".
 - `watchUsage` logs "Usage today" with the units every 5 minutes: the day's use at a glance.
 - The budget alerts (₹1000: 10 %, 50 %, 100 %) stay the last line.

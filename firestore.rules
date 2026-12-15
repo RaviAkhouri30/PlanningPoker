@@ -33,6 +33,12 @@ service cloud.firestore {
       return /databases/$(database)/documents/rooms/$(roomId)/participants/$(uid);
     }
 
+    // Written with a room's deletion and removed by `eraseDeletedRoom` once everything under the
+    // room is gone: until then nobody may create a room with that id again (ADR-0016).
+    function deletedRoomPath(roomId) {
+      return /databases/$(database)/documents/deletedRooms/$(roomId);
+    }
+
     function roundPath(roomId, round) {
       return /databases/$(database)/documents/rooms/$(roomId)/rounds/$(round);
     }
@@ -125,7 +131,8 @@ service cloud.firestore {
         && validAutoStart(data)
         && isText(data.name, 1, 60)
         && isText(data.moderatorName, 1, 40)
-        && data.code is string && data.code.matches('^[A-Z2-9]{4}-[A-Z2-9]{2}$')
+        // Eight characters since 1.14.1 (ADR-0016); rooms made before keep their six.
+        && data.code is string && data.code.matches('^[A-Z2-9]{4}-[A-Z2-9]{4}$')
         && isDeck(data.deck)
         && data.autoReveal is bool
         && data.spectatorsByDefault is bool
@@ -134,6 +141,10 @@ service cloud.firestore {
         && data.revealed == false
         && data.roundStartedAt == request.time
         && data.createdAt == request.time
+        // Never over a deleted room that isn't erased yet, nor over a seat left in it: either
+        // would let someone flip that room's old rounds and read its secret votes (ADR-0016).
+        && !exists(deletedRoomPath(roomId))
+        && !exists(participantPath(roomId, request.auth.uid))
         // The code and the moderator's seat are created in the same batch.
         && getAfter(/databases/$(database)/documents/roomCodes/$(data.code)).data.roomId == roomId
         && existsAfter(participantPath(roomId, request.auth.uid))
@@ -171,8 +182,9 @@ service cloud.firestore {
       allow create: if signedIn() && validNewRoom(roomId, request.resource.data);
       allow update: if isModerator(roomId) && validRoomChange(roomId);
       // Deleting the room hides it from everyone at once; the `eraseDeletedRoom` function then
-      // erases its people, stories, votes and code, which no client may do (ADR-0014).
-      allow delete: if isModerator(roomId);
+      // erases its people, stories, votes and code, which no client may do (ADR-0014). The same
+      // batch marks it deleted, so nobody recreates it in the meantime (ADR-0016).
+      allow delete: if isModerator(roomId) && existsAfter(deletedRoomPath(roomId));
 
       // ---- People ------------------------------------------------------------------------
 
@@ -186,13 +198,16 @@ service cloud.firestore {
             'raccoon']);
       }
 
-      // How many people and stories the room holds, so the rules can cap them (ADR-0015).
+      // How many people and stories the room holds, so the rules can cap them (ADR-0015). Only
+      // while the room exists: a counter written during the erase would be left behind (ADR-0016).
       match /counters/people {
-        allow create, update: if signedIn() && validCount(roomId, 'participants', 50);
+        allow create, update: if signedIn() && existsAfter(roomPath(roomId))
+          && validCount(roomId, 'participants', 50);
       }
 
       match /counters/stories {
-        allow create, update: if isModerator(roomId) && validCount(roomId, 'stories', 200);
+        allow create, update: if isModerator(roomId) && existsAfter(roomPath(roomId))
+          && validCount(roomId, 'stories', 200);
       }
 
       // Presence at most every 20 seconds: the app beats once a minute.
@@ -228,9 +243,11 @@ service cloud.firestore {
         allow update: if isModerator(roomId) && changedOnly(['role'])
           && request.resource.data.role in ['player', 'spectator'];
         // Leaving: the `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
-        // A seat that exists is counted out in the same commit (ADR-0015).
+        // A seat that exists is counted out in the same commit (ADR-0015), unless its room is
+        // already deleted: then there is no counter left to keep (ADR-0016).
         allow delete: if (isUser(uid) || isModerator(roomId))
-          && (resource == null || countedNow(roomId, 'people', uid));
+          && (resource == null || !existsAfter(roomPath(roomId))
+            || countedNow(roomId, 'people', uid));
       }
 
       // ---- Stories -----------------------------------------------------------------------
@@ -338,6 +355,18 @@ service cloud.firestore {
           || (request.time > resource.data.windowStartedAt + duration.value(1, 'd')
             && request.resource.data.windowStartedAt == request.time
             && request.resource.data.rooms == 1));
+    }
+
+    // ---- Deleted rooms (ADR-0016) -------------------------------------------------------------
+
+    // `deletedRooms/{roomId}`: written by the moderator in the batch that deletes the room; read
+    // and removed only by the functions.
+    match /deletedRooms/{roomId} {
+      allow read: if false;
+      allow create: if isModerator(roomId) && !existsAfter(roomPath(roomId))
+        && request.resource.data.keys().hasOnly(['deletedAt'])
+        && request.resource.data.deletedAt == request.time;
+      allow update, delete: if false;
     }
 
     // ---- Room codes ------------------------------------------------------------------------

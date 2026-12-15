@@ -75,8 +75,9 @@ export const deleteInactiveData = onSchedule(
 );
 
 /**
- * Every five minutes: adds up today's Firestore use and, past the daily limit, pauses the app
- * until Firestore's next day by releasing rules that refuse everything (ADR-0015).
+ * Every five minutes: adds up today's and this month's Firestore use. Past the daily limit it
+ * pauses the app until Firestore's next day, past the monthly limit until the next month, by
+ * releasing rules that refuse everything (ADR-0015, ADR-0016).
  */
 export const watchUsage = onSchedule(
   { schedule: USAGE_SCHEDULE, region: REGION, retryCount: 0 },
@@ -88,7 +89,13 @@ export const watchUsage = onSchedule(
         {
           db: getFirestore(),
           gate: new FirebaseRulesGate(getSecurityRules()),
-          usage: (day) => measureUsage(get, project, day.start, new Date()),
+          usage: (day) => {
+            const now = new Date();
+            return forkJoin({
+              today: measureUsage(get, project, day.start, now),
+              month: measureUsage(get, project, day.monthStart, now),
+            });
+          },
           // ERROR is what the owner's log alert emails.
           alert: (message, details) => {
             logger.error(message, details);

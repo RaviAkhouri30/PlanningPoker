@@ -10,11 +10,12 @@ import {
   map,
   mergeMap,
 } from 'rxjs';
-import { CONCURRENCY } from './cleanup.constants.js';
+import { CONCURRENCY, DELETED_ROOMS } from './cleanup.constants.js';
 
 /**
  * Finishes deleting a room. Firestore keeps a deleted document's subcollections, so the people,
- * stories, rounds and votes under the room, and its join code, have to be deleted too.
+ * stories, rounds and votes under the room, and its join code, have to be deleted too. The room's
+ * `deletedRooms` marker goes last: until then nobody can create the room again (ADR-0016).
  * Safe to run twice: a retry finds nothing left.
  *
  * @param db The database.
@@ -26,6 +27,7 @@ export function eraseRoom(db: Firestore, roomId: string, code: unknown): Observa
   return concat(
     typeof code === 'string' && code !== '' ? eraseCode(db, roomId, code) : EMPTY,
     defer(() => db.recursiveDelete(db.collection('rooms').doc(roomId))),
+    defer(() => db.collection(DELETED_ROOMS).doc(roomId).delete()),
   ).pipe(ignoreElements());
 }
 

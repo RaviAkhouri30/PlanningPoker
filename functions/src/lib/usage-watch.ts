@@ -2,7 +2,7 @@ import { type Firestore } from 'firebase-admin/firestore';
 import { EMPTY, type Observable, catchError, concat, defer, map, of, switchMap } from 'rxjs';
 import { type IUsageDay } from './pacific-day.js';
 import { type IRulesGate } from './rules-gate.js';
-import { DAILY_UNIT_LIMIT, USAGE_STATE_PATH } from './usage.constants.js';
+import { DAILY_UNIT_LIMIT, MONTHLY_UNIT_LIMIT, USAGE_STATE_PATH } from './usage.constants.js';
 
 /** What the owner may type in `system/usageWatch.command`, in the Firebase console. */
 export enum UsageCommand {
@@ -21,12 +21,22 @@ export interface IUsageState {
   readonly command: string | null;
 }
 
+/** Firestore use so far, in units. */
+export interface IUsage {
+  /** Since midnight Pacific. */
+  readonly today: number;
+  /** Since the first of the month, midnight Pacific. */
+  readonly month: number;
+}
+
+const NO_USAGE: IUsage = { today: 0, month: 0 };
+
 /** What one check needs. */
 export interface IUsageWatch {
   readonly db: Firestore;
   readonly gate: IRulesGate;
-  /** Today's usage in units, from midnight Pacific. */
-  readonly usage: (day: IUsageDay) => Observable<number>;
+  /** Today's and this month's usage. */
+  readonly usage: (day: IUsageDay) => Observable<IUsage>;
   /** Logged at ERROR, which the owner's alert emails. */
   readonly alert: (message: string, details: object) => void;
   readonly info: (message: string, details: object) => void;
@@ -49,16 +59,22 @@ function readState(db: Firestore): Observable<IUsageState> {
   );
 }
 
+/** @returns Whether this month's use has reached its limit: the pause then lasts the month. */
+function monthIsOver(usage: IUsage): boolean {
+  return usage.month >= MONTHLY_UNIT_LIMIT;
+}
+
 /**
- * @returns Whether the app should be paused now: by the owner's command, or today's pause or
- *   usage, unless the owner lifted it today.
+ * @returns Whether the app should be paused now: by the owner's command, today's pause, or the
+ *   day's or the month's usage, unless the owner lifted it today.
  */
-export function shouldPause(state: IUsageState, day: string, units: number): boolean {
+export function shouldPause(state: IUsageState, day: string, usage: IUsage): boolean {
   if (state.command === UsageCommand.Pause) {
     return true;
   }
   const lifted = state.command === UsageCommand.Open || state.liftedOn === day;
-  return !lifted && (state.pausedOn === day || units >= DAILY_UNIT_LIMIT);
+  const over = usage.today >= DAILY_UNIT_LIMIT || monthIsOver(usage);
+  return !lifted && (state.pausedOn === day || over);
 }
 
 /**
@@ -72,15 +88,20 @@ export function checkUsage(watch: IUsageWatch, today: IUsageDay): Observable<unk
         // Usage unreadable: say so, and decide on the saved state alone (fail open).
         catchError((error: unknown) => {
           watch.alert('Usage could not be read', { error: String(error) });
-          return of(0);
+          return of(NO_USAGE);
         }),
-        map((units) => ({ state, units })),
+        map((usage) => ({ state, usage })),
       ),
     ),
-    switchMap(({ state, units }) => {
-      watch.info('Usage today', { units, limit: DAILY_UNIT_LIMIT });
-      return shouldPause(state, today.day, units)
-        ? pause(watch, state, today.day, units)
+    switchMap(({ state, usage }) => {
+      watch.info('Usage today', {
+        units: usage.today,
+        limit: DAILY_UNIT_LIMIT,
+        month: usage.month,
+        monthLimit: MONTHLY_UNIT_LIMIT,
+      });
+      return shouldPause(state, today.day, usage)
+        ? pause(watch, state, today.day, usage)
         : open(watch, state, today.day);
     }),
   );
@@ -94,7 +115,7 @@ function pause(
   watch: IUsageWatch,
   state: IUsageState,
   day: string,
-  units: number,
+  usage: IUsage,
 ): Observable<unknown> {
   const paused: IUsageState = { ...state, pausedOn: day, liftedOn: null, command: null };
   return watch.gate.live().pipe(
@@ -109,11 +130,10 @@ function pause(
         save(watch, { ...paused, openRules: live.name }),
         watch.gate.pause(),
         defer(() => {
-          watch.alert('Firestore paused for the rest of the day', {
-            units,
-            limit: DAILY_UNIT_LIMIT,
-            day,
-          });
+          const message = monthIsOver(usage)
+            ? 'Firestore paused for the rest of the month'
+            : 'Firestore paused for the rest of the day';
+          watch.alert(message, { units: usage.today, month: usage.month, day });
           return EMPTY;
         }),
       );

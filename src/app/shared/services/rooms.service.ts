@@ -79,11 +79,19 @@ export class RoomsService {
    * @returns Completes once stored.
    */
   public delete(roomId: string): Observable<void> {
-    return this.store.commit([{ kind: StoreWriteKind.Delete, path: STORE_PATHS.room(roomId) }]);
+    return this.store.commit([
+      { kind: StoreWriteKind.Delete, path: STORE_PATHS.room(roomId) },
+      // The rules need it: nobody may create the room again until it is erased (ADR-0016).
+      {
+        kind: StoreWriteKind.Set,
+        path: STORE_PATHS.deletedRoom(roomId),
+        fields: { deletedAt: SERVER_TIME },
+      },
+    ]);
   }
 
   /**
-   * @param code A normalised room code, e.g. `X7K2-92`.
+   * @param code A normalised room code, e.g. `X7K2-92QP`.
    * @returns The id of the room with that code, or `null`; once.
    */
   public findRoomId(code: string): Observable<string | null> {

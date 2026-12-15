@@ -34,10 +34,10 @@ describe('RoomsService', () => {
       TestBed.inject(RoomsService).create({ name: 'Sprint 42', moderatorUid: 'mod', moderator }),
     );
 
-    expect(roomId).toBe('sprint-42-aaaaaa');
-    await expect(stored('rooms/sprint-42-aaaaaa')).resolves.toEqual(roomFields());
-    await expect(stored('roomCodes/AAAA-AA')).resolves.toEqual({ roomId });
-    await expect(stored('rooms/sprint-42-aaaaaa/participants/mod')).resolves.toMatchObject({
+    expect(roomId).toBe('sprint-42-aaaaaaaaaaaa');
+    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa')).resolves.toEqual(roomFields());
+    await expect(stored('roomCodes/AAAA-AAAA')).resolves.toEqual({ roomId });
+    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa/participants/mod')).resolves.toMatchObject({
       displayName: 'Alex Kim',
       votedRound: null,
       joinedAt: TEST_NOW,
@@ -56,7 +56,7 @@ describe('RoomsService', () => {
       TestBed.inject(RoomsService).create({ name: 'Sprint 42', moderatorUid: 'mod', moderator }),
     );
 
-    await expect(stored('rooms/sprint-42-aaaaaa')).resolves.toMatchObject({
+    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa')).resolves.toMatchObject({
       deck: 'tshirt',
       autoStartNext: true,
       timerSeconds: 120,
@@ -69,7 +69,7 @@ describe('RoomsService', () => {
       TestBed.inject(RoomsService).create({ name: '  ', moderatorUid: 'mod', moderator }),
     );
 
-    expect(roomId).toBe('planning-poker-aaaaaa');
+    expect(roomId).toBe('planning-poker-aaaaaaaaaaaa');
   });
 
   it('should retry with a new code when a commit fails', async () => {
@@ -91,7 +91,7 @@ describe('RoomsService', () => {
       TestBed.inject(RoomsService).create({ name: 'Sprint 42', moderatorUid: 'mod', moderator }),
     );
 
-    await expect(stored('rooms/sprint-42-aaaaaa/counters/people')).resolves.toEqual({
+    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa/counters/people')).resolves.toEqual({
       count: 1,
       last: 'mod',
       at: TEST_NOW,
@@ -100,7 +100,7 @@ describe('RoomsService', () => {
       rooms: 1,
       windowStartedAt: TEST_NOW,
       lastRoomAt: TEST_NOW,
-      lastRoomId: 'sprint-42-aaaaaa',
+      lastRoomId: 'sprint-42-aaaaaaaaaaaa',
     });
   });
 

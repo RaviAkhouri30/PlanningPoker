@@ -1,5 +1,6 @@
 import {
   type DocumentReference,
+  FieldValue,
   type Firestore,
   type QueryDocumentSnapshot,
 } from 'firebase-admin/firestore';
@@ -14,7 +15,7 @@ import {
   map,
   mergeMap,
 } from 'rxjs';
-import { CONCURRENCY } from './cleanup.constants.js';
+import { CONCURRENCY, DELETED_ROOMS } from './cleanup.constants.js';
 import { millisOf } from './room-eraser.js';
 
 /** Reports something that failed without stopping the rest. */
@@ -41,7 +42,7 @@ export function deleteInactiveRooms(
     // mergeMap: rooms are independent, so a few are handled at a time.
     mergeMap(
       (room) =>
-        deleteIfEmpty(room, cutoff).pipe(
+        deleteIfEmpty(db, room, cutoff).pipe(
           catchError((error: unknown) => {
             report('Deleting an inactive room', error);
             return EMPTY;
@@ -53,11 +54,22 @@ export function deleteInactiveRooms(
   );
 }
 
-function deleteIfEmpty(room: QueryDocumentSnapshot, cutoff: Date): Observable<unknown> {
+function deleteIfEmpty(
+  db: Firestore,
+  room: QueryDocumentSnapshot,
+  cutoff: Date,
+): Observable<unknown> {
   return lastSeen(room.ref).pipe(
     filter((seenAt) => seenAt < cutoff.getTime()),
-    // The precondition keeps a room that someone started using again since it was read.
-    mergeMap(() => room.ref.delete({ lastUpdateTime: room.updateTime })),
+    mergeMap(() =>
+      db
+        .batch()
+        // The same marker as a moderator's delete: nobody recreates the room before it is erased.
+        .set(db.collection(DELETED_ROOMS).doc(room.id), { deletedAt: FieldValue.serverTimestamp() })
+        // The precondition keeps a room that someone started using again since it was read.
+        .delete(room.ref, { lastUpdateTime: room.updateTime })
+        .commit(),
+    ),
   );
 }
 

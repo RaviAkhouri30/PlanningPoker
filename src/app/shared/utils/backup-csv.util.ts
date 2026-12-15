@@ -5,8 +5,12 @@ import { type IRoomBackup } from '@shared/interfaces/i-room-backup';
 /** Excel reads UTF-8 (names with accents, the ½ card) only with a byte order mark. */
 const BYTE_ORDER_MARK = '﻿';
 const LINE_END = '\r\n';
-/** A cell starting with one of these is a formula to a spreadsheet; it is defused with a `'`. */
-const FORMULA_START = /^[=+\-@\t\r]/;
+/**
+ * A cell that starts with a tab, a carriage return, or one of `= + - @` after any spaces or control
+ * characters is a formula to some spreadsheet: some trim the start, and some read the full-width
+ * signs `＝ ＋ － ＠` as their ASCII ones. It is defused with a `'`.
+ */
+const FORMULA_START = /^(?:[\t\r]|[\s\p{Cc}]*[=+\-@\uff1d\uff0b\uff0d\uff20])/u;
 const STORY_COLUMNS = [
   'Room',
   'Room code',

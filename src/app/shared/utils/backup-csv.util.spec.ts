@@ -49,6 +49,25 @@ describe('backup CSV', () => {
     ]);
   });
 
+  it('should defuse a formula behind leading spaces, control characters or full-width signs', () => {
+    const cells = [
+      ' =1+1',
+      '\u00a0=1',
+      '\n@SUM(A1)',
+      '\u3000-1',
+      '＝HYPERLINK("x")',
+      '＋1',
+      '\t',
+      '\r',
+    ];
+
+    expect(cells.map(csvCell).every((cell) => cell.startsWith(`"'`))).toBe(true);
+  });
+
+  it('should leave text that only contains a sign later on alone', () => {
+    expect(['Maya', 'A = B', '5'].map(csvCell)).toEqual(['"Maya"', '"A = B"', '"5"']);
+  });
+
   it('should write one row per story with a column per voter when given a room', () => {
     const lines = backupCsv([backup()]).split('\r\n');
 

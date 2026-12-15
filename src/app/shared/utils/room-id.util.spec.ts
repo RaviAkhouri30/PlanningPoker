@@ -23,25 +23,27 @@ describe('room ids and codes', () => {
   });
 
   it('should build a room id from the slug and a random suffix', () => {
-    expect(createRoomId('Sprint 42', first)).toBe('sprint-42-aaaaaa');
+    expect(createRoomId('Sprint 42', first)).toBe('sprint-42-aaaaaaaaaaaa');
   });
 
   it('should fall back to "room" when the name has no letters or digits', () => {
-    expect(createRoomId('···', first)).toBe('room-aaaaaa');
+    expect(createRoomId('···', first)).toBe('room-aaaaaaaaaaaa');
   });
 
-  it('should build a code of four and two characters', () => {
-    expect(createRoomCode(first)).toBe('AAAA-AA');
+  it('should build a code of four and four characters', () => {
+    expect(createRoomCode(first)).toBe('AAAA-AAAA');
   });
 
   it.each([
+    ['x7k2-92qp', 'X7K2-92QP'],
+    [' X7K292QP ', 'X7K2-92QP'],
+    // Rooms made before 1.14.1 keep their six-character code.
     ['x7k2-92', 'X7K2-92'],
-    [' X7K292 ', 'X7K2-92'],
   ])('should normalise %s to %s', (input, code) => {
     expect(normaliseRoomCode(input)).toBe(code);
   });
 
   it('should reject input that cannot be a code', () => {
-    expect(normaliseRoomCode('X7K2')).toBeNull();
+    expect(['X7K2', 'X7K2-92Q', 'X7K2-92QPA'].map(normaliseRoomCode)).toEqual([null, null, null]);
   });
 });

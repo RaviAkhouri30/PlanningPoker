@@ -33,6 +33,14 @@ describe('deleteInactiveRooms', () => {
     expect(await exists('recent')).toBe(true);
   });
 
+  it('should mark a deleted room so nobody can create it again before it is erased', async () => {
+    await seedRoom(db, 'old', OLD);
+
+    await lastValueFrom(deleteInactiveRooms(db, CUTOFF, vi.fn()));
+
+    expect((await db.doc('deletedRooms/old').get()).get('deletedAt')).toBeInstanceOf(Timestamp);
+  });
+
   it('should keep an old room when someone has been in it since', async () => {
     await seedRoom(db, 'visited', OLD);
     await db
@@ -56,10 +64,7 @@ describe('deleteInactiveRooms', () => {
     await seedRoom(db, 'old-1', OLD);
     await seedRoom(db, 'old-2', OLD);
     const remove = vi
-      .spyOn(
-        Object.getPrototypeOf(db.doc('rooms/x')) as { delete: () => Promise<unknown> },
-        'delete',
-      )
+      .spyOn(Object.getPrototypeOf(db.batch()) as { commit: () => Promise<unknown> }, 'commit')
       .mockRejectedValueOnce(new Error('contention'));
     const report = vi.fn();
 

@@ -19,8 +19,10 @@ import {
   ROOM,
   addStory,
   cast,
+  counted,
   createRoom,
   reveal,
+  quota,
   room,
   seat,
   startVoting,
@@ -78,6 +80,18 @@ describe('firestore.rules · rooms', () => {
         DENIED,
       );
       await expect(setDoc(doc(mod, STORE_PATHS.room(ROOM)), room())).rejects.toMatchObject(DENIED);
+    });
+
+    it('should refuse a new room with an old six-character code', async () => {
+      const legacy = 'X7K2-92';
+      const batch = writeBatch(mod);
+      batch.set(doc(mod, STORE_PATHS.room(ROOM)), { ...room(), code: legacy });
+      batch.set(doc(mod, STORE_PATHS.roomCode(legacy)), { roomId: ROOM });
+      batch.set(doc(mod, STORE_PATHS.participant(ROOM, 'mod')), seat());
+      batch.set(doc(mod, STORE_PATHS.counter(ROOM, 'people')), counted('mod'), { merge: true });
+      batch.set(doc(mod, STORE_PATHS.guest('mod')), quota());
+
+      await expect(batch.commit()).rejects.toMatchObject(DENIED);
     });
 
     it('should take a countdown in range, and rooms from before the countdown', async () => {

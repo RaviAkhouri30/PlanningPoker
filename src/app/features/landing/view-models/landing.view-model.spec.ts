@@ -116,10 +116,10 @@ describe('LandingViewModel', () => {
     model.createRoom();
 
     await vi.waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'sprint-42-aaaaaa']);
+      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'sprint-42-aaaaaaaaaaaa']);
     });
     await expect(
-      stored('rooms/sprint-42-aaaaaa/participants/fake-guest-uid'),
+      stored('rooms/sprint-42-aaaaaaaaaaaa/participants/fake-guest-uid'),
     ).resolves.toMatchObject({
       displayName: 'Alex Kim',
       avatar: 'fox',
@@ -147,7 +147,7 @@ describe('LandingViewModel', () => {
       expect(navigate).toHaveBeenCalled();
     });
     await expect(
-      stored('rooms/sprint-43-aaaaaa/participants/fake-guest-uid'),
+      stored('rooms/sprint-43-aaaaaaaaaaaa/participants/fake-guest-uid'),
     ).resolves.toMatchObject({ role: 'spectator' });
   });
 

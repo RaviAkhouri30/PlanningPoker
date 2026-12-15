@@ -5,6 +5,8 @@
 export const STORE_PATHS = {
   room: (roomId: string): string => `rooms/${roomId}`,
   roomCode: (code: string): string => `roomCodes/${code}`,
+  /** Marks a room as deleted until the functions have erased it (ADR-0016). */
+  deletedRoom: (roomId: string): string => `deletedRooms/${roomId}`,
   /** A guest's room-creation limit (ADR-0015). */
   guest: (uid: string): string => `guests/${uid}`,
   /** One of a room's counters (ADR-0015). */

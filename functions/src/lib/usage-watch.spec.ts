@@ -3,10 +3,14 @@ import { type Observable, defer, lastValueFrom, of, throwError } from 'rxjs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clear, emulatorDb } from '../testing/emulator.js';
 import { type ILiveRules, type IRulesGate } from './rules-gate.js';
-import { DAILY_UNIT_LIMIT, USAGE_STATE_PATH } from './usage.constants.js';
+import { DAILY_UNIT_LIMIT, MONTHLY_UNIT_LIMIT, USAGE_STATE_PATH } from './usage.constants.js';
 import { type IUsageWatch, checkUsage, shouldPause } from './usage-watch.js';
 
-const TODAY = { day: '2026-12-15', start: new Date('2026-12-15T08:00:00Z') };
+const TODAY = {
+  day: '2026-12-15',
+  start: new Date('2026-12-15T08:00:00Z'),
+  monthStart: new Date('2026-12-01T08:00:00Z'),
+};
 const NOTHING = { openRules: null, pausedOn: null, liftedOn: null, command: null };
 
 /** Rules in memory: the real ruleset `rulesets/real`, or paused. */
@@ -47,7 +51,18 @@ describe('shouldPause', () => {
     [{ command: 'open' }, DAILY_UNIT_LIMIT, false],
     [{ command: 'pause', liftedOn: TODAY.day }, 0, true],
   ])('should decide %o with %i units', (state, units, paused) => {
-    expect(shouldPause({ ...NOTHING, ...state }, TODAY.day, units)).toBe(paused);
+    expect(shouldPause({ ...NOTHING, ...state }, TODAY.day, { today: units, month: 0 })).toBe(
+      paused,
+    );
+  });
+
+  it.each([
+    [{}, true],
+    [{ liftedOn: TODAY.day }, false],
+  ])('should decide %o once the month’s limit is reached', (state, paused) => {
+    const usage = { today: 0, month: MONTHLY_UNIT_LIMIT };
+
+    expect(shouldPause({ ...NOTHING, ...state }, TODAY.day, usage)).toBe(paused);
   });
 });
 
@@ -55,6 +70,7 @@ describe('checkUsage', () => {
   let db: Firestore;
   let gate: FakeGate;
   let units: number | Error;
+  let month: number;
   let alerts: string[];
 
   beforeAll(() => {
@@ -65,6 +81,7 @@ describe('checkUsage', () => {
     await clear(db);
     gate = new FakeGate();
     units = 0;
+    month = 0;
     alerts = [];
   });
 
@@ -72,7 +89,7 @@ describe('checkUsage', () => {
     return {
       db,
       gate,
-      usage: () => (units instanceof Error ? throwError(() => units) : of(units)),
+      usage: () => (units instanceof Error ? throwError(() => units) : of({ today: units, month })),
       alert: (message) => {
         alerts.push(message);
       },
@@ -133,7 +150,7 @@ describe('checkUsage', () => {
     await check();
     units = 0;
 
-    await check({ day: '2026-12-16', start: new Date('2026-12-16T08:00:00Z') });
+    await check({ ...TODAY, day: '2026-12-16', start: new Date('2026-12-16T08:00:00Z') });
 
     expect(gate.paused).toBe(false);
     expect(gate.reopened).toEqual(['rulesets/real']);
@@ -184,6 +201,40 @@ describe('checkUsage', () => {
       command: null,
       openRules: 'rulesets/real',
     });
+  });
+
+  it('should stay paused the next day once the month’s limit is reached', async () => {
+    month = MONTHLY_UNIT_LIMIT;
+    await check();
+    alerts = [];
+
+    await check({ ...TODAY, day: '2026-12-16', start: new Date('2026-12-16T08:00:00Z') });
+
+    expect(gate.paused).toBe(true);
+    expect(gate.reopened).toEqual([]);
+    expect(alerts).toEqual([]);
+  });
+
+  it('should say the month is over when that is why it pauses', async () => {
+    month = MONTHLY_UNIT_LIMIT;
+
+    await check();
+
+    expect(alerts).toEqual(['Firestore paused for the rest of the month']);
+  });
+
+  it('should open again in a new month', async () => {
+    month = MONTHLY_UNIT_LIMIT;
+    await check();
+    month = 0;
+
+    await check({
+      day: '2027-01-01',
+      start: new Date('2027-01-01T08:00:00Z'),
+      monthStart: new Date('2027-01-01T08:00:00Z'),
+    });
+
+    expect(gate.paused).toBe(false);
   });
 
   it('should say so and stay open when usage can’t be read', async () => {
