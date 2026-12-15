@@ -1,4 +1,5 @@
 import { type Observable } from 'rxjs';
+import { type StoreErrorKind } from '@core/enums/store-error-kind.enum';
 import { type StoreWriteKind } from '@core/enums/store-write-kind.enum';
 
 /**
@@ -6,6 +7,29 @@ import { type StoreWriteKind } from '@core/enums/store-write-kind.enum';
  * reads return times as milliseconds since the epoch.
  */
 export const SERVER_TIME: unique symbol = Symbol('SERVER_TIME');
+
+/**
+ * Stands for "add this much to the number already stored" in a write, so two people writing at
+ * once are both counted. A missing document or field starts at 0.
+ */
+export class Increment {
+  public constructor(public readonly by: number) {}
+}
+
+/** What every store adapter's streams and commits fail with. */
+export class StoreError extends Error {
+  /**
+   * @param kind Why it failed.
+   * @param cause The provider's own error, for the log.
+   */
+  public constructor(
+    public readonly kind: StoreErrorKind,
+    cause?: unknown,
+  ) {
+    super(`Store: ${kind}`, { cause });
+    this.name = 'StoreError';
+  }
+}
 
 /** A stored document's fields, as plain values. */
 export type StoreFields = Readonly<Record<string, unknown>>;
@@ -19,7 +43,7 @@ export interface IStoredDocument {
 /** One write in an atomic commit. */
 export type StoreWrite =
   | {
-      readonly kind: StoreWriteKind.Set | StoreWriteKind.Update;
+      readonly kind: StoreWriteKind.Set | StoreWriteKind.Merge | StoreWriteKind.Update;
       readonly path: string;
       readonly fields: StoreFields;
     }
@@ -28,7 +52,7 @@ export type StoreWrite =
 /**
  * Port for live data (ADR-0006): documents and collections that push every change, and atomic
  * commits. Abstract class, so it doubles as the DI token. Streams stay open until unsubscribed and
- * error when the store refuses the read (for example, a vote before its round is revealed).
+ * error with a `StoreError` when the store refuses (for example, a vote before its reveal).
  */
 export abstract class IRealtimeStore {
   /**

@@ -8,10 +8,12 @@ import {
   type StoreWrite,
 } from '@core/interfaces/i-realtime-store';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
+import { RoomCounter } from '@shared/constants/usage-limits.constants';
 import { type DeckType } from '@shared/enums/deck-type.enum';
 import { StoryStatus } from '@shared/enums/story-status.enum';
 import { type Room } from '@shared/models/room.model';
 import { type Story } from '@shared/models/story.model';
+import { countOut } from '@shared/services/counter-writes';
 
 /** The room update that starts the next round, with any other room changes. */
 function newRound(room: Room, change: StoreFields = {}): StoreWrite {
@@ -119,11 +121,15 @@ export class ModerationService {
     ]);
   }
 
-  /** Deletes a story for good; a story on the table ends its round first, in the same commit. */
+  /**
+   * Deletes a story for good, counting it out of the room's stories; a story on the table ends its
+   * round first, in the same commit.
+   */
   public remove(room: Room, story: Story): Observable<void> {
     return this.store.commit([
       ...endRoundIfActive(room, story),
       { kind: StoreWriteKind.Delete, path: STORE_PATHS.story(room.id, story.id) },
+      countOut(room.id, RoomCounter.Stories, story.id),
     ]);
   }
 

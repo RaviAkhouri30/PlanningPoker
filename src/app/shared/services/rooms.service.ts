@@ -1,14 +1,25 @@
 import { Service, inject } from '@angular/core';
-import { type Observable, defer, map, retry, take } from 'rxjs';
+import { type Observable, defer, map, retry, switchMap, take, throwError } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import { IRealtimeStore, SERVER_TIME, type StoreWrite } from '@core/interfaces/i-realtime-store';
+import { CLOCK } from '@core/tokens/clock.token';
 import { RANDOM } from '@core/tokens/random.token';
 import { DEFAULT_ROOM_NAME, ROOM_CREATE_ATTEMPTS } from '@shared/constants/room.constants';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
+import { RoomCounter } from '@shared/constants/usage-limits.constants';
 import { type ISeatProfile } from '@shared/interfaces/i-seat-profile';
 import { Room } from '@shared/models/room.model';
 import { FieldReader } from '@shared/utils/fields.util';
 import { createRoomCode, createRoomId } from '@shared/utils/room-id.util';
+import {
+  type IRoomQuota,
+  RoomLimitError,
+  quotaWrite,
+  readQuota,
+  roomLimitAt,
+  windowIsOver,
+} from '@shared/utils/room-quota.util';
+import { countIn } from './counter-writes';
 import { participantFields } from './participant-fields';
 import { RoomDefaultsService } from './room-defaults.service';
 
@@ -28,6 +39,7 @@ export interface INewRoom {
 export class RoomsService {
   private readonly store = inject(IRealtimeStore);
   private readonly random = inject(RANDOM);
+  private readonly clock = inject(CLOCK);
   private readonly defaults = inject(RoomDefaultsService);
 
   /**
@@ -41,21 +53,24 @@ export class RoomsService {
   }
 
   /**
-   * Creates the room, its code and the moderator's seat in one commit. The room starts with the
-   * settings this browser's moderator last chose (`RoomDefaultsService`).
+   * Creates the room, its code and the moderator's seat in one commit, counted against the
+   * moderator's room limit (ADR-0015). The room starts with the settings this browser's moderator
+   * last chose (`RoomDefaultsService`).
    * @param room What to create.
-   * @returns The new room's id, once.
+   * @returns The new room's id, once; a `RoomLimitError` when the guest has reached a limit.
    */
   public create(room: INewRoom): Observable<string> {
-    // defer: a retry draws a new id and code, in case the random code was already taken.
-    return defer(() => {
-      const name = room.name.trim() || DEFAULT_ROOM_NAME;
-      const roomId = createRoomId(name, this.random);
-      const code = createRoomCode(this.random);
-      return this.store
-        .commit(this.creationWrites(roomId, code, name, room))
-        .pipe(map(() => roomId));
-    }).pipe(retry(ROOM_CREATE_ATTEMPTS - 1));
+    return this.store.watchDocument(STORE_PATHS.guest(room.moderatorUid)).pipe(
+      take(1),
+      map(readQuota),
+      // take(1): one quota read, so switchMap only ever follows one creation.
+      switchMap((quota) => {
+        const limit = roomLimitAt(quota, this.clock.now());
+        return limit === null
+          ? this.createWithin(quota, room)
+          : throwError(() => new RoomLimitError(limit));
+      }),
+    );
   }
 
   /**
@@ -76,6 +91,25 @@ export class RoomsService {
       take(1),
       map((fields) => (fields === null ? null : FieldReader.textOrNull(fields, 'roomId'))),
     );
+  }
+
+  private createWithin(quota: IRoomQuota | null, room: INewRoom): Observable<string> {
+    let attempt = 0;
+    // defer: a retry draws a new id and code, in case the random code was already taken.
+    return defer(() => {
+      const name = room.name.trim() || DEFAULT_ROOM_NAME;
+      const roomId = createRoomId(name, this.random);
+      const code = createRoomCode(this.random);
+      // Only the first try starts a new day's count: if this device's clock runs fast, the rules
+      // refuse it and the retry counts on in the current day instead.
+      const newWindow = attempt === 0 && windowIsOver(quota, this.clock.now());
+      attempt += 1;
+      const writes = [
+        ...this.creationWrites(roomId, code, name, room),
+        quotaWrite(room.moderatorUid, quota, roomId, newWindow),
+      ];
+      return this.store.commit(writes).pipe(map(() => roomId));
+    }).pipe(retry(ROOM_CREATE_ATTEMPTS - 1));
   }
 
   private creationWrites(roomId: string, code: string, name: string, room: INewRoom): StoreWrite[] {
@@ -103,6 +137,7 @@ export class RoomsService {
         path: STORE_PATHS.participant(roomId, room.moderatorUid),
         fields: participantFields(room.moderator),
       },
+      countIn(roomId, RoomCounter.People, room.moderatorUid),
     ];
   }
 }

@@ -13,7 +13,8 @@ sequenceDiagram
   VM->>Auth: signInAsGuest(name)
   Auth-->>VM: uid
   VM->>Rooms: create(name, moderator)
-  Rooms->>Store: commit([room, roomCodes/code, own seat])
+  Rooms->>Store: read guests/{uid} once (30 s and 20 a day, ADR-0015)
+  Rooms->>Store: commit([room, roomCodes/code, own seat, people counter, guests/{uid}])
   Store-->>Rooms: ok (rules check the batch with getAfter)
   VM->>Alex: navigate to /r/{roomId}
 ```
@@ -98,4 +99,29 @@ sequenceDiagram
   Store->>Fn: eraseDeletedRoom
   Fn->>Store: delete roomCodes/{code} and everything under the room
   Note over Fn,Store: daily: deleteInactiveData does the same to rooms unused for 12 months
+```
+
+## The daily pause
+
+```mermaid
+sequenceDiagram
+  participant Sched as Cloud Scheduler (every 5 min)
+  participant Fn as watchUsage
+  participant State as system/usageWatch
+  participant Mon as Cloud Monitoring
+  participant Rules as Firebase Rules API
+  participant Owner
+  Sched->>Fn: run
+  Fn->>State: read (paused? owner's command?)
+  Fn->>Mon: today's reads, writes, deletes, requests since midnight Pacific
+  Mon-->>Fn: units (on failure: ERROR log, decide on the state alone)
+  alt units ≥ 750,000 or command "pause"
+    Fn->>Rules: live ruleset
+    Fn->>State: save its name, pausedOn = today
+    Fn->>Rules: release deny-all rules
+    Fn->>Owner: ERROR log, emailed by the log alert
+  else a new day, or command "open"
+    Fn->>Rules: release the saved ruleset
+    Fn->>State: clear (liftedOn = today when lifted by hand)
+  end
 ```

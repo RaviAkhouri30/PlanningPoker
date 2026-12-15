@@ -1,3 +1,5 @@
+import { DAY_MS } from './time.constants.js';
+
 /**
  * Where the functions run: Mumbai. A Firestore trigger must run in its database's own region, so
  * this has to match the database's location (Firebase console → Firestore).
@@ -20,6 +22,9 @@ export const INACTIVE_MONTHS = 12;
  */
 export const MAX_INSTANCES = 5;
 
+/** Days a guest's room-limit document is kept after their last room: it only counts one day. */
+export const QUOTA_KEEP_DAYS = 2;
+
 /** How many rooms, rounds or pages are worked on at once. */
 export const CONCURRENCY = 10;
 
@@ -30,6 +35,14 @@ export const ACCOUNTS_PER_PAGE = 1000;
  * @param now The current time.
  * @returns The moment before which something counts as inactive.
  */
+/**
+ * @param now The current time.
+ * @returns The moment before which a guest's room-limit document can go.
+ */
+export function quotaExpiry(now: Date): Date {
+  return new Date(now.getTime() - QUOTA_KEEP_DAYS * DAY_MS);
+}
+
 export function inactiveSince(now: Date): Date {
   const cutoff = new Date(now);
   cutoff.setUTCMonth(cutoff.getUTCMonth() - INACTIVE_MONTHS);

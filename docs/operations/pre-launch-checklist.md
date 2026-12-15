@@ -104,6 +104,19 @@ curl -sI https://www.planningpoker.in/ | grep -iE 'x-frame|content-security|stri
 - [ ] Make sure mail to **contact@planningpoker.in** arrives: the privacy policy promises an answer.
 - [ ] Create a test room, forget it, and check in the console that nothing is left under `rooms/`.
 
+## 6. Usage limits and the daily pause (1.14.0, ADR-0015) — owner only
+
+- [ ] `npm run deploy:functions`, **then** merge to `main` (CI deploys the rules, then the site).
+- [ ] Google Cloud console → IAM: the default compute service account
+      (`<project-number>-compute@developer.gserviceaccount.com`) has **Editor**, or at least
+      **Firebase Rules Admin** and **Monitoring Viewer**.
+- [ ] Logging → Logs Explorer: `resource.labels.service_name="watchusage" severity>=ERROR` →
+      **Create alert** → your email. Then check that "Usage today" appears in the logs every 5 minutes.
+- [ ] Try the pause once: in Firestore create `system/usageWatch` with `command: "pause"`, wait up to
+      5 minutes, see "PlanningPoker is paused for today", then set `command: "open"`.
+- [ ] Firebase console → App Check → Apps → reCAPTCHA Enterprise: raise the token's time to live
+      (for example to 1 day) to need fewer assessments. reCAPTCHA is free up to 10,000 a month.
+
 ---
 
 ## Later, not blockers

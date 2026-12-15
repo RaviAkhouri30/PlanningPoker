@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
-import { IRealtimeStore } from '@core/interfaces/i-realtime-store';
+import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
+import { IRealtimeStore, type StoreWrite } from '@core/interfaces/i-realtime-store';
+import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
 import { Animal } from '@shared/enums/animal.enum';
 import { DeckType } from '@shared/enums/deck-type.enum';
 import { ParticipantRole } from '@shared/enums/participant-role.enum';
@@ -11,6 +13,7 @@ import {
   stored,
   testBackendProviders,
 } from '@shared/testing/test-backend';
+import { RoomLimit, RoomLimitError } from '@shared/utils/room-quota.util';
 import { RoomDefaultsService } from './room-defaults.service';
 import { RoomsService } from './rooms.service';
 
@@ -81,6 +84,74 @@ describe('RoomsService', () => {
     );
 
     expect(commit).toHaveBeenCalledTimes(2);
+  });
+
+  it('should count the moderator in and start the guest’s room count when creating', async () => {
+    await firstValueFrom(
+      TestBed.inject(RoomsService).create({ name: 'Sprint 42', moderatorUid: 'mod', moderator }),
+    );
+
+    await expect(stored('rooms/sprint-42-aaaaaa/counters/people')).resolves.toEqual({
+      count: 1,
+      last: 'mod',
+      at: TEST_NOW,
+    });
+    await expect(stored('guests/mod')).resolves.toEqual({
+      rooms: 1,
+      windowStartedAt: TEST_NOW,
+      lastRoomAt: TEST_NOW,
+      lastRoomId: 'sprint-42-aaaaaa',
+    });
+  });
+
+  it('should count on in the same day when the guest made a room earlier', async () => {
+    const earlier = TEST_NOW - USAGE_LIMITS.roomCooldownMs;
+    await seed({ 'guests/mod': { rooms: 3, windowStartedAt: earlier, lastRoomAt: earlier } });
+
+    await firstValueFrom(
+      TestBed.inject(RoomsService).create({ name: 'A', moderatorUid: 'mod', moderator }),
+    );
+
+    await expect(stored('guests/mod')).resolves.toMatchObject({
+      rooms: 4,
+      windowStartedAt: earlier,
+      lastRoomAt: TEST_NOW,
+    });
+  });
+
+  it('should refuse before writing when the last room was made moments ago', async () => {
+    await seed({ 'guests/mod': { rooms: 1, windowStartedAt: TEST_NOW, lastRoomAt: TEST_NOW } });
+
+    await expect(
+      firstValueFrom(
+        TestBed.inject(RoomsService).create({ name: 'A', moderatorUid: 'mod', moderator }),
+      ),
+    ).rejects.toEqual(new RoomLimitError(RoomLimit.TooSoon));
+  });
+
+  it('should start a new day’s count only on the first try when the day is over', async () => {
+    const yesterday = TEST_NOW - USAGE_LIMITS.roomWindowMs;
+    await seed({
+      'guests/mod': {
+        rooms: USAGE_LIMITS.roomsPerWindow,
+        windowStartedAt: yesterday,
+        lastRoomAt: yesterday,
+      },
+    });
+    const store = TestBed.inject(IRealtimeStore);
+    const commit = vi
+      .spyOn(store, 'commit')
+      .mockReturnValueOnce(throwError(() => new Error('refused')))
+      .mockReturnValueOnce(of(undefined));
+
+    await firstValueFrom(
+      TestBed.inject(RoomsService).create({ name: 'A', moderatorUid: 'mod', moderator }),
+    );
+
+    const quotaKinds = commit.mock.calls.map(
+      ([writes]) => writes.find((write: StoreWrite) => write.path === 'guests/mod')?.kind,
+    );
+    expect(quotaKinds).toEqual([StoreWriteKind.Set, StoreWriteKind.Update]);
   });
 
   it('should watch a room as a model, and null when missing', async () => {

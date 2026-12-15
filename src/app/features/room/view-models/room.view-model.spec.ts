@@ -15,6 +15,7 @@ import { AUTO_REVEAL_DELAY_MS, HEARTBEAT_INTERVAL_MS } from '@shared/constants/r
 import {
   TEST_NOW,
   participantFields,
+  refused,
   roomFields,
   seed,
   stored,
@@ -23,6 +24,8 @@ import {
 } from '@shared/testing/test-backend';
 import { ParticipantsService } from '@shared/services/participants.service';
 import { RoomStatus } from '../models/i-room-state';
+import { ROOM_MESSAGES } from '../models/room-messages.constants';
+import { ToastService } from '@shared/services/toast.service';
 import { storyFields } from '../testing/room-fixtures';
 import { RoomViewModel } from './room.view-model';
 
@@ -208,6 +211,14 @@ describe('RoomViewModel', () => {
     expect(start().view().status).toBe(RoomStatus.Failed);
   });
 
+  it('should say the app is paused when the room is refused', () => {
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument').mockReturnValueOnce(
+      throwError(() => refused()),
+    );
+
+    expect(start().view().status).toBe(RoomStatus.Paused);
+  });
+
   it('should say the room is gone, not fail, when the moderator deletes it meanwhile', async () => {
     const model = start();
     const store = TestBed.inject(IRealtimeStore);
@@ -232,5 +243,19 @@ describe('RoomViewModel', () => {
     model.commands.pick('3');
 
     expect(model.view().myCard).toBe('3');
+  });
+
+  it('should say a write was refused when the rules turn it down', async () => {
+    const model = start();
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'commit').mockReturnValueOnce(
+      throwError(() => refused()),
+    );
+
+    model.commands.pick('5');
+
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledWith(ROOM_MESSAGES.actionRefused, expect.anything());
+    });
   });
 });

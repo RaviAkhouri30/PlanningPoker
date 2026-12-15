@@ -1,6 +1,8 @@
 import { inject } from '@angular/core';
 import { EMPTY, type Observable, tap } from 'rxjs';
 import { type StoryStatus } from '@shared/enums/story-status.enum';
+import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { ToastTone } from '@shared/enums/toast-tone.enum';
 import { type Room } from '@shared/models/room.model';
 import { type Story } from '@shared/models/story.model';
@@ -70,6 +72,10 @@ export class StoryCommands {
     const title = story.text.trim();
     this.moderate('Adding a story', (room, state) => {
       if (title === '') {
+        return EMPTY;
+      }
+      if (state.stories.length >= USAGE_LIMITS.storiesPerRoom) {
+        this.toast.show(USAGE_MESSAGES.storiesFull, ToastTone.Error);
         return EMPTY;
       }
       const draft = parseStoryDraft(title, state.stories.length + 1, story.description);

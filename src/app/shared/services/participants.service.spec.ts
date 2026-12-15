@@ -8,7 +8,6 @@ import {
   seed,
   stored,
   testBackendProviders,
-  testClock,
 } from '@shared/testing/test-backend';
 import { ParticipantsService } from './participants.service';
 
@@ -51,9 +50,23 @@ describe('ParticipantsService', () => {
     });
   });
 
-  it('should keep the join time when rejoining', async () => {
-    await seed({ 'rooms/r1/participants/u1': participantFields({ joinedAt: 5 }) });
-    vi.spyOn(testClock, 'now').mockReturnValue(TEST_NOW + 1000);
+  it('should count the new seat in the people counter when joining for the first time', async () => {
+    await firstValueFrom(TestBed.inject(ParticipantsService).join('r1', 'u1', profile), {
+      defaultValue: undefined,
+    });
+
+    await expect(stored('rooms/r1/counters/people')).resolves.toEqual({
+      count: 1,
+      last: 'u1',
+      at: TEST_NOW,
+    });
+  });
+
+  it('should keep the join time and the count when rejoining', async () => {
+    await seed({
+      'rooms/r1/participants/u1': participantFields({ joinedAt: 5 }),
+      'rooms/r1/counters/people': { count: 1, last: 'u1', at: 5 },
+    });
 
     await firstValueFrom(TestBed.inject(ParticipantsService).join('r1', 'u1', profile), {
       defaultValue: undefined,
@@ -62,8 +75,35 @@ describe('ParticipantsService', () => {
     await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
       displayName: 'Maya',
       joinedAt: 5,
-      lastSeenAt: TEST_NOW + 1000,
     });
+    await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({ count: 1 });
+  });
+
+  it('should free the seat and count it out when leaving', async () => {
+    await seed({
+      'rooms/r1/participants/u1': participantFields(),
+      'rooms/r1/counters/people': { count: 2, last: 'u2', at: 5 },
+    });
+
+    await firstValueFrom(TestBed.inject(ParticipantsService).leave('r1', 'u1'), {
+      defaultValue: undefined,
+    });
+
+    await expect(stored('rooms/r1/participants/u1')).resolves.toBeNull();
+    await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({
+      count: 1,
+      last: 'u1',
+    });
+  });
+
+  it('should leave the count alone when there was no seat to free', async () => {
+    await seed({ 'rooms/r1/counters/people': { count: 2, last: 'u2', at: 5 } });
+
+    await firstValueFrom(TestBed.inject(ParticipantsService).leave('r1', 'u1', false), {
+      defaultValue: undefined,
+    });
+
+    await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({ count: 2 });
   });
 
   it('should emit null for someone not in the room', async () => {

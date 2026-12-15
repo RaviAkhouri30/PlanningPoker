@@ -10,7 +10,14 @@ import { IRealtimeStore } from '@core/interfaces/i-realtime-store';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { ToastService } from '@shared/services/toast.service';
-import { acceptTerms, seed, stored, testBackendProviders } from '@shared/testing/test-backend';
+import {
+  acceptTerms,
+  refused,
+  seed,
+  stored,
+  testBackendProviders,
+} from '@shared/testing/test-backend';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 import { LandingViewModel } from './landing.view-model';
 
@@ -208,6 +215,20 @@ describe('LandingViewModel', () => {
 
     await vi.waitFor(() => {
       expect(model.view().codeError).toBe(LANDING_MESSAGES.codeFailed);
+    });
+  });
+
+  it('should say the app is paused when looking up the code is refused', async () => {
+    model.createForm.controls.terms.setValue(true);
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument').mockReturnValue(
+      throwError(() => refused()),
+    );
+    model.codeForm.setValue({ code: 'X7K2-92' });
+
+    model.joinByCode();
+
+    await vi.waitFor(() => {
+      expect(model.view().codeError).toBe(USAGE_MESSAGES.pausedShort);
     });
   });
 

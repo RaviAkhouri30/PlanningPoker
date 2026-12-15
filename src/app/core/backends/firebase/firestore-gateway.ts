@@ -5,6 +5,7 @@ import {
   connectFirestoreEmulator,
   doc,
   getFirestore,
+  increment,
   onSnapshot,
   orderBy as byField,
   query,
@@ -91,14 +92,17 @@ export class FirestoreGateway implements IFirestoreGateway {
     // defer: the batch is built and committed only on subscribe, so the call stays lazy and cold.
     return defer(() => {
       const batch = writeBatch(this.db);
+      const sentinels = { serverTime: serverTimestamp(), increment };
       for (const write of writes) {
         const reference = doc(this.db, write.path);
         if (write.kind === StoreWriteKind.Delete) {
           batch.delete(reference);
         } else if (write.kind === StoreWriteKind.Update) {
-          batch.update(reference, toFirestoreFields(write.fields, serverTimestamp()));
+          batch.update(reference, toFirestoreFields(write.fields, sentinels));
         } else {
-          batch.set(reference, toFirestoreFields(write.fields, serverTimestamp()));
+          batch.set(reference, toFirestoreFields(write.fields, sentinels), {
+            merge: write.kind === StoreWriteKind.Merge,
+          });
         }
       }
       return batch.commit();

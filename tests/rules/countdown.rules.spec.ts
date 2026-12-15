@@ -6,11 +6,10 @@ import {
   deleteDoc,
   doc,
   serverTimestamp,
-  setDoc,
   updateDoc,
 } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
-import { DENIED, ROOM, addStory, cast, createRoom, seat, startVoting } from './rules-fixtures';
+import { DENIED, ROOM, addStory, cast, createRoom, startVoting, takeSeat } from './rules-fixtures';
 
 /**
  * The round countdown: votes close at zero while the room's lock is on, until the moderator
@@ -33,7 +32,7 @@ describe('firestore.rules · countdown', () => {
     mod = env.authenticatedContext('mod').firestore() as unknown as Firestore;
     maya = env.authenticatedContext('maya').firestore() as unknown as Firestore;
     await createRoom(mod);
-    await setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat());
+    await takeSeat(maya, 'maya');
     // A story added, then "Start voting" on it: round 2 (StoriesService.add, then select).
     await addStory(mod);
     await startVoting(mod);

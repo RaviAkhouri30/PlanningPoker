@@ -6,6 +6,8 @@ import { IAuthService } from '@core/interfaces/i-auth-service';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { StoryStatus } from '@shared/enums/story-status.enum';
+import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { ToastService } from '@shared/services/toast.service';
 import {
   participantFields,
@@ -232,6 +234,28 @@ describe('StoryCommands', () => {
     await vi.waitFor(() => {
       expect(show).toHaveBeenCalledWith('Story added: Refunds', expect.anything());
     });
+  });
+
+  it('should refuse a story and say why when the room has as many as it can hold', async () => {
+    await start();
+    const stories = Object.fromEntries(
+      Array.from({ length: USAGE_LIMITS.storiesPerRoom }, (_, index) => [
+        `rooms/r1/stories/x${String(index)}`,
+        storyFields({ key: `X-${String(index)}`, order: index + 3 }),
+      ]),
+    );
+    await seed(stories);
+    await vi.waitFor(() => {
+      expect(model.view().stories.length).toBeGreaterThanOrEqual(USAGE_LIMITS.storiesPerRoom);
+    });
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+
+    model.storyCommands.addStory({ text: 'PAY-300 Refunds', description: '' });
+
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledWith(USAGE_MESSAGES.storiesFull, expect.anything());
+    });
+    await expect(stored('rooms/r1/counters/stories')).resolves.toBeNull();
   });
 
   it('should leave the confirmation to the dialog when it stays open', async () => {

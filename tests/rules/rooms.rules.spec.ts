@@ -25,6 +25,7 @@ import {
   seat,
   startVoting,
   story,
+  takeSeat,
 } from './rules-fixtures';
 
 /** Runs against the emulator started by `npm run test:rules` (project `demo-planning-poker`). */
@@ -113,12 +114,8 @@ describe('firestore.rules · rooms', () => {
   describe('in a room', () => {
     beforeEach(async () => {
       await createRoom(mod);
-      await expect(
-        setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat()),
-      ).resolves.not.toEqual(DENIED);
-      await expect(
-        setDoc(doc(sam, STORE_PATHS.participant(ROOM, 'sam')), seat('spectator')),
-      ).resolves.not.toEqual(DENIED);
+      await expect(takeSeat(maya, 'maya')).resolves.not.toEqual(DENIED);
+      await expect(takeSeat(sam, 'sam', seat('spectator'))).resolves.not.toEqual(DENIED);
       // A story added, then "Start voting" on it: round 2 (StoriesService.add, then select).
       await expect(addStory(mod)).resolves.not.toEqual(DENIED);
       await expect(startVoting(mod)).resolves.not.toEqual(DENIED);
@@ -138,17 +135,15 @@ describe('firestore.rules · rooms', () => {
 
     it('should let people change only their own seat', async () => {
       const mine = doc(maya, STORE_PATHS.participant(ROOM, 'maya'));
-      await expect(
-        updateDoc(mine, { displayName: 'Maya', colour: 3, lastSeenAt: serverTimestamp() }),
-      ).resolves.not.toEqual(DENIED);
+      await expect(updateDoc(mine, { displayName: 'Maya', colour: 3 })).resolves.not.toEqual(
+        DENIED,
+      );
       await expect(updateDoc(mine, { colour: 9 })).rejects.toMatchObject(DENIED);
       await expect(updateDoc(mine, { joinedAt: serverTimestamp() })).rejects.toMatchObject(DENIED);
       await expect(
         updateDoc(doc(maya, STORE_PATHS.participant(ROOM, 'sam')), { displayName: 'Hacked' }),
       ).rejects.toMatchObject(DENIED);
-      await expect(
-        setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'other')), seat()),
-      ).rejects.toMatchObject(DENIED);
+      await expect(takeSeat(maya, 'other')).rejects.toMatchObject(DENIED);
     });
 
     it('should take an avatar from the animal list only, and seats without one', async () => {
@@ -156,18 +151,13 @@ describe('firestore.rules · rooms', () => {
       await expect(updateDoc(mine, { avatar: 'owl' })).resolves.not.toEqual(DENIED);
       await expect(updateDoc(mine, { avatar: 'dragon' })).rejects.toMatchObject(DENIED);
       await expect(updateDoc(mine, { avatar: 7 })).rejects.toMatchObject(DENIED);
+      await expect(
+        takeSeat(stranger, 'stranger', { ...seat(), avatar: '<img>' }),
+      ).rejects.toMatchObject(DENIED);
       // A seat from before avatars: no avatar field at all.
       const older = seat();
       delete older['avatar'];
-      await expect(
-        setDoc(doc(stranger, STORE_PATHS.participant(ROOM, 'stranger')), older),
-      ).resolves.not.toEqual(DENIED);
-      await expect(
-        setDoc(doc(stranger, STORE_PATHS.participant(ROOM, 'stranger')), {
-          ...seat(),
-          avatar: '<img>',
-        }),
-      ).rejects.toMatchObject(DENIED);
+      await expect(takeSeat(stranger, 'stranger', older)).resolves.not.toEqual(DENIED);
     });
 
     it('should let the moderator change a role, and no one else change the room', async () => {

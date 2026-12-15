@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { type Observable, switchMap, throwError } from 'rxjs';
+import { type Observable, catchError, switchMap, throwError } from 'rxjs';
 import {
   type IRealtimeStore,
   type IStoredDocument,
@@ -8,6 +8,7 @@ import {
 } from '@core/interfaces/i-realtime-store';
 import { FirestoreConnection } from './firestore-connection.service';
 import { type IFirestoreGateway } from './i-firestore-gateway';
+import { toStoreError } from './store-error.mapper';
 
 /** Cloud Firestore adapter for `IRealtimeStore` (ADR-0006); the SDK loads on first use. */
 export class FirebaseRealtimeStore implements IRealtimeStore {
@@ -31,6 +32,9 @@ export class FirebaseRealtimeStore implements IRealtimeStore {
       return throwError(() => new Error('Firebase is not configured'));
     }
     // gateway$ emits exactly once, so switchMap only ever follows one inner stream.
-    return this.gateway$.pipe(switchMap(request));
+    return this.gateway$.pipe(
+      switchMap(request),
+      catchError((error: unknown) => throwError(() => toStoreError(error))),
+    );
   }
 }

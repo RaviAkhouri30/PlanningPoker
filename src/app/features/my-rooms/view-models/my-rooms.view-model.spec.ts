@@ -12,7 +12,8 @@ import { LocalProfileService } from '@shared/services/local-profile.service';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { ToastService } from '@shared/services/toast.service';
-import { roomFields, seed, testBackendProviders } from '@shared/testing/test-backend';
+import { refused, roomFields, seed, testBackendProviders } from '@shared/testing/test-backend';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { MY_ROOMS_MESSAGES, REMOVAL_MESSAGES } from '../models/my-rooms-messages.constants';
 import { RoomRemoval } from '../models/room-removal.enum';
 import { RoomRemovalService } from '../services/room-removal.service';
@@ -141,6 +142,12 @@ describe('MyRoomsViewModel', () => {
 
       expect(model.cards()).toHaveLength(1);
       expect(show).toHaveBeenCalledWith(MY_ROOMS_MESSAGES.forgetFailed, expect.anything());
+    });
+
+    it('should say the app is paused when the delete is refused', () => {
+      const { show } = confirm(throwError(() => refused()));
+
+      expect(show).toHaveBeenCalledWith(USAGE_MESSAGES.pausedShort, expect.anything());
     });
   });
 

@@ -66,7 +66,7 @@ export class RoomRemovalService {
       // write is what proves the seat is gone.
       switchMap((seat) =>
         this.participants
-          .leave(roomId, uid)
+          .leave(roomId, uid, seat !== null)
           .pipe(map(() => (seat === null ? RoomRemoval.Gone : RoomRemoval.Left))),
       ),
     );

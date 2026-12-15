@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
-import { SERVER_TIME } from '@core/interfaces/i-realtime-store';
+import { Increment, SERVER_TIME } from '@core/interfaces/i-realtime-store';
 import { CLOCK } from '@core/tokens/clock.token';
 import { FakeRealtimeStore } from './fake-realtime-store';
 
@@ -44,6 +44,36 @@ describe('FakeRealtimeStore', () => {
     await expect(firstValueFrom(store.watchDocument('rooms/a'))).resolves.toEqual({
       name: 'A',
       round: 2,
+    });
+  });
+
+  it('should create a document from a merge when it does not exist', async () => {
+    await firstValueFrom(
+      store.commit([
+        {
+          kind: StoreWriteKind.Merge,
+          path: 'rooms/a/counters/people',
+          fields: { count: new Increment(1) },
+        },
+      ]),
+    );
+
+    await expect(firstValueFrom(store.watchDocument('rooms/a/counters/people'))).resolves.toEqual({
+      count: 1,
+    });
+  });
+
+  it('should add increments to the stored value and keep other fields when merged', async () => {
+    await firstValueFrom(
+      store.commit([
+        { kind: StoreWriteKind.Set, path: 'c/1', fields: { count: 4, last: 'a' } },
+        { kind: StoreWriteKind.Merge, path: 'c/1', fields: { count: new Increment(-1) } },
+      ]),
+    );
+
+    await expect(firstValueFrom(store.watchDocument('c/1'))).resolves.toEqual({
+      count: 3,
+      last: 'a',
     });
   });
 

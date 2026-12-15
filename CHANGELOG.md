@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] — 2026-12-15
+
+### Added
+
+- **A daily pause to cap the bill** (ADR-0015). Every 5 minutes a function checks the day's
+  Firestore use. When it reaches the limit, the database refuses all requests until midnight Pacific
+  time, and the owner gets an email. Nothing is deleted, and the owner can lift the pause early.
+- **Usage limits**: a guest can create one room every 30 seconds and 20 a day, a room seats 50 people
+  and holds 200 stories, and a seat's presence updates at most every 20 seconds. The rules enforce
+  them; the app explains each one.
+- "PlanningPoker is paused for today" in a room or on the join page during a pause, with a note that
+  rooms are safe.
+
+### Changed
+
+- Joining, leaving, and adding or deleting a story also update a counter in the same write.
+- Rejoining a room no longer marks you present on its own: the room's heartbeat does.
+- The landing page says guests can create up to 20 rooms a day, instead of unlimited rooms.
+- The privacy policy lists the count of rooms each guest created, deleted 2 days after their last
+  new room.
+
+### Upgrade notes
+
+- Deploy the functions before merging (`npm run deploy:functions`). Tabs left open from 1.13.0 are
+  refused on join, leave and story changes until they reload.
+
 ## [1.13.0] — 2026-12-14
 
 ### Added

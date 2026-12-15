@@ -2,10 +2,12 @@ import { Service, inject } from '@angular/core';
 import { type Observable, map, switchMap, take } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import { IRealtimeStore, SERVER_TIME } from '@core/interfaces/i-realtime-store';
+import { RoomCounter } from '@shared/constants/usage-limits.constants';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 import { type ParticipantRole } from '@shared/enums/participant-role.enum';
 import { type ISeatProfile } from '@shared/interfaces/i-seat-profile';
 import { Participant } from '@shared/models/participant.model';
+import { countIn, countOut } from './counter-writes';
 import { participantFields } from './participant-fields';
 
 /** The people in a room (`rooms/{roomId}/participants/{uid}`), shared by the join form and the room. */
@@ -35,7 +37,9 @@ export class ParticipantsService {
   }
 
   /**
-   * Takes a seat, or updates the seat someone already has (rejoining keeps when they joined).
+   * Takes a seat, counted against the room's size (ADR-0015), or updates the seat someone already
+   * has. Rejoining keeps when they joined, and leaves presence to the room's heartbeat: the rules
+   * refuse a presence stamp sooner than 20 seconds after the last one.
    * @param roomId The room.
    * @param uid The person.
    * @param profile Name, colour and role.
@@ -47,15 +51,14 @@ export class ParticipantsService {
       take(1),
       // take(1) means one inner commit; switchMap never has two to choose between.
       switchMap((existing) =>
-        this.store.commit([
+        this.store.commit(
           existing === null
-            ? { kind: StoreWriteKind.Set, path, fields: participantFields(profile) }
-            : {
-                kind: StoreWriteKind.Update,
-                path,
-                fields: { ...profile, lastSeenAt: SERVER_TIME },
-              },
-        ]),
+            ? [
+                { kind: StoreWriteKind.Set, path, fields: participantFields(profile) },
+                countIn(roomId, RoomCounter.People, uid),
+              ]
+            : [{ kind: StoreWriteKind.Update, path, fields: { ...profile } }],
+        ),
       ),
     );
   }
@@ -73,12 +76,15 @@ export class ParticipantsService {
 
   /**
    * Gives up a seat. The `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
+   * @param seated Whether the seat was there: only a seat that exists is counted out (ADR-0015).
    * @returns Completes once stored.
    */
-  public leave(roomId: string, uid: string): Observable<void> {
-    return this.store.commit([
-      { kind: StoreWriteKind.Delete, path: STORE_PATHS.participant(roomId, uid) },
-    ]);
+  public leave(roomId: string, uid: string, seated = true): Observable<void> {
+    const seat = {
+      kind: StoreWriteKind.Delete,
+      path: STORE_PATHS.participant(roomId, uid),
+    } as const;
+    return this.store.commit(seated ? [seat, countOut(roomId, RoomCounter.People, uid)] : [seat]);
   }
 
   /**

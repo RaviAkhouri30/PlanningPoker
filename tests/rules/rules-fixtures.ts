@@ -1,4 +1,4 @@
-import { type Firestore, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { type Firestore, doc, increment, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 
 /** Documents and the batches the services commit, shared by the rules specs. */
@@ -60,12 +60,45 @@ export function story(): Record<string, unknown> {
   };
 }
 
+/** The counter write that goes with adding (`by` 1) or removing (-1) one person or story. */
+export function counted(id: string, by = 1): Record<string, unknown> {
+  return { count: increment(by), last: id, at: serverTimestamp() };
+}
+
+/** A guest's first room-limit document, as `RoomsService.create` writes it (ADR-0015). */
+export function quota(roomId = ROOM): Record<string, unknown> {
+  return {
+    rooms: 1,
+    windowStartedAt: serverTimestamp(),
+    lastRoomAt: serverTimestamp(),
+    lastRoomId: roomId,
+  };
+}
+
 /** The batch `RoomsService.create` commits. */
 export function createRoom(db: Firestore, uid = 'mod', data = room()): Promise<void> {
   const batch = writeBatch(db);
   batch.set(doc(db, STORE_PATHS.room(ROOM)), data);
   batch.set(doc(db, STORE_PATHS.roomCode(CODE)), { roomId: ROOM });
   batch.set(doc(db, STORE_PATHS.participant(ROOM, uid)), seat());
+  batch.set(doc(db, STORE_PATHS.counter(ROOM, 'people')), counted(uid), { merge: true });
+  batch.set(doc(db, STORE_PATHS.guest(uid)), quota());
+  return batch.commit();
+}
+
+/** The batch `ParticipantsService.join` commits for a new seat. */
+export function takeSeat(db: Firestore, uid: string, data = seat()): Promise<void> {
+  const batch = writeBatch(db);
+  batch.set(doc(db, STORE_PATHS.participant(ROOM, uid)), data);
+  batch.set(doc(db, STORE_PATHS.counter(ROOM, 'people')), counted(uid), { merge: true });
+  return batch.commit();
+}
+
+/** The batch `ParticipantsService.leave` commits for a seat that exists. */
+export function leaveSeat(db: Firestore, uid: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, STORE_PATHS.participant(ROOM, uid)));
+  batch.set(doc(db, STORE_PATHS.counter(ROOM, 'people')), counted(uid, -1), { merge: true });
   return batch.commit();
 }
 
@@ -80,9 +113,20 @@ export function cast(db: Firestore, uid: string, card: string, round = ROUND): P
   return batch.commit();
 }
 
-/** The write `StoriesService.add` commits: a story to estimate, with no round started. */
+/** The batch `StoriesService.add` commits: a story to estimate, with no round started. */
 export function addStory(db: Firestore, id = 's1'): Promise<void> {
-  return setDoc(doc(db, STORE_PATHS.story(ROOM, id)), story());
+  const batch = writeBatch(db);
+  batch.set(doc(db, STORE_PATHS.story(ROOM, id)), story());
+  batch.set(doc(db, STORE_PATHS.counter(ROOM, 'stories')), counted(id), { merge: true });
+  return batch.commit();
+}
+
+/** The batch `ModerationService.remove` commits for a story off the table. */
+export function deleteStory(db: Firestore, id = 's1'): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, STORE_PATHS.story(ROOM, id)));
+  batch.set(doc(db, STORE_PATHS.counter(ROOM, 'stories')), counted(id, -1), { merge: true });
+  return batch.commit();
 }
 
 /**

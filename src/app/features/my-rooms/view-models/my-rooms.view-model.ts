@@ -1,3 +1,5 @@
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
+import { isRefused } from '@shared/utils/store-error.util';
 import { Injectable, computed, inject } from '@angular/core';
 import {
   EMPTY,
@@ -170,7 +172,10 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
       }),
       catchError((error: unknown) => {
         this.logger.error('Forgetting a room', error);
-        this.toast.show(MY_ROOMS_MESSAGES.forgetFailed, ToastTone.Error);
+        const message = isRefused(error)
+          ? USAGE_MESSAGES.pausedShort
+          : MY_ROOMS_MESSAGES.forgetFailed;
+        this.toast.show(message, ToastTone.Error);
         return EMPTY;
       }),
       finalize(() => {

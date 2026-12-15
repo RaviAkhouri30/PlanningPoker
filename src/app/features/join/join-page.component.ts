@@ -1,3 +1,4 @@
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-toggle.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -28,4 +29,5 @@ import { JoinViewModel } from './view-models/join.view-model';
 export default class JoinPageComponent extends BaseComponent<IJoinState> {
   protected override readonly model = inject(JoinViewModel);
   protected readonly statuses = JoinStatus;
+  protected readonly usage = USAGE_MESSAGES;
 }

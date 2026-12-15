@@ -12,6 +12,7 @@ import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import {
   type IRealtimeStore,
   type IStoredDocument,
+  Increment,
   SERVER_TIME,
   type StoreFields,
   type StoreWrite,
@@ -73,19 +74,22 @@ export class FakeRealtimeStore implements IRealtimeStore {
     if (write.kind === StoreWriteKind.Update && current === undefined) {
       return new Error(`No document to update: ${write.path}`);
     }
-    const fields = this.withTimes(write.fields);
-    documents.set(
-      write.path,
-      write.kind === StoreWriteKind.Update ? { ...current, ...fields } : fields,
-    );
+    const before = write.kind === StoreWriteKind.Set ? {} : (current ?? {});
+    const fields = this.resolve(write.fields, before);
+    documents.set(write.path, { ...before, ...fields });
     return null;
   }
 
-  /** @returns The fields with every `SERVER_TIME` replaced by the clock's time. */
-  private withTimes(fields: StoreFields): StoreFields {
+  /** @returns The fields with `SERVER_TIME` as the clock's time and every `Increment` added up. */
+  private resolve(fields: StoreFields, before: StoreFields): StoreFields {
     const now = this.clock.now();
     return Object.fromEntries(
-      Object.entries(fields).map(([key, value]) => [key, value === SERVER_TIME ? now : value]),
+      Object.entries(fields).map(([key, value]) => {
+        if (value instanceof Increment) {
+          return [key, Number(ownValue(before, key) ?? 0) + value.by];
+        }
+        return [key, value === SERVER_TIME ? now : value];
+      }),
     );
   }
 }

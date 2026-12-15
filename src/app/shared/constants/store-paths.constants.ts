@@ -5,6 +5,10 @@
 export const STORE_PATHS = {
   room: (roomId: string): string => `rooms/${roomId}`,
   roomCode: (code: string): string => `roomCodes/${code}`,
+  /** A guest's room-creation limit (ADR-0015). */
+  guest: (uid: string): string => `guests/${uid}`,
+  /** One of a room's counters (ADR-0015). */
+  counter: (roomId: string, name: string): string => `rooms/${roomId}/counters/${name}`,
   participants: (roomId: string): string => `rooms/${roomId}/participants`,
   participant: (roomId: string, uid: string): string => `rooms/${roomId}/participants/${uid}`,
   stories: (roomId: string): string => `rooms/${roomId}/stories`,

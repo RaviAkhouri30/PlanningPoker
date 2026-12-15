@@ -12,6 +12,7 @@ import { ToastService } from '@shared/services/toast.service';
 import {
   acceptTerms,
   participantFields,
+  refused,
   roomFields,
   seed,
   stored,
@@ -19,6 +20,8 @@ import {
 } from '@shared/testing/test-backend';
 import { JoinStatus, JoinTab } from '../models/i-join-state';
 import { JOIN_MESSAGES } from '../models/join-messages.constants';
+import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { JoinViewModel } from './join.view-model';
 
 describe('JoinViewModel', () => {
@@ -109,6 +112,18 @@ describe('JoinViewModel', () => {
     });
   });
 
+  it('should say the app is paused when the room is refused', async () => {
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument').mockReturnValue(
+      throwError(() => refused()),
+    );
+
+    const model = start();
+
+    await vi.waitFor(() => {
+      expect(model.view().status).toBe(JoinStatus.Paused);
+    });
+  });
+
   it('should prefill the name of someone signed in before', async () => {
     await seed({ 'rooms/r1': roomFields() });
     TestBed.inject(IAuthService).signInAsGuest('Jordan Lee').subscribe();
@@ -181,6 +196,42 @@ describe('JoinViewModel', () => {
     expect(TestBed.inject(LocalProfileService).profile()).toEqual({
       name: 'Jordan',
       avatar: Animal.Tiger,
+    });
+  });
+
+  it('should say the app is paused when a seat is refused in a room with space', async () => {
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+    const model = start();
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'commit').mockReturnValue(throwError(() => refused()));
+    model.form.controls.name.setValue('Jordan');
+
+    model.join();
+
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledWith(USAGE_MESSAGES.pausedShort, expect.anything());
+    });
+  });
+
+  it('should say the room is full when a seat is refused there', async () => {
+    const people = Object.fromEntries(
+      Array.from({ length: USAGE_LIMITS.peoplePerRoom }, (_, index) => [
+        `rooms/r1/participants/p${String(index)}`,
+        participantFields({ displayName: `P${String(index)}`, joinedAt: index }),
+      ]),
+    );
+    await seed({ 'rooms/r1': roomFields(), ...people });
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+    const model = start();
+    await vi.waitFor(() => {
+      expect(model.view().people).toHaveLength(USAGE_LIMITS.peoplePerRoom);
+    });
+    vi.spyOn(TestBed.inject(IRealtimeStore), 'commit').mockReturnValue(throwError(() => refused()));
+    model.form.controls.name.setValue('Jordan');
+
+    model.join();
+
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledWith(USAGE_MESSAGES.roomFull, expect.anything());
     });
   });
 
