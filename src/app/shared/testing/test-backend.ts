@@ -71,7 +71,7 @@ export function stored(path: string): Promise<StoreFields | null> {
 export function roomFields(change: StoreFields = {}): StoreFields {
   return {
     name: 'Sprint 42',
-    code: 'AAAA-AA',
+    code: 'AAAA-AAAA',
     moderatorUid: 'mod',
     moderatorName: 'Alex Kim',
     deck: 'mfib',

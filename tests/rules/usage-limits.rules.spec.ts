@@ -70,7 +70,7 @@ describe('firestore.rules · usage limits', () => {
   /** A second room by `db`'s guest, counted on (`bump`) or as a new day's first. */
   function anotherRoom(db: Firestore, bump: boolean): Promise<void> {
     const id = 'second-room-bbbbbb';
-    const code = 'BBBB-BB';
+    const code = 'BBBB-BBBB';
     const batch = writeBatch(db);
     batch.set(doc(db, STORE_PATHS.room(id)), { ...room(), code });
     batch.set(doc(db, STORE_PATHS.roomCode(code)), { roomId: id });

@@ -94,10 +94,11 @@ sequenceDiagram
   Maya->>Store: Forget: delete participants/{maya}
   Store->>Fn: eraseLeaversVotes
   Fn->>Store: delete her votes in every round
-  Alex->>Store: Forget: delete rooms/{roomId} (rules: the moderator only)
+  Alex->>Store: Forget: delete rooms/{roomId} + set deletedRooms/{roomId} (one batch, the moderator only)
   Store-->>Maya: room is gone ("This room doesn't exist")
   Store->>Fn: eraseDeletedRoom
-  Fn->>Store: delete roomCodes/{code} and everything under the room
+  Fn->>Store: delete roomCodes/{code}, everything under the room, then deletedRooms/{roomId}
+  Note over Store: until then the rules refuse creating rooms/{roomId} again (ADR-0016)
   Note over Fn,Store: daily: deleteInactiveData does the same to rooms unused for 12 months
 ```
 

@@ -1,12 +1,19 @@
 /** Letters and digits for codes and ids: no 0/O, 1/I/L, so a code read aloud is unambiguous. */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/** A code is four characters, a dash, then two more: `X7K2-92`. */
+/**
+ * A code is four characters, a dash, then four more: `X7K2-92QP`, 31^8 (about 850 billion). It is
+ * the only key to a room, and guesses cost nothing but billed reads, so it must be long enough
+ * that the reads the daily pause allows find no room (ADR-0016).
+ */
 export const CODE_HEAD_LENGTH = 4;
-export const CODE_TAIL_LENGTH = 2;
+export const CODE_TAIL_LENGTH = 4;
 
-/** Random characters after a room's slug: 31^6, about 887 million rooms per name. */
-export const ROOM_ID_SUFFIX_LENGTH = 6;
+/** Codes of rooms made before 1.14.1 have two characters after the dash, and still work. */
+export const LEGACY_CODE_TAIL_LENGTH = 2;
+
+/** Random characters after a room's slug: 31^12, about 59 bits, so a room link can't be guessed. */
+export const ROOM_ID_SUFFIX_LENGTH = 12;
 
 /** Characters of the room name kept in its id. */
 export const ROOM_SLUG_MAX_LENGTH = 32;

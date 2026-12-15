@@ -31,6 +31,16 @@ describe('room eraser', () => {
     expect(left).toContain('roomCodes/CODE-b');
   });
 
+  it('should lift the deleted-room marker only once the room is erased', async () => {
+    await db.doc('deletedRooms/a').set({ deletedAt: Timestamp.fromDate(USED) });
+    await db.doc('deletedRooms/b').set({ deletedAt: Timestamp.fromDate(USED) });
+
+    await lastValueFrom(eraseRoom(db, 'a', 'CODE-a'), DONE);
+
+    expect((await db.doc('deletedRooms/a').get()).exists).toBe(false);
+    expect((await db.doc('deletedRooms/b').get()).exists).toBe(true);
+  });
+
   it('should do nothing the second time when a retry runs', async () => {
     await lastValueFrom(eraseRoom(db, 'a', 'CODE-a'), DONE);
 

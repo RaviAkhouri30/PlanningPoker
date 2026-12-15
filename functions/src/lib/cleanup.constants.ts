@@ -25,6 +25,12 @@ export const MAX_INSTANCES = 5;
 /** Days a guest's room-limit document is kept after their last room: it only counts one day. */
 export const QUOTA_KEEP_DAYS = 2;
 
+/**
+ * `deletedRooms/{roomId}`: written with a room's deletion and removed once it is erased, so that
+ * nobody can create the room again while its people and votes still exist (ADR-0016).
+ */
+export const DELETED_ROOMS = 'deletedRooms';
+
 /** How many rooms, rounds or pages are worked on at once. */
 export const CONCURRENCY = 10;
 

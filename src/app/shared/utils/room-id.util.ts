@@ -4,6 +4,7 @@ import {
   CODE_HEAD_LENGTH,
   CODE_TAIL_LENGTH,
   FALLBACK_ROOM_SLUG,
+  LEGACY_CODE_TAIL_LENGTH,
   ROOM_ID_SUFFIX_LENGTH,
   ROOM_SLUG_MAX_LENGTH,
 } from '@shared/constants/room.constants';
@@ -35,7 +36,7 @@ export function randomCharacters(length: number, random: RandomSource): string {
 /**
  * @param name The room's name.
  * @param random The random source.
- * @returns A readable, hard-to-guess id, e.g. `sprint-42-x7k2qp`.
+ * @returns A readable, hard-to-guess id, e.g. `sprint-42-x7k2qpm4hd9w`.
  */
 export function createRoomId(name: string, random: RandomSource): string {
   const slug = slugify(name) || FALLBACK_ROOM_SLUG;
@@ -44,11 +45,17 @@ export function createRoomId(name: string, random: RandomSource): string {
 
 /**
  * @param random The random source.
- * @returns A code to read aloud, e.g. `X7K2-92`.
+ * @returns A code to read aloud, e.g. `X7K2-92QP`.
  */
 export function createRoomCode(random: RandomSource): string {
   return `${randomCharacters(CODE_HEAD_LENGTH, random)}-${randomCharacters(CODE_TAIL_LENGTH, random)}`;
 }
+
+/** Code lengths without the dash: today's, and that of rooms made before 1.14.1. */
+const CODE_LENGTHS: readonly number[] = [
+  CODE_HEAD_LENGTH + CODE_TAIL_LENGTH,
+  CODE_HEAD_LENGTH + LEGACY_CODE_TAIL_LENGTH,
+];
 
 /**
  * @param input What someone typed into "Got a code?".
@@ -56,7 +63,7 @@ export function createRoomCode(random: RandomSource): string {
  */
 export function normaliseRoomCode(input: string): string | null {
   const characters = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (characters.length !== CODE_HEAD_LENGTH + CODE_TAIL_LENGTH) {
+  if (!CODE_LENGTHS.includes(characters.length)) {
     return null;
   }
   return `${characters.slice(0, CODE_HEAD_LENGTH)}-${characters.slice(CODE_HEAD_LENGTH)}`;

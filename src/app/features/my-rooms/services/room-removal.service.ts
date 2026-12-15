@@ -1,5 +1,15 @@
 import { Service, inject } from '@angular/core';
-import { type Observable, catchError, map, of, switchMap, take, throwError, timeout } from 'rxjs';
+import {
+  type Observable,
+  catchError,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  take,
+  throwError,
+  timeout,
+} from 'rxjs';
 import { IAuthService } from '@core/interfaces/i-auth-service';
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { type ISavedRoom } from '@shared/interfaces/i-saved-room';
@@ -60,13 +70,16 @@ export class RoomRemovalService {
   }
 
   private leave(roomId: string, uid: string): Observable<RoomRemoval> {
-    return this.participants.watchOne(roomId, uid).pipe(
-      take(1),
+    return forkJoin({
+      seat: this.participants.watchOne(roomId, uid).pipe(take(1)),
+      room: this.rooms.watch(roomId).pipe(take(1)),
+    }).pipe(
       // Deleted even when it reads as missing: offline, every document does, and the confirmed
-      // write is what proves the seat is gone.
-      switchMap((seat) =>
+      // write is what proves the seat is gone. A seat in a deleted room isn't counted out: the
+      // room's counters are gone with it (ADR-0016).
+      switchMap(({ seat, room }) =>
         this.participants
-          .leave(roomId, uid, seat !== null)
+          .leave(roomId, uid, seat !== null && room !== null)
           .pipe(map(() => (seat === null ? RoomRemoval.Gone : RoomRemoval.Left))),
       ),
     );

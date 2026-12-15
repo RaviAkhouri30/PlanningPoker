@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.1] — 2026-12-15
+
+### Security
+
+Fixes from a security audit of 1.14.0 (ADR-0016). None was critical, high or medium.
+
+- A room that was just deleted can no longer be created again by a former member before its votes
+  are erased, which could have revealed votes from rounds that were never flipped.
+- Firestore use now has a monthly cap as well as the daily one: past it, the app stays paused until
+  the next month, so repeated daily overshoots can't pass the budget.
+- Room backups (CSV) defuse formulas that start after spaces or with full-width signs.
+- New room codes have 8 characters (`X7K2-92QP`) and new room links a 12-character random part, so
+  rooms can't be found by guessing. Existing codes and links keep working.
+- A room counter can no longer be left behind after its room is erased.
+
 ## [1.14.0] — 2026-12-15
 
 ### Added

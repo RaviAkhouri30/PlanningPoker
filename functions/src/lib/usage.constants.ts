@@ -15,6 +15,14 @@ export const USAGE_SCHEDULE = 'every 5 minutes';
 export const DAILY_UNIT_LIMIT = 750_000;
 
 /**
+ * Units in a billing month (Pacific time, as Cloud Billing counts it) before the app stays paused
+ * until the next month: about ₹450. Each daily pause can run past its limit by the minutes the
+ * figures lag, so without this a month of attacked days could pass the ₹1000 budget. It leaves
+ * room for that one last overshoot and reCAPTCHA's $8 tier.
+ */
+export const MONTHLY_UNIT_LIMIT = 15_000_000;
+
+/**
  * Firestore's own counts and what each costs in units: a write is priced about three reads, plus
  * a read for its rules; a delete about a third of a read, counted as one; every API request one
  * more, which covers reads made by rules that the read count leaves out, refused ones too.

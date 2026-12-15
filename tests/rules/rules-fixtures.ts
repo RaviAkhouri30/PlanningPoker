@@ -8,7 +8,7 @@ export const DENIED = { code: 'permission-denied' };
 /** The room every spec works in. */
 export const ROOM = 'sprint-42-aaaaaa';
 /** That room's join code. */
-export const CODE = 'X7K2-92';
+export const CODE = 'X7K2-92QP';
 /** The round the specs vote in: the first story opens round 2. */
 export const ROUND = 2;
 
@@ -83,6 +83,14 @@ export function createRoom(db: Firestore, uid = 'mod', data = room()): Promise<v
   batch.set(doc(db, STORE_PATHS.participant(ROOM, uid)), seat());
   batch.set(doc(db, STORE_PATHS.counter(ROOM, 'people')), counted(uid), { merge: true });
   batch.set(doc(db, STORE_PATHS.guest(uid)), quota());
+  return batch.commit();
+}
+
+/** The batch `RoomsService.delete` commits: the room, and its deleted mark (ADR-0016). */
+export function deleteRoom(db: Firestore): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, STORE_PATHS.room(ROOM)));
+  batch.set(doc(db, STORE_PATHS.deletedRoom(ROOM)), { deletedAt: serverTimestamp() });
   return batch.commit();
 }
 

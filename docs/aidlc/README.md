@@ -18,7 +18,9 @@ the owner's approval before the next starts (CLAUDE.md §11).
 | 0011 | [App Check (reCAPTCHA Enterprise)](0011-app-check/01-inception.md) | 1.10.0  | Done, deployed               |
 | 0012 | [Voting controls and story management](0012-voting-controls/01-inception.md) | 1.12.0  | Done, deployed               |
 | 0013 | [Privacy and deletion](0013-privacy-and-deletion/01-inception.md) | 1.13.0  | Done, deployed |
-| 0014 | [Rate limits](0014-rate-limits/01-inception.md) | 1.14.0  | Built, not committed or deployed |
+| 0014 | [Rate limits](0014-rate-limits/01-inception.md) | 1.14.0  | Merged to `main` |
+| 0015 | [Security audit fixes](0015-security-audit-fixes/01-inception.md) | 1.14.1  | Built, not committed or deployed |
+| 0016 | [Security audit 2 fixes](0016-security-audit-2-fixes/01-inception.md) | 1.14.2 (proposed) | Design, awaiting approval |
 
 Next candidates: discussion threads, session summary (copy as text), accounts (email, Google,
 GitHub, guest linking), dashboard and history, integrations.

@@ -82,6 +82,8 @@ action shows a toast instead.
   of its own use.
 - A pause stops every room, for everyone, until midnight Pacific (13:30 or 12:30 in India),
   unless the owner lifts it.
+- 1.14.1 adds a monthly cap on top of the daily one (ADR-0016): past it, the pause lasts until the
+  next month.
 - Joining, leaving and adding or deleting a story each write one more document (the counter).
   Creating a room writes two more (the counter and `guests/{uid}`).
 - Open tabs from before the deploy send writes without counters, which the new rules refuse. They
