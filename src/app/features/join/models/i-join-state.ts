@@ -11,6 +11,8 @@ export enum JoinStatus {
   Missing = 'missing',
   /** The room couldn't be read. */
   Failed = 'failed',
+  /** The store refused: the daily pause, most likely (ADR-0015). */
+  Paused = 'paused',
 }
 
 /** Which tab of the join card is showing. */

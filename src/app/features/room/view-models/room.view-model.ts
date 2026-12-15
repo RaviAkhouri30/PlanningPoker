@@ -39,6 +39,7 @@ import { type Participant } from '@shared/models/participant.model';
 import { type Room } from '@shared/models/room.model';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { ParticipantsService } from '@shared/services/participants.service';
+import { isRefused } from '@shared/utils/store-error.util';
 import { RoomsService } from '@shared/services/rooms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { type IRoomState, LOADING_ROOM, NO_VOTES, RoomStatus } from '../models/i-room-state';
@@ -161,7 +162,7 @@ export class RoomViewModel extends ViewModel<IRoomState> {
       }),
       catchError((error: unknown) => {
         this.logger.error('Loading the room', error);
-        this.patch({ status: RoomStatus.Failed });
+        this.patch({ status: isRefused(error) ? RoomStatus.Paused : RoomStatus.Failed });
         return EMPTY;
       }),
     );
@@ -174,7 +175,10 @@ export class RoomViewModel extends ViewModel<IRoomState> {
         action.run().pipe(
           catchError((error: unknown) => {
             this.logger.error(action.label, error);
-            this.toast.show(ROOM_MESSAGES.actionFailed, ToastTone.Error);
+            const message = isRefused(error)
+              ? ROOM_MESSAGES.actionRefused
+              : ROOM_MESSAGES.actionFailed;
+            this.toast.show(message, ToastTone.Error);
             return EMPTY;
           }),
         ),

@@ -5,8 +5,10 @@ import { IRealtimeStore, SERVER_TIME, type StoreWrite } from '@core/interfaces/i
 import { RANDOM } from '@core/tokens/random.token';
 import { LIMITS } from '@shared/constants/limits.constants';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
+import { RoomCounter } from '@shared/constants/usage-limits.constants';
 import { StoryStatus } from '@shared/enums/story-status.enum';
 import { Story } from '@shared/models/story.model';
+import { countIn } from '@shared/services/counter-writes';
 import { randomCharacters } from '@shared/utils/room-id.util';
 import { type IStoryDraft } from '../models/story-draft.util';
 
@@ -27,7 +29,8 @@ export class StoriesService {
   }
 
   /**
-   * Adds a story at the end of the list, waiting for a vote: adding never starts one.
+   * Adds a story at the end of the list, waiting for a vote: adding never starts one. It is
+   * counted against the room's story limit (ADR-0015).
    * @returns The new story's id, once stored.
    */
   public add(roomId: string, draft: IStoryDraft, order: number): Observable<string> {
@@ -48,7 +51,9 @@ export class StoriesService {
           createdAt: SERVER_TIME,
         },
       };
-      return this.store.commit([story]).pipe(map(() => id));
+      return this.store
+        .commit([story, countIn(roomId, RoomCounter.Stories, id)])
+        .pipe(map(() => id));
     });
   }
 

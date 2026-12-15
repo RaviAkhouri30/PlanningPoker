@@ -9,7 +9,8 @@ rules_version = '2';
 // in the moderator's tab.
 //
 // Mirrors in code: decks (decks.constants.ts), limits (limits.constants.ts), palette size
-// (palette.constants.ts), the countdown (timer.constants.ts), paths (store-paths.constants.ts).
+// (palette.constants.ts), the countdown (timer.constants.ts), paths (store-paths.constants.ts),
+// usage limits (usage-limits.constants.ts, ADR-0015).
 // Tests: tests/rules.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -70,6 +71,36 @@ service cloud.firestore {
       return deck in ['mfib', 'fib', 'tshirt', 'pow2'];
     }
 
+    // ---- Usage limits (ADR-0015) -------------------------------------------------------------
+
+    function counterPath(roomId, name) {
+      return /databases/$(database)/documents/rooms/$(roomId)/counters/$(name);
+    }
+
+    // `id` was counted in or out by a counter write in this same commit: `last` names it and `at`
+    // is this request's time, which only a write in this commit can set.
+    function countedNow(roomId, name, id) {
+      let counter = getAfter(counterPath(roomId, name)).data;
+      return counter.last == id && counter.at == request.time;
+    }
+
+    // A counter moves by exactly one, for the one thing (`last`, in `things`) added or removed in
+    // this commit, and never past `max`. Rooms from before the counters start at 0, so may go below.
+    function validCount(roomId, things, max) {
+      let before = resource == null ? 0 : resource.data.count;
+      let after = request.resource.data;
+      let thing = /databases/$(database)/documents/rooms/$(roomId)/$(things)/$(after.last);
+      return after.keys().hasOnly(['count', 'last', 'at'])
+        && after.count is int && after.last is string && after.at == request.time
+        && ((after.count == before + 1 && after.count <= max
+            && !exists(thing) && existsAfter(thing))
+          || (after.count == before - 1 && exists(thing) && !existsAfter(thing)));
+    }
+
+    function guestPath(uid) {
+      return /databases/$(database)/documents/guests/$(uid);
+    }
+
     // ---- Rooms ---------------------------------------------------------------------------
 
     // The round countdown: 30 s to 10 min, a minute by default; voting locks at zero unless
@@ -105,7 +136,10 @@ service cloud.firestore {
         && data.createdAt == request.time
         // The code and the moderator's seat are created in the same batch.
         && getAfter(/databases/$(database)/documents/roomCodes/$(data.code)).data.roomId == roomId
-        && existsAfter(participantPath(roomId, request.auth.uid));
+        && existsAfter(participantPath(roomId, request.auth.uid))
+        // And counted against the moderator's room limit, in the same batch.
+        && getAfter(guestPath(request.auth.uid)).data.lastRoomId == roomId
+        && getAfter(guestPath(request.auth.uid)).data.lastRoomAt == request.time;
     }
 
     // A round moves on by exactly one, unflipped, with its timer restarted; the flip keeps the
@@ -152,10 +186,28 @@ service cloud.firestore {
             'raccoon']);
       }
 
+      // How many people and stories the room holds, so the rules can cap them (ADR-0015).
+      match /counters/people {
+        allow create, update: if signedIn() && validCount(roomId, 'participants', 50);
+      }
+
+      match /counters/stories {
+        allow create, update: if isModerator(roomId) && validCount(roomId, 'stories', 200);
+      }
+
+      // Presence at most every 20 seconds: the app beats once a minute.
+      function presenceAllowed() {
+        return unchanged('lastSeenAt')
+          || (request.resource.data.lastSeenAt == request.time
+            && request.time > resource.data.get('lastSeenAt', timestamp.value(0))
+              + duration.value(20, 's'));
+      }
+
       match /participants/{uid} {
         // Anyone signed in may see who is in a room: the join page shows it.
         allow read: if signedIn();
         allow create: if isUser(uid)
+          && countedNow(roomId, 'people', uid)
           && existsAfter(roomPath(roomId))
           && request.resource.data.keys().hasOnly(['displayName', 'colour', 'role', 'avatar',
               'votedRound', 'joinedAt', 'lastSeenAt'])
@@ -169,14 +221,16 @@ service cloud.firestore {
           && changedOnly(['displayName', 'colour', 'role', 'avatar', 'votedRound',
               'lastSeenAt'])
           && validSeat(request.resource.data)
-          && (unchanged('lastSeenAt') || request.resource.data.lastSeenAt == request.time)
+          && presenceAllowed()
           && (unchanged('votedRound') || request.resource.data.votedRound == null
             || request.resource.data.votedRound == get(roomPath(roomId)).data.round);
         // The moderator may make someone a player or a spectator.
         allow update: if isModerator(roomId) && changedOnly(['role'])
           && request.resource.data.role in ['player', 'spectator'];
         // Leaving: the `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
-        allow delete: if isUser(uid) || isModerator(roomId);
+        // A seat that exists is counted out in the same commit (ADR-0015).
+        allow delete: if (isUser(uid) || isModerator(roomId))
+          && (resource == null || countedNow(roomId, 'people', uid));
       }
 
       // ---- Stories -----------------------------------------------------------------------
@@ -197,6 +251,7 @@ service cloud.firestore {
       match /stories/{storyId} {
         allow read: if isParticipant(roomId);
         allow create: if isModerator(roomId)
+          && countedNow(roomId, 'stories', storyId)
           && request.resource.data.keys().hasOnly(['key', 'title', 'description', 'order',
               'status', 'estimate', 'rounds', 'createdAt'])
           && validStory(request.resource.data)
@@ -205,7 +260,8 @@ service cloud.firestore {
         allow update: if isModerator(roomId)
           && changedOnly(['key', 'title', 'description', 'order', 'status', 'estimate', 'rounds'])
           && validStory(request.resource.data);
-        allow delete: if isModerator(roomId);
+        allow delete: if isModerator(roomId)
+          && (resource == null || countedNow(roomId, 'stories', storyId));
       }
 
       // ---- Rounds and votes --------------------------------------------------------------
@@ -256,6 +312,32 @@ service cloud.firestore {
           allow delete: if isUser(uid) && roundIsOpen();
         }
       }
+    }
+
+    // ---- Guests' room limits (ADR-0015) -------------------------------------------------------
+
+    // `guests/{uid}`: how many rooms this guest created since `windowStartedAt`, and the last one.
+    // Written only with a new room: at most one every 30 seconds and 20 in a day. Deleted by the
+    // daily clean-up a few days after the last room.
+    function validQuota(data) {
+      return data.keys().hasOnly(['rooms', 'windowStartedAt', 'lastRoomAt', 'lastRoomId'])
+        && data.rooms is int && data.windowStartedAt is timestamp
+        && data.lastRoomAt == request.time && isText(data.lastRoomId, 1, 60);
+    }
+
+    match /guests/{uid} {
+      allow get: if isUser(uid);
+      allow create: if isUser(uid) && validQuota(request.resource.data)
+        && request.resource.data.rooms == 1
+        && request.resource.data.windowStartedAt == request.time;
+      allow update: if isUser(uid) && validQuota(request.resource.data)
+        && request.time > resource.data.lastRoomAt + duration.value(30, 's')
+        && ((request.resource.data.windowStartedAt == resource.data.windowStartedAt
+            && request.resource.data.rooms == resource.data.rooms + 1
+            && request.resource.data.rooms <= 20)
+          || (request.time > resource.data.windowStartedAt + duration.value(1, 'd')
+            && request.resource.data.windowStartedAt == request.time
+            && request.resource.data.rooms == 1));
     }
 
     // ---- Room codes ------------------------------------------------------------------------

@@ -83,7 +83,7 @@ export const FEATURES: readonly IFeature[] = [
 ];
 
 export const GUEST_PERKS: readonly string[] = [
-  'Create unlimited rooms instantly',
+  'Create rooms instantly, up to 20 a day',
   'Shareable link and room code',
   'All decks, timer and smart voting',
   'Players and spectators',

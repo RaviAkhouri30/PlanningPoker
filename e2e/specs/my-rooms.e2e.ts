@@ -96,11 +96,14 @@ test.describe('My rooms', () => {
     landing,
     page,
   }) => {
+    // Playwright's clock: a guest may create one room every 30 seconds (ADR-0015).
+    await page.clock.install();
     await landing.open();
     await landing.createRoom('Alex Kim', 'Sprint 42');
     const room = new RoomPage(page);
     await room.skipTour();
     const firstRoom = page.url();
+    await page.clock.fastForward('00:30');
 
     // In-app links only (no reload): the Fake backend keeps rooms in memory.
     await room.myRoomsLink.click();
@@ -116,5 +119,26 @@ test.describe('My rooms', () => {
 
     await expect(page).toHaveURL(firstRoom);
     await expect(page.getByRole('banner')).toContainText('Sprint 42');
+  });
+});
+
+test.describe('Room limits', () => {
+  test('should ask a guest to wait before creating a second room straight away', async ({
+    landing,
+    page,
+  }) => {
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 42');
+    const room = new RoomPage(page);
+    await room.skipTour();
+    await room.myRoomsLink.click();
+    await new MyRoomsPage(page).newRoomLink.click();
+    await expect(landing.nameField).toHaveValue('Alex Kim');
+
+    await landing.roomNameField.fill('Sprint 43');
+    await landing.createButton.click();
+
+    await expect(page.locator('.toast-region')).toContainText('Wait half a minute');
+    await expect(page).not.toHaveURL(/\/r\//);
   });
 });

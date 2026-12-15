@@ -1,4 +1,4 @@
-import { SERVER_TIME, type StoreFields } from '@core/interfaces/i-realtime-store';
+import { Increment, SERVER_TIME, type StoreFields } from '@core/interfaces/i-realtime-store';
 
 /** The shape of an SDK `Timestamp`, without importing the SDK. */
 interface ITimestampLike {
@@ -13,15 +13,31 @@ function isTimestamp(value: unknown): value is ITimestampLike {
   );
 }
 
+/** The SDK's own stand-ins, passed in so this file never imports the SDK. */
+export interface IFirestoreSentinels {
+  readonly serverTime: unknown;
+  readonly increment: (by: number) => unknown;
+}
+
 /**
  * @param fields Fields as the app writes them.
- * @param serverTime The SDK's server-timestamp sentinel.
- * @returns The fields with every `SERVER_TIME` swapped for `serverTime`.
+ * @param sentinels The SDK's server timestamp and increment.
+ * @returns The fields with every `SERVER_TIME` and `Increment` swapped for the SDK's own.
  */
-export function toFirestoreFields(fields: StoreFields, serverTime: unknown): StoreFields {
+export function toFirestoreFields(
+  fields: StoreFields,
+  sentinels: IFirestoreSentinels,
+): StoreFields {
   return Object.fromEntries(
-    Object.entries(fields).map(([key, value]) => [key, value === SERVER_TIME ? serverTime : value]),
+    Object.entries(fields).map(([key, value]) => [key, toFirestoreValue(value, sentinels)]),
   );
+}
+
+function toFirestoreValue(value: unknown, sentinels: IFirestoreSentinels): unknown {
+  if (value === SERVER_TIME) {
+    return sentinels.serverTime;
+  }
+  return value instanceof Increment ? sentinels.increment(value.by) : value;
 }
 
 /**

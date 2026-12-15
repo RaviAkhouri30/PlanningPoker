@@ -20,6 +20,7 @@ export const firestoreMock = {
   query: vi.fn((reference: unknown, ...constraints: unknown[]) => ({ reference, constraints })),
   orderBy: vi.fn((field: string) => ({ orderBy: field })),
   serverTimestamp: vi.fn(() => 'SERVER_TIMESTAMP'),
+  increment: vi.fn((by: number) => `INCREMENT(${String(by)})`),
   onSnapshot: vi.fn(() => () => undefined),
   writeBatch: vi.fn(),
 };

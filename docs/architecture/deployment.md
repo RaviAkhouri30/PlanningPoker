@@ -12,6 +12,8 @@ flowchart LR
   rules -- before the site --> fs[(Firebase project)]
   manual["Actions: Deploy Firestore rules (by hand)"] --> fs
   fns["functions/: npm run deploy:functions, by hand"] -- before the push --> fs
+  watch["watchUsage, every 5 min"] -- reads usage --> mon[Cloud Monitoring]
+  watch -- pauses or reopens the rules --> fs
   swa -- browsers talk directly to --> fs
 ```
 
@@ -39,6 +41,9 @@ flowchart LR
 - **Firebase functions** deploy by hand, `npm run deploy:functions`, and **before** pushing a change to
   deletion (ADR-0014): the push deploys rules that allow deleting a room, and without the functions a
   deleted room would leave its contents behind.
+- **The daily pause** (ADR-0015): `watchUsage` releases deny-all rules when the day's Firestore use
+  reaches its limit and brings the saved rules back the next Pacific day. A rules deploy during a
+  pause reopens the app until the next check, 5 minutes later at most.
 - Before going live: deploy the rules, turn on Anonymous sign-in, add the site's domain to Auth's
   authorised domains, and consider App Check.
 

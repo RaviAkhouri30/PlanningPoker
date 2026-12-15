@@ -7,7 +7,6 @@ import {
   doc,
   getDocs,
   serverTimestamp,
-  setDoc,
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -18,8 +17,9 @@ import {
   addStory,
   cast,
   createRoom,
+  counted,
   reveal,
-  seat,
+  takeSeat,
   startVoting,
   stopVoting,
 } from './rules-fixtures';
@@ -45,7 +45,7 @@ describe('firestore.rules · stories and rounds', () => {
     mod = env.authenticatedContext('mod').firestore() as unknown as Firestore;
     maya = env.authenticatedContext('maya').firestore() as unknown as Firestore;
     await createRoom(mod);
-    await setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat());
+    await takeSeat(maya, 'maya');
     // A story added, then "Start voting" on it: round 2 (StoriesService.add, then select).
     await addStory(mod);
     await startVoting(mod);
@@ -58,7 +58,7 @@ describe('firestore.rules · stories and rounds', () => {
   it('should refuse a vote before Start voting', async () => {
     await env.clearFirestore();
     await createRoom(mod);
-    await setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat());
+    await takeSeat(maya, 'maya');
     await addStory(mod);
 
     await expect(cast(maya, 'maya', '5', 1)).rejects.toMatchObject(DENIED);
@@ -130,6 +130,7 @@ describe('firestore.rules · stories and rounds', () => {
       roundStartedAt: serverTimestamp(),
     });
     batch.delete(ref(mod));
+    batch.set(doc(mod, STORE_PATHS.counter(ROOM, 'stories')), counted('s1', -1), { merge: true });
     await expect(batch.commit()).resolves.not.toEqual(DENIED);
   });
 });

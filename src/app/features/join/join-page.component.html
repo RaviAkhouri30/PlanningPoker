@@ -35,6 +35,12 @@
         <a class="btn btn--primary" routerLink="/">Start a room</a>
       </div>
     }
+    @case (statuses.Paused) {
+      <div class="notice" role="alert">
+        <h1 class="notice__title">{{ usage.pausedTitle }}</h1>
+        <p>{{ usage.paused }}</p>
+      </div>
+    }
     @default {
       <div class="notice" role="alert">
         <h1 class="notice__title">Could not open the room</h1>

@@ -1,16 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { type RulesTestEnvironment, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import {
-  type Firestore,
-  deleteDoc,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { type Firestore, deleteDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
-import { CODE, DENIED, ROOM, createRoom, seat, story } from './rules-fixtures';
+import { CODE, DENIED, ROOM, addStory, createRoom, leaveSeat, takeSeat } from './rules-fixtures';
 
 /** Who may delete a room and leave one (ADR-0014). The functions erase what is underneath. */
 describe('firestore.rules · deletion', () => {
@@ -34,7 +26,7 @@ describe('firestore.rules · deletion', () => {
     stranger = env.authenticatedContext('stranger').firestore() as unknown as Firestore;
     visitor = env.unauthenticatedContext().firestore() as unknown as Firestore;
     await createRoom(mod);
-    await setDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), seat());
+    await takeSeat(maya, 'maya');
   });
 
   afterAll(async () => {
@@ -62,9 +54,11 @@ describe('firestore.rules · deletion', () => {
       DENIED,
     );
 
-    await expect(deleteDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')))).resolves.not.toEqual(
+    // Leaving counts the seat out of the room in the same commit (ADR-0015).
+    await expect(deleteDoc(doc(maya, STORE_PATHS.participant(ROOM, 'maya')))).rejects.toMatchObject(
       DENIED,
     );
+    await expect(leaveSeat(maya, 'maya')).resolves.not.toEqual(DENIED);
   });
 
   it('should refuse changing, rejoining or adding to a deleted room', async () => {
@@ -73,14 +67,7 @@ describe('firestore.rules · deletion', () => {
     await expect(
       updateDoc(doc(mod, STORE_PATHS.room(ROOM)), { autoReveal: false }),
     ).rejects.toMatchObject(DENIED);
-    await expect(
-      setDoc(doc(stranger, STORE_PATHS.participant(ROOM, 'stranger')), {
-        ...seat(),
-        joinedAt: serverTimestamp(),
-      }),
-    ).rejects.toMatchObject(DENIED);
-    await expect(setDoc(doc(mod, STORE_PATHS.story(ROOM, 's9')), story())).rejects.toMatchObject(
-      DENIED,
-    );
+    await expect(takeSeat(stranger, 'stranger')).rejects.toMatchObject(DENIED);
+    await expect(addStory(mod, 's9')).rejects.toMatchObject(DENIED);
   });
 });

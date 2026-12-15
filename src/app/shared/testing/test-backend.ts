@@ -1,3 +1,4 @@
+import { StoreErrorKind } from '@core/enums/store-error-kind.enum';
 import { type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -12,7 +13,7 @@ import { IAuthService } from '@core/interfaces/i-auth-service';
 import { IClipboardService } from '@core/interfaces/i-clipboard-service';
 import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { IPreferenceStore } from '@core/interfaces/i-preference-store';
-import { IRealtimeStore, type StoreFields } from '@core/interfaces/i-realtime-store';
+import { IRealtimeStore, StoreError, type StoreFields } from '@core/interfaces/i-realtime-store';
 import { IServerClock } from '@core/interfaces/i-server-clock';
 import { TermsService } from '@shared/services/terms.service';
 import { CLOCK } from '@core/tokens/clock.token';
@@ -99,4 +100,9 @@ export function participantFields(change: StoreFields = {}): StoreFields {
     lastSeenAt: TEST_NOW,
     ...change,
   };
+}
+
+/** @returns The error the store gives when the rules refuse a read or write (limits, the pause). */
+export function refused(): StoreError {
+  return new StoreError(StoreErrorKind.Denied);
 }

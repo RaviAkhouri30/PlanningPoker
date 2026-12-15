@@ -1,6 +1,10 @@
 /** Text the room page shows. */
 export const ROOM_MESSAGES = {
   actionFailed: 'That didn’t go through. Check your connection and try again.',
+  /** The rules refused: a limit, the daily pause, or the page is out of date. */
+  actionRefused:
+    'That wasn’t accepted. Reload the page and try again; if it keeps happening, PlanningPoker ' +
+    'may have reached today’s usage limit.',
   linkCopied: 'Link copied. Paste it in your team chat.',
   copyFailed: 'Could not copy. Select the link and copy it by hand.',
   waiting: 'Waiting for votes',

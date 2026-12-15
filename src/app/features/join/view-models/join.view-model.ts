@@ -42,6 +42,9 @@ import { RoomsService } from '@shared/services/rooms.service';
 import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
+import { isRefused } from '@shared/utils/store-error.util';
+import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { type IJoinState, JoinStatus, type JoinTab, LOADING_JOIN } from '../models/i-join-state';
@@ -187,7 +190,7 @@ export class JoinViewModel extends ViewModel<IJoinState> {
       ),
       catchError((error: unknown) => {
         this.logger.error('Loading the room to join', error);
-        this.patch({ status: JoinStatus.Failed });
+        this.patch({ status: isRefused(error) ? JoinStatus.Paused : JoinStatus.Failed });
         return of(null);
       }),
     );
@@ -246,13 +249,23 @@ export class JoinViewModel extends ViewModel<IJoinState> {
       }),
       catchError((error: unknown) => {
         this.logger.error('Joining a room', error);
-        this.toast.show(JOIN_MESSAGES.joinFailed, ToastTone.Error);
+        this.toast.show(this.joinFailure(error), ToastTone.Error);
         return EMPTY;
       }),
       finalize(() => {
         this.patch({ joining: false });
       }),
     );
+  }
+
+  /** @returns Why joining failed: a full room, the daily pause, or the connection. */
+  private joinFailure(error: unknown): string {
+    if (!isRefused(error)) {
+      return JOIN_MESSAGES.joinFailed;
+    }
+    return this.view().people.length >= USAGE_LIMITS.peoplePerRoom
+      ? USAGE_MESSAGES.roomFull
+      : USAGE_MESSAGES.pausedShort;
   }
 
   private patch(change: Partial<IJoinState>): void {

@@ -32,6 +32,9 @@ import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
 import { normaliseRoomCode, slugify } from '@shared/utils/room-id.util';
+import { isRefused } from '@shared/utils/store-error.util';
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
+import { createFailure } from '../models/create-failure.util';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { IDLE_LANDING, type ILandingState } from '../models/i-landing-state';
@@ -192,7 +195,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       }),
       catchError((error: unknown) => {
         this.logger.error('Creating a room', error);
-        this.toast.show(LANDING_MESSAGES.createFailed, ToastTone.Error);
+        this.toast.show(createFailure(error), ToastTone.Error);
         return EMPTY;
       }),
       finalize(() => {
@@ -214,7 +217,9 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       }),
       catchError((error: unknown) => {
         this.logger.error('Looking up a room code', error);
-        this.patch({ codeError: LANDING_MESSAGES.codeFailed });
+        this.patch({
+          codeError: isRefused(error) ? USAGE_MESSAGES.pausedShort : LANDING_MESSAGES.codeFailed,
+        });
         return EMPTY;
       }),
       finalize(() => {

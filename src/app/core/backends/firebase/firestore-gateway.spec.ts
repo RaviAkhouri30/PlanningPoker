@@ -1,7 +1,7 @@
 import { connectFirestoreEmulator, onSnapshot, writeBatch } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
-import { SERVER_TIME } from '@core/interfaces/i-realtime-store';
+import { Increment, SERVER_TIME } from '@core/interfaces/i-realtime-store';
 import { FirestoreGateway } from './firestore-gateway';
 
 vi.mock('firebase/app', async () => (await import('./testing/firebase-sdk.mock')).firebaseAppMock);
@@ -125,11 +125,21 @@ describe('FirestoreGateway', () => {
         { kind: StoreWriteKind.Set, path: 'a/1', fields: { at: SERVER_TIME } },
         { kind: StoreWriteKind.Update, path: 'a/2', fields: { n: 1 } },
         { kind: StoreWriteKind.Delete, path: 'a/3' },
+        { kind: StoreWriteKind.Merge, path: 'a/4', fields: { count: new Increment(1) } },
       ]),
       { defaultValue: undefined },
     );
 
-    expect(batch.set).toHaveBeenCalledWith({ path: 'a/1' }, { at: 'SERVER_TIMESTAMP' });
+    expect(batch.set).toHaveBeenCalledWith(
+      { path: 'a/1' },
+      { at: 'SERVER_TIMESTAMP' },
+      { merge: false },
+    );
+    expect(batch.set).toHaveBeenCalledWith(
+      { path: 'a/4' },
+      { count: 'INCREMENT(1)' },
+      { merge: true },
+    );
     expect(batch.update).toHaveBeenCalledWith({ path: 'a/2' }, { n: 1 });
     expect(batch.delete).toHaveBeenCalledWith({ path: 'a/3' });
     expect(batch.commit).toHaveBeenCalledOnce();

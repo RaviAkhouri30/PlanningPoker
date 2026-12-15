@@ -1,3 +1,4 @@
+import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BaseComponent } from '@shared/base/base-component';
@@ -47,6 +48,7 @@ import { RoomViewModel } from './view-models/room.view-model';
 export default class RoomPageComponent extends BaseComponent<IRoomState> {
   protected override readonly model = inject(RoomViewModel);
   protected readonly statuses = RoomStatus;
+  protected readonly usage = USAGE_MESSAGES;
   protected readonly targets = TourTarget;
 
   protected readonly listed = computed(() =>

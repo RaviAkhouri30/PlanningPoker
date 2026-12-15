@@ -11,6 +11,8 @@ erDiagram
   ROOM ||--o{ ROUND : "rounds/{round}"
   ROUND ||--o{ VOTE : "votes/{uid}"
   ROOM_CODE }o--|| ROOM : "roomId"
+  ROOM ||--o{ COUNTER : "counters/{people|stories}"
+  GUEST ||--o{ ROOM : "lastRoomId"
   ROOM {
     string name
     string code
@@ -59,6 +61,17 @@ erDiagram
   ROOM_CODE {
     string roomId
   }
+  COUNTER {
+    int count
+    string last
+    timestamp at
+  }
+  GUEST {
+    int rooms
+    timestamp windowStartedAt
+    timestamp lastRoomAt
+    string lastRoomId
+  }
 ```
 
 ## Documents
@@ -87,6 +100,17 @@ room starts with the same ones. That is a per-browser preference, not a Firestor
 | A room and everything in it   | Its moderator forgets it, or 12 months without use     | `rooms/{id}` is deleted; `eraseDeletedRoom` does the rest |
 | One person's seat and votes   | A player or spectator forgets the room                 | Their seat is deleted; `eraseLeaversVotes` does the rest |
 | A guest account and its name  | 12 months without use                                  | `deleteInactiveData`, daily                             |
+
+## Usage limits (ADR-0015)
+
+| Path                                 | Fields and limits                                                                                                                                         |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rooms/{roomId}/counters/people`     | `count` ≤ 50, `last` = the seat that came or went, `at` = that commit's time. Changes by ±1 only, in the same batch as the seat; anyone signed in            |
+| `rooms/{roomId}/counters/stories`    | The same for stories, `count` ≤ 200; the moderator only                                                                                                    |
+| `guests/{uid}`                       | Rooms this guest created: `rooms` ≤ 20 since `windowStartedAt` (a new window after a day), `lastRoomAt` ≥ 30 s apart, `lastRoomId`. Own only; deleted 2 days after the last room |
+| `system/usageWatch`                  | The daily pause's record (`openRules`, `pausedOn`, `liftedOn`, `command`): functions and the console only, no client                                      |
+
+A seat's `lastSeenAt` may move at most once every 20 seconds.
 
 ## Who may do what
 
