@@ -10,6 +10,7 @@ export const MY_ROOMS_MESSAGES = {
   welcomePrefix: 'Welcome back, ',
   untitled: 'Untitled room',
   openedPrefix: 'Opened ',
+  retired: 'Closed: older rooms were retired for security',
   forgetFailed: 'Could not delete that. Check your connection and try again.',
   oneRoom: 'room',
   manyRooms: 'rooms',

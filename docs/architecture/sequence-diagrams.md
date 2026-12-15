@@ -51,8 +51,12 @@ sequenceDiagram
     Note over Maya,Store: cards played stay with a round never revealed: dropped, secret
     Alex->>Store: Start voting again (a fresh round)
   end
-  Maya->>Store: commit([votes/{uid} = 5, seat.votedRound = round])
-  Alex->>Store: commit([votes/{uid} = 5, seat.votedRound = round])
+  Maya->>Store: commit([votes/{uid} = 5 + uid + roomId, seat.votedRound = round + changedAt])
+  opt Maya changes her card within a second
+    Note over Maya: the app waits until 1.1 s after her last vote write (rules: one seat change a second)
+    Maya->>Store: commit([votes/{uid} = 8, seat.changedAt])
+  end
+  Alex->>Store: commit([votes/{uid} = 5 + uid + roomId, seat.votedRound = round + changedAt])
   Store-->>Alex: seats show both voted
   Note over Alex: auto-reveal waits 700 ms after the last vote
   Alex->>Store: commit([rounds/{round}, room.revealed = true, story.rounds + 1])
@@ -93,7 +97,7 @@ sequenceDiagram
   participant Fn as Firebase functions
   Maya->>Store: Forget: delete participants/{maya}
   Store->>Fn: eraseLeaversVotes
-  Fn->>Store: delete her votes in every round
+  Fn->>Store: query votes where roomId and uid are hers, delete those cast before any rejoin
   Alex->>Store: Forget: delete rooms/{roomId} + set deletedRooms/{roomId} (one batch, the moderator only)
   Store-->>Maya: room is gone ("This room doesn't exist")
   Store->>Fn: eraseDeletedRoom

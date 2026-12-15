@@ -14,7 +14,7 @@ describe('MyRoomsPageComponent', () => {
     TestBed.configureTestingModule({ providers: [...testBackendProviders(), provideRouter([])] });
     if (withRoom) {
       TestBed.inject(MyRoomsService).remember({
-        id: 'r1',
+        id: 'room-aaaaaaaaaaaa',
         name: 'Sprint 42',
         code: 'X7K2-92',
         role: RoomRole.Player,

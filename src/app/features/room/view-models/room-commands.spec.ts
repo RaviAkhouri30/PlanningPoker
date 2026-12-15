@@ -9,6 +9,7 @@ import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
+import { VOTE_GAP_MS } from '@shared/constants/room.constants';
 import { DeckType } from '@shared/enums/deck-type.enum';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { RoomDefaultsService } from '@shared/services/room-defaults.service';
@@ -40,7 +41,7 @@ describe('RoomCommands', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
         RoomViewModel,
       ],
@@ -48,10 +49,12 @@ describe('RoomCommands', () => {
     vi.spyOn(TestBed.inject(LoggerService), 'error').mockImplementation(() => undefined);
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Alex Kim'));
     await seed({
-      'rooms/r1': room,
-      [`rooms/r1/participants/${ME}`]: participantFields({ displayName: 'Alex Kim' }),
-      'rooms/r1/stories/s1': storyFields(),
-      'rooms/r1/stories/s2': storyFields({ key: 'PAY-215', order: 2 }),
+      'rooms/room-aaaaaaaaaaaa': room,
+      [`rooms/room-aaaaaaaaaaaa/participants/${ME}`]: participantFields({
+        displayName: 'Alex Kim',
+      }),
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields(),
+      'rooms/room-aaaaaaaaaaaa/stories/s2': storyFields({ key: 'PAY-215', order: 2 }),
     });
     model = TestBed.inject(RoomViewModel);
     subscription = model.init().subscribe();
@@ -59,19 +62,44 @@ describe('RoomCommands', () => {
 
   afterEach(() => {
     subscription?.unsubscribe();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it('should play, change and take back a card', async () => {
+  it('should play, change and take back a card, a vote gap apart', async () => {
     await start();
+    vi.useFakeTimers();
 
     model.commands.pick('5');
     model.commands.pick('8');
-    expect(model.view().myCard).toBe('8');
     model.commands.pick('8');
+    expect(model.view().myCard).toBe('5');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+    expect(model.view().myCard).toBe('8');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
     expect(model.view().myCard).toBeNull();
     model.commands.pick('not-a-card');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
     expect(model.view().myCard).toBeNull();
+  });
+
+  it('should drop a waiting vote when the cards flip before its turn', async () => {
+    await start();
+    vi.useFakeTimers();
+
+    model.commands.pick('5');
+    model.commands.pick('8');
+    // Flipped from the moderator's other tab while the second card waited.
+    await seed({
+      'rooms/room-aaaaaaaaaaaa': roomFields({
+        moderatorUid: ME,
+        activeStoryId: 's1',
+        revealed: true,
+      }),
+    });
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+
+    expect(model.view().myCard).toBe('5');
   });
 
   it('should accept an estimate and wait for Start voting when auto-start is off', async () => {
@@ -81,7 +109,7 @@ describe('RoomCommands', () => {
 
     model.commands.accept('5');
 
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
       status: 'done',
       estimate: '5',
     });
@@ -105,7 +133,9 @@ describe('RoomCommands', () => {
     model.commands.resetTimer();
     model.commands.skip();
 
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'skipped' });
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
+      status: 'skipped',
+    });
     expect(model.view().room).toMatchObject({ activeStoryId: null, round: 3 });
   });
 
@@ -156,7 +186,7 @@ describe('RoomCommands', () => {
     expect(model.view().room?.activeStoryId).toBe('s1');
     model.commands.accept(' 6 ');
 
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
       status: 'done',
       estimate: '6',
     });
@@ -202,7 +232,7 @@ describe('RoomCommands', () => {
     copy.mockReturnValueOnce(throwError(() => new Error('denied')));
     model.commands.copyLink();
 
-    expect(copy).toHaveBeenCalledWith('https://planningpoker.test/r/r1');
+    expect(copy).toHaveBeenCalledWith('https://planningpoker.test/r/room-aaaaaaaaaaaa');
     expect(show).toHaveBeenCalledWith(ROOM_MESSAGES.linkCopied, expect.anything());
     expect(show).toHaveBeenCalledWith(ROOM_MESSAGES.copyFailed, expect.anything());
   });
@@ -211,13 +241,13 @@ describe('RoomCommands', () => {
     await start();
 
     model.commands.toggleVoting();
-    await expect(stored(`rooms/r1/participants/${ME}`)).resolves.toMatchObject({
+    await expect(stored(`rooms/room-aaaaaaaaaaaa/participants/${ME}`)).resolves.toMatchObject({
       role: 'spectator',
     });
     expect(model.isVoting()).toBe(false);
     model.commands.toggleVoting();
 
-    await expect(stored(`rooms/r1/participants/${ME}`)).resolves.toMatchObject({
+    await expect(stored(`rooms/room-aaaaaaaaaaaa/participants/${ME}`)).resolves.toMatchObject({
       role: 'player',
     });
   });
@@ -232,7 +262,7 @@ describe('RoomCommands', () => {
       expect((TestBed.inject(IFileSaver) as FakeFileSaver).saved).toHaveLength(1);
     });
     expect(show).toHaveBeenCalledWith(
-      expect.stringContaining('planning-poker-r1-'),
+      expect.stringContaining('planning-poker-room-aaaaaaaaaaaa-'),
       expect.anything(),
     );
   });

@@ -4,7 +4,6 @@ import {
   CODE_HEAD_LENGTH,
   CODE_TAIL_LENGTH,
   FALLBACK_ROOM_SLUG,
-  LEGACY_CODE_TAIL_LENGTH,
   ROOM_ID_SUFFIX_LENGTH,
   ROOM_SLUG_MAX_LENGTH,
 } from '@shared/constants/room.constants';
@@ -51,11 +50,20 @@ export function createRoomCode(random: RandomSource): string {
   return `${randomCharacters(CODE_HEAD_LENGTH, random)}-${randomCharacters(CODE_TAIL_LENGTH, random)}`;
 }
 
-/** Code lengths without the dash: today's, and that of rooms made before 1.14.1. */
-const CODE_LENGTHS: readonly number[] = [
-  CODE_HEAD_LENGTH + CODE_TAIL_LENGTH,
-  CODE_HEAD_LENGTH + LEGACY_CODE_TAIL_LENGTH,
-];
+/**
+ * A room id as `createRoomId` makes it: a slug of at most 32 characters, a dash, and 12 characters
+ * of `CODE_ALPHABET` in lower case. The same pattern as `currentRoomId` in firestore.rules.
+ */
+const CURRENT_ROOM_ID = /^[a-z0-9-]{1,32}-[a-hjkmnp-z2-9]{12}$/;
+
+/**
+ * @param roomId A room id, e.g. from a link or My rooms.
+ * @returns Whether it is a room id of today's form. Rooms from before 1.14.2 have a 6-character
+ *   random part, which can be guessed; they are retired, and the rules refuse them (ADR-0017).
+ */
+export function isCurrentRoomId(roomId: string): boolean {
+  return CURRENT_ROOM_ID.test(roomId);
+}
 
 /**
  * @param input What someone typed into "Got a code?".
@@ -63,7 +71,7 @@ const CODE_LENGTHS: readonly number[] = [
  */
 export function normaliseRoomCode(input: string): string | null {
   const characters = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!CODE_LENGTHS.includes(characters.length)) {
+  if (characters.length !== CODE_HEAD_LENGTH + CODE_TAIL_LENGTH) {
     return null;
   }
   return `${characters.slice(0, CODE_HEAD_LENGTH)}-${characters.slice(CODE_HEAD_LENGTH)}`;

@@ -18,6 +18,7 @@ import {
   DENIED,
   ROOM,
   addStory,
+  allowNextChange,
   cast,
   counted,
   createRoom,
@@ -149,9 +150,10 @@ describe('firestore.rules · rooms', () => {
 
     it('should let people change only their own seat', async () => {
       const mine = doc(maya, STORE_PATHS.participant(ROOM, 'maya'));
-      await expect(updateDoc(mine, { displayName: 'Maya', colour: 3 })).resolves.not.toEqual(
-        DENIED,
-      );
+      await expect(
+        updateDoc(mine, { displayName: 'Maya', colour: 3, changedAt: serverTimestamp() }),
+      ).resolves.not.toEqual(DENIED);
+      await allowNextChange(env, 'maya');
       await expect(updateDoc(mine, { colour: 9 })).rejects.toMatchObject(DENIED);
       await expect(updateDoc(mine, { joinedAt: serverTimestamp() })).rejects.toMatchObject(DENIED);
       await expect(
@@ -162,7 +164,10 @@ describe('firestore.rules · rooms', () => {
 
     it('should take an avatar from the animal list only, and seats without one', async () => {
       const mine = doc(maya, STORE_PATHS.participant(ROOM, 'maya'));
-      await expect(updateDoc(mine, { avatar: 'owl' })).resolves.not.toEqual(DENIED);
+      await expect(
+        updateDoc(mine, { avatar: 'owl', changedAt: serverTimestamp() }),
+      ).resolves.not.toEqual(DENIED);
+      await allowNextChange(env, 'maya');
       await expect(updateDoc(mine, { avatar: 'dragon' })).rejects.toMatchObject(DENIED);
       await expect(updateDoc(mine, { avatar: 7 })).rejects.toMatchObject(DENIED);
       await expect(
@@ -176,7 +181,10 @@ describe('firestore.rules · rooms', () => {
 
     it('should let the moderator change a role, and no one else change the room', async () => {
       await expect(
-        updateDoc(doc(mod, STORE_PATHS.participant(ROOM, 'sam')), { role: 'player' }),
+        updateDoc(doc(mod, STORE_PATHS.participant(ROOM, 'sam')), {
+          role: 'player',
+          changedAt: serverTimestamp(),
+        }),
       ).resolves.not.toEqual(DENIED);
       await expect(
         updateDoc(doc(maya, STORE_PATHS.room(ROOM)), { autoReveal: false }),
@@ -212,7 +220,10 @@ describe('firestore.rules · rooms', () => {
         }),
       ).rejects.toMatchObject(DENIED);
       await expect(cast(maya, 'maya', '5')).resolves.not.toEqual(DENIED);
+      await allowNextChange(env, 'maya');
       await expect(cast(maya, 'maya', '8')).resolves.not.toEqual(DENIED);
+      // Only the card or the round may refuse these, not the one-change-a-second limit.
+      await allowNextChange(env, 'maya');
       await expect(cast(maya, 'maya', 'XL')).rejects.toMatchObject(DENIED);
       await expect(cast(maya, 'maya', '5', 1)).rejects.toMatchObject(DENIED);
       await expect(cast(sam, 'sam', '5')).rejects.toMatchObject(DENIED);
@@ -264,10 +275,14 @@ describe('firestore.rules · rooms', () => {
 
     it('should let players take a vote back while the round is open', async () => {
       await cast(maya, 'maya', '5');
+      await allowNextChange(env, 'maya');
 
       const batch = writeBatch(maya);
       batch.delete(doc(maya, STORE_PATHS.vote(ROOM, 2, 'maya')));
-      batch.update(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), { votedRound: null });
+      batch.update(doc(maya, STORE_PATHS.participant(ROOM, 'maya')), {
+        votedRound: null,
+        changedAt: serverTimestamp(),
+      });
       await expect(batch.commit()).resolves.not.toEqual(DENIED);
     });
 

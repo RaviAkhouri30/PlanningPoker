@@ -31,19 +31,23 @@ describe('RoomPageComponent', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
       ],
     });
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Alex Kim'));
     await seed({
       // The lock on, so the time-up specs see voting close.
-      'rooms/r1': roomFields({ moderatorUid, activeStoryId: 's1', lockOnTimeUp: true }),
-      [`rooms/r1/participants/${FAKE_GUEST_UID}`]: participantFields({
+      'rooms/room-aaaaaaaaaaaa': roomFields({
+        moderatorUid,
+        activeStoryId: 's1',
+        lockOnTimeUp: true,
+      }),
+      [`rooms/room-aaaaaaaaaaaa/participants/${FAKE_GUEST_UID}`]: participantFields({
         displayName: 'Alex Kim',
         role,
       }),
-      'rooms/r1/stories/s1': storyFields(),
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields(),
     });
     fixture = TestBed.createComponent(RoomPageComponent);
     fixture.detectChanges();
@@ -134,8 +138,8 @@ describe('RoomPageComponent', () => {
     const page = await render();
 
     await seed({
-      'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }),
-      'rooms/r1/stories/s1': storyFields({ status: 'done', estimate: '5' }),
+      'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }),
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields({ status: 'done', estimate: '5' }),
     });
     fixture.detectChanges();
 
@@ -145,7 +149,9 @@ describe('RoomPageComponent', () => {
   it('should show the next story with Start voting when no round runs', async () => {
     const page = await render();
 
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }) });
+    await seed({
+      'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID, activeStoryId: null }),
+    });
     fixture.detectChanges();
     click(page, '.story__vote');
     fixture.detectChanges();
@@ -157,7 +163,9 @@ describe('RoomPageComponent', () => {
   it('should tell a player to wait for the moderator when no round runs', async () => {
     const page = await render('someone-else');
 
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: 'someone-else', activeStoryId: null }) });
+    await seed({
+      'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: 'someone-else', activeStoryId: null }),
+    });
     fixture.detectChanges();
 
     expect(page.querySelector('.story__vote')).toBeNull();

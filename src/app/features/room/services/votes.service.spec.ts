@@ -25,8 +25,13 @@ describe('VotesService', () => {
     await expect(stored('rooms/r1/rounds/3/votes/u1')).resolves.toEqual({
       value: '5',
       castAt: TEST_NOW,
+      uid: 'u1',
+      roomId: 'r1',
     });
-    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({ votedRound: 3 });
+    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
+      votedRound: 3,
+      changedAt: TEST_NOW,
+    });
     await expect(firstValueFrom(votes.watchMine('r1', 3, 'u1'))).resolves.toBe('5');
   });
 
@@ -37,7 +42,10 @@ describe('VotesService', () => {
     await firstValueFrom(votes.retract('r1', 3, 'u1'), { defaultValue: undefined });
 
     await expect(firstValueFrom(votes.watchMine('r1', 3, 'u1'))).resolves.toBeNull();
-    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({ votedRound: null });
+    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
+      votedRound: null,
+      changedAt: TEST_NOW,
+    });
   });
 
   it('should read every card of a round, skipping malformed votes', async () => {

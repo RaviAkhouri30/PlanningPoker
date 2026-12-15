@@ -10,6 +10,7 @@ describe('ForgetRoomDialogComponent', () => {
     isModerator: true,
     roleLabel: 'Moderator',
     visitLabel: 'Opened yesterday',
+    retired: false,
     open: ['/', 'r', 'r1'],
   };
   let fixture: ComponentFixture<ForgetRoomDialogComponent>;

@@ -11,7 +11,11 @@ import { IServerClock } from '@core/interfaces/i-server-clock';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { PAGE_VISIBLE } from '@core/tokens/page-visible.token';
-import { AUTO_REVEAL_DELAY_MS, HEARTBEAT_INTERVAL_MS } from '@shared/constants/room.constants';
+import {
+  AUTO_REVEAL_DELAY_MS,
+  HEARTBEAT_INTERVAL_MS,
+  VOTE_GAP_MS,
+} from '@shared/constants/room.constants';
 import {
   TEST_NOW,
   participantFields,
@@ -46,7 +50,7 @@ describe('RoomViewModel', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
         { provide: PAGE_VISIBLE, useFactory: () => visible },
         RoomViewModel,
@@ -55,10 +59,15 @@ describe('RoomViewModel', () => {
     vi.spyOn(TestBed.inject(LoggerService), 'error').mockImplementation(() => undefined);
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Alex Kim'));
     await seed({
-      'rooms/r1': roomFields({ moderatorUid: ME, activeStoryId: 's1' }),
-      [`rooms/r1/participants/${ME}`]: participantFields({ displayName: 'Alex Kim' }),
-      'rooms/r1/participants/maya': participantFields({ displayName: 'Maya Chen', colour: 1 }),
-      'rooms/r1/stories/s1': storyFields(),
+      'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: ME, activeStoryId: 's1' }),
+      [`rooms/room-aaaaaaaaaaaa/participants/${ME}`]: participantFields({
+        displayName: 'Alex Kim',
+      }),
+      'rooms/room-aaaaaaaaaaaa/participants/maya': participantFields({
+        displayName: 'Maya Chen',
+        colour: 1,
+      }),
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields(),
     });
   });
 
@@ -83,26 +92,28 @@ describe('RoomViewModel', () => {
     expect(model.tableSeats().map((seat) => seat.shortName)).toEqual(['You', 'Maya']);
     expect(model.playerCount()).toBe(2);
     expect(model.canVote()).toBe(true);
-    expect(model.link).toBe('planningpoker.test/r/r1');
+    expect(model.link).toBe('planningpoker.test/r/room-aaaaaaaaaaaa');
   });
 
   it('should list the room on My rooms as its moderator when the room opens', () => {
     start();
 
     expect(TestBed.inject(MyRoomsService).rooms()).toEqual([
-      expect.objectContaining({ id: 'r1', role: RoomRole.Moderator }),
+      expect.objectContaining({ id: 'room-aaaaaaaaaaaa', role: RoomRole.Moderator }),
     ]);
   });
 
   it('should list the room once with the seat role when someone else moderates', async () => {
     await seed({
-      'rooms/r1': roomFields({ moderatorUid: 'maya', activeStoryId: 's1' }),
-      [`rooms/r1/participants/${ME}`]: participantFields({ role: 'spectator' }),
+      'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: 'maya', activeStoryId: 's1' }),
+      [`rooms/room-aaaaaaaaaaaa/participants/${ME}`]: participantFields({ role: 'spectator' }),
     });
     const remember = vi.spyOn(TestBed.inject(MyRoomsService), 'remember');
     start();
 
-    await seed({ 'rooms/r1/participants/sam': participantFields({ displayName: 'Sam' }) });
+    await seed({
+      'rooms/room-aaaaaaaaaaaa/participants/sam': participantFields({ displayName: 'Sam' }),
+    });
 
     expect(remember).toHaveBeenCalledTimes(1);
     expect(remember).toHaveBeenCalledWith(expect.objectContaining({ role: RoomRole.Spectator }));
@@ -137,7 +148,7 @@ describe('RoomViewModel', () => {
     expect(model.view().myCard).toBe('5');
     expect(model.votedCount()).toBe(1);
 
-    await seed({ 'rooms/r1/rounds/1/votes/maya': { value: '8' } });
+    await seed({ 'rooms/room-aaaaaaaaaaaa/rounds/1/votes/maya': { value: '8' } });
     model.commands.reveal();
 
     expect(model.view().room?.revealed).toBe(true);
@@ -149,7 +160,10 @@ describe('RoomViewModel', () => {
     const model = start();
     model.commands.pick('5');
     await seed({
-      'rooms/r1/participants/maya': participantFields({ displayName: 'Maya Chen', votedRound: 1 }),
+      'rooms/room-aaaaaaaaaaaa/participants/maya': participantFields({
+        displayName: 'Maya Chen',
+        votedRound: 1,
+      }),
     });
 
     vi.advanceTimersByTime(AUTO_REVEAL_DELAY_MS - 1);
@@ -164,7 +178,7 @@ describe('RoomViewModel', () => {
 
     vi.advanceTimersByTime(HEARTBEAT_INTERVAL_MS);
 
-    await expect(stored(`rooms/r1/participants/${ME}`)).resolves.toMatchObject({
+    await expect(stored(`rooms/room-aaaaaaaaaaaa/participants/${ME}`)).resolves.toMatchObject({
       lastSeenAt: TEST_NOW,
     });
   });
@@ -223,9 +237,13 @@ describe('RoomViewModel', () => {
     const model = start();
     const store = TestBed.inject(IRealtimeStore);
 
-    await firstValueFrom(store.commit([{ kind: StoreWriteKind.Delete, path: 'rooms/r1' }]));
     await firstValueFrom(
-      store.commit([{ kind: StoreWriteKind.Delete, path: `rooms/r1/participants/${ME}` }]),
+      store.commit([{ kind: StoreWriteKind.Delete, path: 'rooms/room-aaaaaaaaaaaa' }]),
+    );
+    await firstValueFrom(
+      store.commit([
+        { kind: StoreWriteKind.Delete, path: `rooms/room-aaaaaaaaaaaa/participants/${ME}` },
+      ]),
     );
 
     expect(model.view().status).toBe(RoomStatus.Missing);
@@ -233,14 +251,16 @@ describe('RoomViewModel', () => {
     expect(model.view().people).toHaveLength(2);
   });
 
-  it('should keep going and say so when a write fails', () => {
+  it('should keep going and say so when a write fails', async () => {
     const model = start();
+    vi.useFakeTimers();
     vi.spyOn(TestBed.inject(IRealtimeStore), 'commit').mockReturnValueOnce(
       throwError(() => new Error('offline')),
     );
 
     model.commands.pick('5');
     model.commands.pick('3');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
 
     expect(model.view().myCard).toBe('3');
   });

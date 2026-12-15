@@ -11,6 +11,7 @@ describe('SavedRoomListComponent', () => {
     isModerator: true,
     roleLabel: 'Moderator',
     visitLabel: 'Opened yesterday',
+    retired: false,
     open: ['/', 'r', 'r1'],
   };
 
@@ -70,5 +71,13 @@ describe('SavedRoomListComponent', () => {
     expect(
       element.querySelector<HTMLButtonElement>('[aria-label="Back up Sprint 42 as CSV"]')?.disabled,
     ).toBe(true);
+  });
+
+  it('should offer only Forget for a retired room', () => {
+    const { element } = render([{ ...room, retired: true }]);
+
+    expect(element.querySelector('[aria-label="Forget Sprint 42"]')).not.toBeNull();
+    expect(element.querySelector('[aria-label="Back up Sprint 42 as CSV"]')).toBeNull();
+    expect(element.querySelector('[aria-label="Open Sprint 42"]')).toBeNull();
   });
 });

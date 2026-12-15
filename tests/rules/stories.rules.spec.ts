@@ -15,6 +15,7 @@ import {
   DENIED,
   ROOM,
   addStory,
+  allowNextChange,
   cast,
   createRoom,
   counted,
@@ -100,6 +101,8 @@ describe('firestore.rules · stories and rounds', () => {
     await expect(getDocs(collection(mod, STORE_PATHS.votes(ROOM, 2)))).rejects.toMatchObject(
       DENIED,
     );
+    // Only the closed round may refuse these, not the one-change-a-second limit (ADR-0017).
+    await allowNextChange(env, 'maya');
     await expect(cast(maya, 'maya', '8', 3)).rejects.toMatchObject(DENIED);
     await expect(startVoting(mod, 4)).resolves.not.toEqual(DENIED);
     await expect(cast(maya, 'maya', '8', 4)).resolves.not.toEqual(DENIED);

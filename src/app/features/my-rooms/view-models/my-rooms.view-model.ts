@@ -25,6 +25,7 @@ import { type IBackupResult, RoomBackupService } from '@shared/services/room-bac
 import { ToastService } from '@shared/services/toast.service';
 import { backupNotice } from '@shared/utils/backup-notice.util';
 import { firstNameOf } from '@shared/utils/display.util';
+import { isCurrentRoomId } from '@shared/utils/room-id.util';
 import { timeAgo } from '@shared/utils/time-ago.util';
 import { type IRoomCard } from '../models/i-room-card';
 import {
@@ -112,13 +113,17 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
   }
 
   private static card(room: ISavedRoom, now: number): IRoomCard {
+    const retired = !isCurrentRoomId(room.id);
     return {
       id: room.id,
       name: room.name || MY_ROOMS_MESSAGES.untitled,
       code: room.code,
       isModerator: room.role === RoomRole.Moderator,
       roleLabel: ROLE_LABELS.get(room.role) ?? '',
-      visitLabel: MY_ROOMS_MESSAGES.openedPrefix + timeAgo(room.lastVisit, now),
+      visitLabel: retired
+        ? MY_ROOMS_MESSAGES.retired
+        : MY_ROOMS_MESSAGES.openedPrefix + timeAgo(room.lastVisit, now),
+      retired,
       open: roomCommands(room.id),
     };
   }
@@ -130,7 +135,13 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
 
   /** Saves every room on the list in one CSV file. */
   public backUpAll(): void {
-    this.backups.next(this.myRooms.rooms().map((room) => room.id));
+    // Retired rooms can't be read any more (ADR-0017), so they would fail the whole backup.
+    this.backups.next(
+      this.myRooms
+        .rooms()
+        .map((room) => room.id)
+        .filter(isCurrentRoomId),
+    );
   }
 
   /** Asks "Forget room?" first: a guest has no account to bring the room back from. */

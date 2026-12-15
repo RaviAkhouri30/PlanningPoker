@@ -8,7 +8,7 @@ import { type ParticipantRole } from '@shared/enums/participant-role.enum';
 import { type ISeatProfile } from '@shared/interfaces/i-seat-profile';
 import { Participant } from '@shared/models/participant.model';
 import { countIn, countOut } from './counter-writes';
-import { participantFields } from './participant-fields';
+import { participantFields, seatChanged } from './participant-fields';
 
 /** The people in a room (`rooms/{roomId}/participants/{uid}`), shared by the join form and the room. */
 @Service()
@@ -57,7 +57,7 @@ export class ParticipantsService {
                 { kind: StoreWriteKind.Set, path, fields: participantFields(profile) },
                 countIn(roomId, RoomCounter.People, uid),
               ]
-            : [{ kind: StoreWriteKind.Update, path, fields: { ...profile } }],
+            : [{ kind: StoreWriteKind.Update, path, fields: { ...profile, ...seatChanged() } }],
         ),
       ),
     );
@@ -70,7 +70,11 @@ export class ParticipantsService {
    */
   public setRole(roomId: string, uid: string, role: ParticipantRole): Observable<void> {
     return this.store.commit([
-      { kind: StoreWriteKind.Update, path: STORE_PATHS.participant(roomId, uid), fields: { role } },
+      {
+        kind: StoreWriteKind.Update,
+        path: STORE_PATHS.participant(roomId, uid),
+        fields: { role, ...seatChanged() },
+      },
     ]);
   }
 

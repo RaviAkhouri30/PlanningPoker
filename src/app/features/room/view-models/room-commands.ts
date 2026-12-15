@@ -22,6 +22,7 @@ import { RoomView } from '../models/room-view.builder';
 import { ModerationService } from '../services/moderation.service';
 import { VotesService } from '../services/votes.service';
 import { moderatedAction } from './moderated-action';
+import { VotePacer } from './vote-pacer';
 import { type IRoomAction } from './room.view-model';
 
 /** What the commands read from and write to. */
@@ -37,6 +38,7 @@ export interface IRoomCommandHost {
  */
 export class RoomCommands {
   private readonly votes = inject(VotesService);
+  private readonly pacer = new VotePacer();
   private readonly moderation = inject(ModerationService);
   private readonly participants = inject(ParticipantsService);
   private readonly clipboard = inject(IClipboardService);
@@ -55,23 +57,16 @@ export class RoomCommands {
     private readonly queue: (action: IRoomAction) => void,
   ) {}
 
-  /** Plays `card`, or takes the vote back when it's the card already played. */
+  /**
+   * Plays `card`, or takes the vote back when it's the card already played. Paced inside the
+   * queue, so quick card changes reach the server in order, a second apart (ADR-0017). What a tap
+   * means is decided when its turn comes, against the vote as it then stands: a tap made while an
+   * earlier one waited still toggles the right way.
+   */
   public pick(card: string): void {
-    const state = this.host.view();
-    const room = state.room;
-    if (
-      room === null ||
-      room.revealed ||
-      RoomView.activeStory(state) === null ||
-      !room.deck.has(card)
-    ) {
-      return;
+    if (this.canVote(card)) {
+      this.queue({ label: 'Voting', run: () => this.pacer.pace(() => this.vote(card)) });
     }
-    const run =
-      state.myCard === card
-        ? (): Observable<void> => this.votes.retract(room.id, room.round, state.uid)
-        : (): Observable<void> => this.votes.cast(room.id, room.round, state.uid, card);
-    this.queue({ label: 'Voting', run });
   }
 
   /** Flips the cards. */
@@ -244,5 +239,24 @@ export class RoomCommands {
     write: (room: Room, state: IRoomState) => Observable<unknown>,
   ): void {
     this.queue(moderatedAction(this.host, label, write));
+  }
+
+  private canVote(card: string): boolean {
+    const state = this.host.view();
+    const room = state.room;
+    return (
+      room !== null && !room.revealed && RoomView.activeStory(state) !== null && room.deck.has(card)
+    );
+  }
+
+  private vote(card: string): Observable<void> {
+    const state = this.host.view();
+    const room = state.room;
+    if (room === null || !this.canVote(card)) {
+      return EMPTY;
+    }
+    return state.myCard === card
+      ? this.votes.retract(room.id, room.round, state.uid)
+      : this.votes.cast(room.id, room.round, state.uid, card);
   }
 }

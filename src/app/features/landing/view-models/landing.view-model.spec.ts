@@ -76,7 +76,7 @@ describe('LandingViewModel', () => {
     expect(model.hasRooms()).toBe(false);
 
     TestBed.inject(MyRoomsService).remember({
-      id: 'r1',
+      id: 'room-aaaaaaaaaaaa',
       name: 'Sprint',
       code: '',
       role: RoomRole.Moderator,
@@ -182,20 +182,20 @@ describe('LandingViewModel', () => {
 
   it('should open the room a code belongs to', async () => {
     model.createForm.controls.terms.setValue(true);
-    await seed({ 'roomCodes/X7K2-92': { roomId: 'r1' } });
-    model.codeForm.setValue({ code: 'x7k292' });
+    await seed({ 'roomCodes/X7K2-92QP': { roomId: 'room-aaaaaaaaaaaa' } });
+    model.codeForm.setValue({ code: 'x7k292qp' });
 
     model.joinByCode();
 
     await vi.waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'r1']);
+      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'room-aaaaaaaaaaaa']);
     });
     expect(model.view()).toMatchObject({ joining: false, codeError: null });
   });
 
   it('should say when no room has the code', async () => {
     model.createForm.controls.terms.setValue(true);
-    model.codeForm.setValue({ code: 'X7K2-92' });
+    model.codeForm.setValue({ code: 'X7K2-92QP' });
 
     model.joinByCode();
 
@@ -209,7 +209,7 @@ describe('LandingViewModel', () => {
     vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest').mockReturnValue(
       throwError(() => new Error('offline')),
     );
-    model.codeForm.setValue({ code: 'X7K2-92' });
+    model.codeForm.setValue({ code: 'X7K2-92QP' });
 
     model.joinByCode();
 
@@ -223,7 +223,7 @@ describe('LandingViewModel', () => {
     vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument').mockReturnValue(
       throwError(() => refused()),
     );
-    model.codeForm.setValue({ code: 'X7K2-92' });
+    model.codeForm.setValue({ code: 'X7K2-92QP' });
 
     model.joinByCode();
 
@@ -245,7 +245,7 @@ describe('LandingViewModel', () => {
 
   it('should not sign anyone in to look a code up before the terms are accepted', () => {
     const signIn = vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest');
-    model.codeForm.setValue({ code: 'X7K2-92' });
+    model.codeForm.setValue({ code: 'X7K2-92QP' });
 
     model.joinByCode();
 

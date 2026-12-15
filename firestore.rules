@@ -39,6 +39,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/deletedRooms/$(roomId);
     }
 
+    // A room id as `createRoomId` makes it since 1.14.2: a slug, a dash and 12 characters of
+    // CODE_ALPHABET in lower case (room.constants.ts). Older ids have 6 and are guessable: their
+    // rooms are retired, and nobody may reach them meanwhile (ADR-0017).
+    function currentRoomId(roomId) {
+      return roomId.matches('^[a-z0-9-]{1,32}-[a-hjkmnp-z2-9]{12}$');
+    }
+
     function roundPath(roomId, round) {
       return /databases/$(database)/documents/rooms/$(roomId)/rounds/$(round);
     }
@@ -177,9 +184,10 @@ service cloud.firestore {
     }
 
     match /rooms/{roomId} {
-      allow get: if signedIn();
+      allow get: if signedIn() && currentRoomId(roomId);
       allow list: if false;
-      allow create: if signedIn() && validNewRoom(roomId, request.resource.data);
+      allow create: if signedIn() && currentRoomId(roomId)
+        && validNewRoom(roomId, request.resource.data);
       allow update: if isModerator(roomId) && validRoomChange(roomId);
       // Deleting the room hides it from everyone at once; the `eraseDeletedRoom` function then
       // erases its people, stories, votes and code, which no client may do (ADR-0014). The same
@@ -218,10 +226,23 @@ service cloud.firestore {
               + duration.value(20, 's'));
       }
 
+      // Anything on a seat but presence changes at most once a second, stamped `changedAt`; a vote
+      // or a vote taken back comes with that change, so it is limited too (ADR-0017). A new seat
+      // has no stamp, so its first change (often the first vote) goes through at once.
+      function editAllowed() {
+        let edits = request.resource.data.diff(resource.data).affectedKeys()
+          .difference(['lastSeenAt'].toSet());
+        return edits.size() == 0
+          || (edits.hasAny(['changedAt']) && request.resource.data.changedAt == request.time
+            && request.time > resource.data.get('changedAt', timestamp.value(0))
+              + duration.value(1, 's'));
+      }
+
       match /participants/{uid} {
         // Anyone signed in may see who is in a room: the join page shows it.
-        allow read: if signedIn();
+        allow read: if signedIn() && currentRoomId(roomId);
         allow create: if isUser(uid)
+          && currentRoomId(roomId)
           && countedNow(roomId, 'people', uid)
           && existsAfter(roomPath(roomId))
           && request.resource.data.keys().hasOnly(['displayName', 'colour', 'role', 'avatar',
@@ -231,17 +252,21 @@ service cloud.firestore {
           && request.resource.data.joinedAt == request.time
           && request.resource.data.lastSeenAt == request.time;
         // Their own seat: name, colour, role, avatar, presence, and the round they voted in, which
-        // must be the room's current round (written with the vote) or cleared.
+        // must be the room's current round (written with the vote) or cleared. A write that
+        // changes nothing is refused: it would be a billed write for free.
         allow update: if isUser(uid)
           && changedOnly(['displayName', 'colour', 'role', 'avatar', 'votedRound',
-              'lastSeenAt'])
+              'lastSeenAt', 'changedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().size() > 0
           && validSeat(request.resource.data)
           && presenceAllowed()
+          && editAllowed()
           && (unchanged('votedRound') || request.resource.data.votedRound == null
             || request.resource.data.votedRound == get(roomPath(roomId)).data.round);
-        // The moderator may make someone a player or a spectator.
-        allow update: if isModerator(roomId) && changedOnly(['role'])
-          && request.resource.data.role in ['player', 'spectator'];
+        // The moderator may make someone a player or a spectator, at the same pace.
+        allow update: if isModerator(roomId) && changedOnly(['role', 'changedAt'])
+          && request.resource.data.role in ['player', 'spectator']
+          && editAllowed();
         // Leaving: the `eraseLeaversVotes` function then erases that person's votes (ADR-0014).
         // A seat that exists is counted out in the same commit (ADR-0015), unless its room is
         // already deleted: then there is no counter left to keep (ADR-0016).
@@ -319,14 +344,20 @@ service cloud.firestore {
           allow list: if isParticipant(roomId) && exists(roundPath(roomId, round));
           // Players vote with a card of the room's deck while the round is open, marking their
           // seat with this round in the same batch.
+          // A vote names its room and voter, so `eraseLeaversVotes` finds a leaver's votes with a
+          // query instead of reading every round (ADR-0017).
           allow create, update: if isUser(uid)
             && roundIsOpen()
             && get(participantPath(roomId, uid)).data.role == 'player'
             && getAfter(participantPath(roomId, uid)).data.votedRound == int(round)
-            && request.resource.data.keys().hasOnly(['value', 'castAt'])
+            && getAfter(participantPath(roomId, uid)).data.changedAt == request.time
+            && request.resource.data.keys().hasOnly(['value', 'castAt', 'uid', 'roomId'])
             && request.resource.data.value in deckCards(get(roomPath(roomId)).data.deck)
-            && request.resource.data.castAt == request.time;
-          allow delete: if isUser(uid) && roundIsOpen();
+            && request.resource.data.castAt == request.time
+            && request.resource.data.uid == uid
+            && request.resource.data.roomId == roomId;
+          allow delete: if isUser(uid) && roundIsOpen()
+            && getAfter(participantPath(roomId, uid)).data.get('changedAt', null) == request.time;
         }
       }
     }
@@ -373,7 +404,8 @@ service cloud.firestore {
 
     // `roomCodes/{code}` → `{ roomId }`, created only with its room.
     match /roomCodes/{code} {
-      allow get: if signedIn();
+      // Only today's eight-character codes: the six-character ones are guessable (ADR-0017).
+      allow get: if signedIn() && code.matches('^[A-Z2-9]{4}-[A-Z2-9]{4}$');
       allow list: if false;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['roomId'])

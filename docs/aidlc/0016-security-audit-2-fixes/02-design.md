@@ -216,4 +216,4 @@ Docs updated in construction: `data-model.md`, `sequence-diagrams.md` (leave, vo
 - **Legacy rooms' members lose them immediately** when the rules deploy, before the erase runs.
   That is the owner's decision; the release note says to export a backup first.
 
-**Approval:** pending.
+**Approval:** approved by the owner on 2026-12-16.
