@@ -47,7 +47,10 @@ plan with a ₹1000 monthly budget (ADR-0015). `e2e/`, `tests/`, `docs/` and `*.
 - W6 Leaking or misusing deploy credentials or the Firebase config in CI. Where: S5.
 
 ## Not wanted
-(None stated by the owner yet.)
+- N1 One guest's reads (or a moderator's own room-setting writes) using up the shared daily or
+  monthly usage pause, so every room closes. Accepted by the owner on 2026-12-15 (ADR-0017): rules
+  can't count reads per user; App Check and the per-guest write limits bound it. Still wanted: any
+  path where the owner pays more than the attacker's own reads and writes (amplification, W4).
 
 ## Validation
 - V1 A rules finding shows the exact request (path, operation, data, batch) and which rule allows
@@ -66,8 +69,8 @@ plan with a ₹1000 monthly budget (ADR-0015). `e2e/`, `tests/`, `docs/` and `*.
   - I3 Only the moderator changes the room, stories and rounds; the round moves by one; the flip needs its marker. Enforced: `firestore.rules` `isModerator`, `validRoomChange`.
   - I4 A guest writes only their own seat and vote; votes only while the round is open, with a card of the deck. Enforced: `firestore.rules` `isUser`, `roundIsOpen`, `deckCards`.
   - I5 Field sizes and enums mirror `limits.constants.ts`. Enforced: `firestore.rules` `isText`, `validSeat`, `validStory`, `validNewRoom`.
-  - I6 Usage limits: 1 room / 30 s and 20 / day per guest, 50 people, 200 stories, presence every 20 s; counters move by ±1 with the document they count. Enforced: `firestore.rules` `validQuota`, `validCount`, `countedNow`, `presenceAllowed`.
-  - I7 Rooms and codes can be fetched by id only, never listed; new codes have 8 characters and new ids a 12-character random part. Enforced: `firestore.rules` `match /rooms/{roomId}`, `match /roomCodes/{code}`, `validNewRoom`; `src/app/shared/constants/room.constants.ts`.
+  - I6 Usage limits: 1 room / 30 s and 20 / day per guest, 50 people, 200 stories, presence every 20 s, any other seat change (and so a vote) once a second; counters move by ±1 with the document they count. Enforced: `firestore.rules` `validQuota`, `validCount`, `countedNow`, `presenceAllowed`, `editAllowed`.
+  - I7 Rooms and codes can be fetched by id only, never listed; only 8-character codes and ids with a 12-character random part are reachable (legacy rooms retired, ADR-0017). Enforced: `firestore.rules` `currentRoomId`, `match /rooms/{roomId}`, `match /roomCodes/{code}`, `validNewRoom`; `src/app/shared/constants/room.constants.ts`; `functions/src/lib/legacy-rooms.ts`.
   - I18 A deleted room can't be created again until it is erased. Enforced: `firestore.rules` `deletedRoomPath`, `validNewRoom`, `match /deletedRooms/{roomId}`.
 - sinks: Firestore documents that other guests read; billed operations.
 
@@ -95,7 +98,7 @@ plan with a ₹1000 monthly budget (ADR-0015). `e2e/`, `tests/`, `docs/` and `*.
 - input: deleted documents and their path parameters; schedules; Cloud Monitoring figures; `system/usageWatch`.
 - invariants:
   - I12 Deleting `rooms/{id}` erases everything under it and its code. Enforced: `functions/src/lib/room-eraser.ts`.
-  - I13 A leaver's votes are erased; a vote cast after rejoining is kept. Enforced: `functions/src/index.ts` `eraseLeaversVotes`.
+  - I13 A leaver's votes are erased; a vote cast after rejoining is kept; the work is bounded by the votes the leaver cast. Enforced: `functions/src/index.ts` `eraseLeaversVotes`, `functions/src/lib/room-eraser.ts` `eraseVotes`; `firestore.rules` `match /votes/{uid}` (`uid`, `roomId`).
   - I14 The pause saves the live ruleset before releasing deny-all rules and reopens it the next Pacific day, or the next month once the monthly limit is reached; it fails open. Enforced: `functions/src/lib/usage-watch.ts` `checkUsage`, `shouldPause`.
   - I15 At most 5 instances per function. Enforced: `functions/src/index.ts` `setGlobalOptions`.
 - sinks: admin deletes, Firestore rules releases.

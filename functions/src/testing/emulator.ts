@@ -40,8 +40,18 @@ export async function seedRoom(db: Firestore, id: string, usedAt: Date): Promise
   batch.set(db.collection('roomCodes').doc(`CODE-${id}`), { roomId: id });
   for (const uid of ['mod', 'maya']) {
     batch.set(room.collection('participants').doc(uid), { displayName: uid, lastSeenAt: at });
-    batch.set(room.collection('rounds/1/votes').doc(uid), { value: '5', castAt: at });
-    batch.set(room.collection('rounds/2/votes').doc(uid), { value: '8', castAt: at });
+    batch.set(room.collection('rounds/1/votes').doc(uid), {
+      value: '5',
+      castAt: at,
+      uid,
+      roomId: id,
+    });
+    batch.set(room.collection('rounds/2/votes').doc(uid), {
+      value: '8',
+      castAt: at,
+      uid,
+      roomId: id,
+    });
   }
   batch.set(room.collection('stories').doc('s1'), { title: 'Save cards' });
   batch.set(room.collection('rounds').doc('1'), { storyId: 's1', revealed: true });

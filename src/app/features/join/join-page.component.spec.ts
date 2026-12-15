@@ -22,7 +22,7 @@ describe('JoinPageComponent', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
       ],
     });
@@ -41,9 +41,12 @@ describe('JoinPageComponent', () => {
 
   it('should show the room and the guest form', async () => {
     await seed({
-      'rooms/r1': roomFields(),
-      'rooms/r1/participants/mod': participantFields(),
-      'rooms/r1/participants/p2': participantFields({ displayName: 'Maya Chen', colour: 1 }),
+      'rooms/room-aaaaaaaaaaaa': roomFields(),
+      'rooms/room-aaaaaaaaaaaa/participants/mod': participantFields(),
+      'rooms/room-aaaaaaaaaaaa/participants/p2': participantFields({
+        displayName: 'Maya Chen',
+        colour: 1,
+      }),
     });
 
     const page = await render();
@@ -55,7 +58,7 @@ describe('JoinPageComponent', () => {
   });
 
   it('should pass picks and the submit to the view model', async () => {
-    await seed({ 'rooms/r1': roomFields() });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
     const page = await render();
     const model = fixture.debugElement.injector.get(JoinViewModel);
     const join = vi.spyOn(model, 'join');
@@ -71,7 +74,7 @@ describe('JoinPageComponent', () => {
   });
 
   it('should switch to the account tab and back', async () => {
-    await seed({ 'rooms/r1': roomFields() });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
     const page = await render();
 
     page.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]?.click();
@@ -90,7 +93,7 @@ describe('JoinPageComponent', () => {
   });
 
   it('should ask for the terms first, then open the room', async () => {
-    await seed({ 'rooms/r1': roomFields() });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
     const page = await render(false);
     expect(page.querySelector('h1')?.textContent).toContain('invited to a planning room');
 

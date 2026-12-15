@@ -13,7 +13,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "retire:legacy": "npm run build && node dist/scripts/retire-legacy-rooms.js"
   },
   "dependencies": {
     "firebase-admin": "14.6.0",

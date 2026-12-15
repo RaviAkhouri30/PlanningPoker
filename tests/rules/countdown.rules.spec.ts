@@ -9,7 +9,16 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
-import { DENIED, ROOM, addStory, cast, createRoom, startVoting, takeSeat } from './rules-fixtures';
+import {
+  DENIED,
+  ROOM,
+  addStory,
+  allowNextChange,
+  cast,
+  createRoom,
+  startVoting,
+  takeSeat,
+} from './rules-fixtures';
 
 /**
  * The round countdown: votes close at zero while the room's lock is on, until the moderator
@@ -83,6 +92,8 @@ describe('firestore.rules · countdown', () => {
     await updateDoc(ref, { timerSeconds: 600 });
     await expect(cast(maya, 'maya', '5')).resolves.not.toEqual(DENIED);
     await updateDoc(ref, { timerSeconds: 60 });
+    // Only the timer may refuse these, not the one-change-a-second limit (ADR-0017).
+    await allowNextChange(env, 'maya');
     await expect(cast(maya, 'maya', '8')).rejects.toMatchObject(DENIED);
     await updateDoc(ref, { roundStartedAt: serverTimestamp() });
     await expect(cast(maya, 'maya', '8')).resolves.not.toEqual(DENIED);

@@ -1,4 +1,4 @@
-import { type DocumentReference, type Firestore } from 'firebase-admin/firestore';
+import { type Firestore } from 'firebase-admin/firestore';
 import {
   EMPTY,
   type Observable,
@@ -10,7 +10,13 @@ import {
   map,
   mergeMap,
 } from 'rxjs';
-import { CONCURRENCY, DELETED_ROOMS } from './cleanup.constants.js';
+import {
+  CONCURRENCY,
+  DELETED_ROOMS,
+  VOTES,
+  VOTE_ROOM_FIELD,
+  VOTE_UID_FIELD,
+} from './cleanup.constants.js';
 
 /**
  * Finishes deleting a room. Firestore keeps a deleted document's subcollections, so the people,
@@ -45,34 +51,33 @@ function eraseCode(db: Firestore, roomId: string, code: string): Observable<unkn
  * already joined again, only the votes from before their new seat go. That is read from the seat,
  * not from the event: an event's time can be rounded down to before the last vote.
  *
+ * The votes are found with a query on the `roomId` and `uid` every vote carries, not by reading
+ * each round: the work is then the votes this person cast, never the size of the room, so a leave
+ * can't make the owner pay for more reads than the leaver wrote (ADR-0017).
+ *
  * @param db The database.
  * @param roomId The room they left.
  * @param uid Who left.
  * @returns Completes once their votes are gone.
  */
 export function eraseVotes(db: Firestore, roomId: string, uid: string): Observable<never> {
-  const room = db.collection('rooms').doc(roomId);
-  return defer(() => room.collection('participants').doc(uid).get()).pipe(
-    map((seat) => (seat.exists ? millisOf(seat.get('joinedAt')) : Infinity)),
-    // listDocuments, not a query: a round that was never revealed has votes but no document.
+  const seat = db.collection('rooms').doc(roomId).collection('participants').doc(uid);
+  const mine = db
+    .collectionGroup(VOTES)
+    .where(VOTE_ROOM_FIELD, '==', roomId)
+    .where(VOTE_UID_FIELD, '==', uid);
+  return defer(() => seat.get()).pipe(
+    map((snapshot) => (snapshot.exists ? millisOf(snapshot.get('joinedAt')) : Infinity)),
     mergeMap((before) =>
-      defer(() => room.collection('rounds').listDocuments()).pipe(
-        mergeMap((rounds) => from(rounds)),
-        // mergeMap: rounds are independent, so a few are cleared at a time.
-        mergeMap((round) => eraseVote(round.collection('votes').doc(uid), before), CONCURRENCY),
+      defer(() => mine.get()).pipe(
+        mergeMap((votes) => from(votes.docs)),
+        filter((vote) => millisOf(vote.get('castAt')) < before),
+        // mergeMap: votes are independent, so a few are deleted at a time. The precondition keeps
+        // a vote changed since it was read: they are back. The retry sorts it out.
+        mergeMap((vote) => vote.ref.delete({ lastUpdateTime: vote.updateTime }), CONCURRENCY),
       ),
     ),
     ignoreElements(),
-  );
-}
-
-function eraseVote(vote: DocumentReference, before: number): Observable<unknown> {
-  return defer(() => vote.get()).pipe(
-    filter((snapshot) => snapshot.exists && millisOf(snapshot.get('castAt')) < before),
-    // The precondition keeps a vote changed since it was read: they are back. The retry sorts it out.
-    mergeMap((snapshot) =>
-      vote.delete(snapshot.updateTime === undefined ? {} : { lastUpdateTime: snapshot.updateTime }),
-    ),
   );
 }
 

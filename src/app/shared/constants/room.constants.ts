@@ -9,9 +9,6 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_HEAD_LENGTH = 4;
 export const CODE_TAIL_LENGTH = 4;
 
-/** Codes of rooms made before 1.14.1 have two characters after the dash, and still work. */
-export const LEGACY_CODE_TAIL_LENGTH = 2;
-
 /** Random characters after a room's slug: 31^12, about 59 bits, so a room link can't be guessed. */
 export const ROOM_ID_SUFFIX_LENGTH = 12;
 
@@ -20,6 +17,12 @@ export const ROOM_SLUG_MAX_LENGTH = 32;
 
 /** The id slug when a room has no usable name. */
 export const FALLBACK_ROOM_SLUG = 'room';
+
+/**
+ * The least time between two of this person's vote writes. The rules allow one change to a seat
+ * a second (ADR-0017); the extra 100 ms covers the server stamping the last one a little late.
+ */
+export const VOTE_GAP_MS = 1100;
 
 /** The name of a room created without one. */
 export const DEFAULT_ROOM_NAME = 'Planning poker';

@@ -48,6 +48,8 @@ describe('ParticipantsService', () => {
       role: ParticipantRole.Spectator,
       avatar: Animal.Owl,
     });
+    // No change stamp on a new seat: the first vote may follow at once.
+    await expect(stored('rooms/r1/participants/u1')).resolves.not.toHaveProperty('changedAt');
   });
 
   it('should count the new seat in the people counter when joining for the first time', async () => {
@@ -75,6 +77,7 @@ describe('ParticipantsService', () => {
     await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
       displayName: 'Maya',
       joinedAt: 5,
+      changedAt: TEST_NOW,
     });
     await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({ count: 1 });
   });
@@ -119,9 +122,10 @@ describe('ParticipantsService', () => {
       defaultValue: undefined,
     });
 
-    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
-      lastSeenAt: TEST_NOW,
-    });
+    const seat = await stored('rooms/r1/participants/u1');
+    expect(seat).toMatchObject({ lastSeenAt: TEST_NOW });
+    // Presence is not a change: it keeps its own 20-second rule and leaves the 1 s limit alone.
+    expect(seat).not.toHaveProperty('changedAt', TEST_NOW);
   });
 
   it('should change the role on the seat when someone switches to facilitating', async () => {
@@ -134,6 +138,7 @@ describe('ParticipantsService', () => {
 
     await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({
       role: 'spectator',
+      changedAt: TEST_NOW,
     });
   });
 });

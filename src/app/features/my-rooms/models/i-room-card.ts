@@ -9,6 +9,8 @@ export interface IRoomCard {
   readonly roleLabel: string;
   /** e.g. "Opened yesterday". */
   readonly visitLabel: string;
+  /** A room from before 1.14.2, retired for security (ADR-0017): it can only be forgotten. */
+  readonly retired: boolean;
   /** Router commands that open the room. */
   readonly open: readonly string[];
 }

@@ -27,7 +27,7 @@ describe('StoryCommands', () => {
   let subscription: Subscription | undefined;
   let model: RoomViewModel;
 
-  /** Opens room r1 with two stories to estimate; by default no round is running. */
+  /** Opens room room-aaaaaaaaaaaa with two stories to estimate; by default no round is running. */
   async function start(room = roomFields({ moderatorUid: ME })): Promise<void> {
     TestBed.configureTestingModule({
       providers: [
@@ -36,7 +36,7 @@ describe('StoryCommands', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
         RoomViewModel,
       ],
@@ -44,10 +44,16 @@ describe('StoryCommands', () => {
     vi.spyOn(TestBed.inject(LoggerService), 'error').mockImplementation(() => undefined);
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Alex Kim'));
     await seed({
-      'rooms/r1': room,
-      [`rooms/r1/participants/${ME}`]: participantFields({ displayName: 'Alex Kim' }),
-      'rooms/r1/stories/s1': storyFields(),
-      'rooms/r1/stories/s2': storyFields({ key: 'PAY-215', title: 'Refunds', order: 2 }),
+      'rooms/room-aaaaaaaaaaaa': room,
+      [`rooms/room-aaaaaaaaaaaa/participants/${ME}`]: participantFields({
+        displayName: 'Alex Kim',
+      }),
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields(),
+      'rooms/room-aaaaaaaaaaaa/stories/s2': storyFields({
+        key: 'PAY-215',
+        title: 'Refunds',
+        order: 2,
+      }),
     });
     model = TestBed.inject(RoomViewModel);
     subscription = model.init().subscribe();
@@ -111,7 +117,9 @@ describe('StoryCommands', () => {
     });
     expect(model.view().room).toMatchObject({ activeStoryId: null, round: 2, revealed: false });
     expect(model.view().myCard).toBeNull();
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ status: 'pending' });
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
+      status: 'pending',
+    });
   });
 
   it('should do nothing on Stop voting when no round runs', async () => {
@@ -142,7 +150,7 @@ describe('StoryCommands', () => {
       description: ' ',
     });
 
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
       key: 'PAY-9',
       title: 'Save cards later',
       description: '',
@@ -157,7 +165,9 @@ describe('StoryCommands', () => {
     model.storyCommands.saveStory({ key: 'PAY-9', title: '  ', description: '' });
     model.storyCommands.saveStory({ key: 'PAY-9', title: 'Late', description: '' });
 
-    await expect(stored('rooms/r1/stories/s1')).resolves.toMatchObject({ title: 'Save cards' });
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s1')).resolves.toMatchObject({
+      title: 'Save cards',
+    });
   });
 
   it('should delete a story only once the moderator confirms', async () => {
@@ -168,7 +178,7 @@ describe('StoryCommands', () => {
 
     model.storyCommands.confirmDelete();
 
-    await expect(stored('rooms/r1/stories/s2')).resolves.toBeNull();
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.toBeNull();
     expect(model.view().deletingStoryId).toBeNull();
     expect(show).toHaveBeenCalledWith('Story deleted: Refunds', expect.anything());
   });
@@ -180,7 +190,7 @@ describe('StoryCommands', () => {
     model.storyCommands.askToDelete(null);
     model.storyCommands.confirmDelete();
 
-    await expect(stored('rooms/r1/stories/s2')).resolves.not.toBeNull();
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.not.toBeNull();
   });
 
   it('should set a status from the menu and close it', async () => {
@@ -190,17 +200,19 @@ describe('StoryCommands', () => {
 
     model.storyCommands.setStatus(story('s2'), StoryStatus.Blocked);
 
-    await expect(stored('rooms/r1/stories/s2')).resolves.toMatchObject({ status: 'blocked' });
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.toMatchObject({
+      status: 'blocked',
+    });
     expect(model.view().statusMenuStoryId).toBeNull();
   });
 
   it('should skip writing a status the story already has', async () => {
     await start();
-    const before = await stored('rooms/r1/stories/s2');
+    const before = await stored('rooms/room-aaaaaaaaaaaa/stories/s2');
 
     model.storyCommands.setStatus(story('s2'), StoryStatus.Pending);
 
-    await expect(stored('rooms/r1/stories/s2')).resolves.toEqual(before);
+    await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.toEqual(before);
   });
 
   it('should close the menu when its story is toggled again, or with null', async () => {
@@ -240,7 +252,7 @@ describe('StoryCommands', () => {
     await start();
     const stories = Object.fromEntries(
       Array.from({ length: USAGE_LIMITS.storiesPerRoom }, (_, index) => [
-        `rooms/r1/stories/x${String(index)}`,
+        `rooms/room-aaaaaaaaaaaa/stories/x${String(index)}`,
         storyFields({ key: `X-${String(index)}`, order: index + 3 }),
       ]),
     );
@@ -255,7 +267,7 @@ describe('StoryCommands', () => {
     await vi.waitFor(() => {
       expect(show).toHaveBeenCalledWith(USAGE_MESSAGES.storiesFull, expect.anything());
     });
-    await expect(stored('rooms/r1/counters/stories')).resolves.toBeNull();
+    await expect(stored('rooms/room-aaaaaaaaaaaa/counters/stories')).resolves.toBeNull();
   });
 
   it('should leave the confirmation to the dialog when it stays open', async () => {

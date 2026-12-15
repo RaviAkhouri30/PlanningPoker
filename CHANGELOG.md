@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.2] — 2026-12-16
+
+### Security
+
+Fixes from a second security audit, of 1.14.1 (ADR-0017): one medium and two low findings fixed.
+A medium finding about the shared usage pause is accepted and documented.
+
+- When someone leaves a room, the clean-up now reads only the votes they cast, not every round of
+  the room, so repeatedly joining and leaving can no longer run up the bill.
+- **Rooms made before 1.14.1 (6-character codes) are retired.** Their links show "room not found",
+  and My rooms marks them as retired. Export a CSV backup of any such room before upgrading.
+- Each seat can change at most once a second (a vote, a profile edit or a role change). Fast card
+  changes are still sent, one after another.
+
 ## [1.14.1] — 2026-12-15
 
 ### Security

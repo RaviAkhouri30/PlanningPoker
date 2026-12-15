@@ -37,7 +37,7 @@ describe('MyRoomsViewModel', () => {
   it('should show each saved room as a card when the browser has rooms', () => {
     const model = start();
     TestBed.inject(MyRoomsService).remember({
-      id: 'r1',
+      id: 'room-aaaaaaaaaaaa',
       name: '',
       code: 'X7K2-92',
       role: RoomRole.Moderator,
@@ -46,15 +46,32 @@ describe('MyRoomsViewModel', () => {
 
     expect(model.cards()).toEqual([
       {
-        id: 'r1',
+        id: 'room-aaaaaaaaaaaa',
         name: MY_ROOMS_MESSAGES.untitled,
         code: 'X7K2-92',
         isModerator: true,
         roleLabel: 'Moderator',
         visitLabel: 'Opened yesterday',
-        open: ['/', 'r', 'r1'],
+        retired: false,
+        open: ['/', 'r', 'room-aaaaaaaaaaaa'],
       },
     ]);
+  });
+
+  it('should mark a room from before 1.14.2 as retired, with nothing to open', () => {
+    const model = start();
+    TestBed.inject(MyRoomsService).remember({
+      id: 'sprint-42-x7k2qp',
+      name: 'Sprint 42',
+      code: 'X7K2-92',
+      role: RoomRole.Player,
+      lastVisit: now - day,
+    });
+
+    expect(model.cards().at(0)).toMatchObject({
+      retired: true,
+      visitLabel: MY_ROOMS_MESSAGES.retired,
+    });
   });
 
   it('should greet the guest by first name when this browser knows it', () => {
@@ -68,7 +85,7 @@ describe('MyRoomsViewModel', () => {
 
   function rememberSprint(): void {
     TestBed.inject(MyRoomsService).remember({
-      id: 'r1',
+      id: 'room-aaaaaaaaaaaa',
       name: 'Sprint',
       code: '',
       role: RoomRole.Player,
@@ -80,9 +97,9 @@ describe('MyRoomsViewModel', () => {
     const model = start();
     rememberSprint();
 
-    model.askToForget('r1');
+    model.askToForget('room-aaaaaaaaaaaa');
 
-    expect(model.forgetting()?.id).toBe('r1');
+    expect(model.forgetting()?.id).toBe('room-aaaaaaaaaaaa');
     expect(model.cards()).toHaveLength(1);
   });
 
@@ -100,7 +117,7 @@ describe('MyRoomsViewModel', () => {
       const show = vi.spyOn(TestBed.inject(ToastService), 'show');
       subscription = model.init().subscribe();
       rememberSprint();
-      model.askToForget('r1');
+      model.askToForget('room-aaaaaaaaaaaa');
       model.confirmForget();
       return { model, show };
     }
@@ -154,7 +171,7 @@ describe('MyRoomsViewModel', () => {
   it('should keep the room when the guest backs out of the forget', () => {
     const model = start();
     rememberSprint();
-    model.askToForget('r1');
+    model.askToForget('room-aaaaaaaaaaaa');
 
     model.keepRoom();
 
@@ -189,9 +206,12 @@ describe('MyRoomsViewModel', () => {
     async function startWithRooms(): Promise<MyRoomsViewModel> {
       const model = start();
       vi.spyOn(TestBed.inject(LoggerService), 'error').mockImplementation(() => undefined);
-      await seed({ 'rooms/r1': roomFields(), 'rooms/r2': roomFields() });
-      remember('r1');
-      remember('r2');
+      await seed({
+        'rooms/room-aaaaaaaaaaaa': roomFields(),
+        'rooms/room-bbbbbbbbbbbb': roomFields(),
+      });
+      remember('room-aaaaaaaaaaaa');
+      remember('room-bbbbbbbbbbbb');
       subscription = model.init().subscribe();
       return model;
     }
@@ -205,11 +225,11 @@ describe('MyRoomsViewModel', () => {
       const model = await startWithRooms();
       const show = vi.spyOn(TestBed.inject(ToastService), 'show');
 
-      model.backUp('r1');
+      model.backUp('room-aaaaaaaaaaaa');
 
       await vi.waitFor(() => {
         expect(show).toHaveBeenCalledWith(
-          expect.stringContaining('planning-poker-r1-'),
+          expect.stringContaining('planning-poker-room-aaaaaaaaaaaa-'),
           expect.anything(),
         );
       });
@@ -228,6 +248,18 @@ describe('MyRoomsViewModel', () => {
       });
     });
 
+    it('should leave retired rooms out of a backup of all rooms', async () => {
+      const model = await startWithRooms();
+      remember('sprint-42-x7k2qp');
+      const download = vi.spyOn(TestBed.inject(RoomBackupService), 'download');
+
+      model.backUpAll();
+
+      expect(
+        [...(download.mock.calls.at(0)?.at(0) ?? [])].sort((a, b) => a.localeCompare(b)),
+      ).toEqual(['room-aaaaaaaaaaaa', 'room-bbbbbbbbbbbb']);
+    });
+
     it('should say the backup failed when no room can be read', async () => {
       const model = await startWithRooms();
       const show = vi.spyOn(TestBed.inject(ToastService), 'show');
@@ -243,10 +275,10 @@ describe('MyRoomsViewModel', () => {
 
     it('should count the rooms in words when there is one or several', () => {
       const model = start();
-      remember('r1');
+      remember('room-aaaaaaaaaaaa');
       expect(model.countLabel()).toBe(MY_ROOMS_MESSAGES.oneRoom);
 
-      remember('r2');
+      remember('room-bbbbbbbbbbbb');
 
       expect(model.countLabel()).toBe(MY_ROOMS_MESSAGES.manyRooms);
     });

@@ -20,10 +20,13 @@ export function storyFields(change: StoreFields = {}): StoreFields {
   };
 }
 
-/** A room model with overrides (id `r1`, moderated by `mod`). */
+/** A room model with overrides (id `room-aaaaaaaaaaaa`, moderated by `mod`). */
 export function aRoom(change: StoreFields = {}): Room {
   // A round running on s1, with the lock at time up on, unless the spec says otherwise.
-  return new Room('r1', roomFields({ activeStoryId: 's1', lockOnTimeUp: true, ...change }));
+  return new Room(
+    'room-aaaaaaaaaaaa',
+    roomFields({ activeStoryId: 's1', lockOnTimeUp: true, ...change }),
+  );
 }
 
 /** A participant model with overrides. */

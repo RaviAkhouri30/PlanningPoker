@@ -13,7 +13,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.spec.ts', 'src/testing/**'],
+      // scripts/: one-off entry points run by hand; their logic lives in lib/ and is tested there.
+      exclude: ['src/**/*.spec.ts', 'src/testing/**', 'src/scripts/**'],
       reporter: ['text-summary'],
       thresholds: {
         statements: COVERAGE_MINIMUM,

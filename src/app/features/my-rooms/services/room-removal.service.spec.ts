@@ -17,7 +17,7 @@ import { RoomRemoval } from '../models/room-removal.enum';
 import { RoomRemovalService } from './room-removal.service';
 
 describe('RoomRemovalService', () => {
-  const seat = `rooms/r1/participants/${FAKE_GUEST_UID}`;
+  const seat = `rooms/room-aaaaaaaaaaaa/participants/${FAKE_GUEST_UID}`;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({ providers: testBackendProviders() });
@@ -30,7 +30,13 @@ describe('RoomRemovalService', () => {
   });
 
   function remove(role: RoomRole): Promise<RoomRemoval> {
-    const room: ISavedRoom = { id: 'r1', name: 'Sprint', code: '', role, lastVisit: 1 };
+    const room: ISavedRoom = {
+      id: 'room-aaaaaaaaaaaa',
+      name: 'Sprint',
+      code: '',
+      role,
+      lastVisit: 1,
+    };
     return firstValueFrom(TestBed.inject(RoomRemovalService).remove(room));
   }
 
@@ -41,43 +47,45 @@ describe('RoomRemovalService', () => {
   }
 
   it('should delete the room when its moderator forgets it', async () => {
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
 
     await expect(remove(RoomRole.Moderator)).resolves.toBe(RoomRemoval.Deleted);
 
-    await expect(stored('rooms/r1')).resolves.toBeNull();
+    await expect(stored('rooms/room-aaaaaaaaaaaa')).resolves.toBeNull();
   });
 
   it('should mark the room deleted in the same commit, so nobody recreates it before the erase', async () => {
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
 
     await remove(RoomRole.Moderator);
 
-    await expect(stored('deletedRooms/r1')).resolves.not.toBeNull();
+    await expect(stored('deletedRooms/room-aaaaaaaaaaaa')).resolves.not.toBeNull();
   });
 
   it.each([RoomRole.Player, RoomRole.Spectator])(
     'should give up only the seat when a %s forgets it',
     async (role) => {
-      await seed({ 'rooms/r1': roomFields(), [seat]: participantFields() });
+      await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields(), [seat]: participantFields() });
 
       await expect(remove(role)).resolves.toBe(RoomRemoval.Left);
 
       await expect(stored(seat)).resolves.toBeNull();
-      await expect(stored('rooms/r1')).resolves.not.toBeNull();
+      await expect(stored('rooms/room-aaaaaaaaaaaa')).resolves.not.toBeNull();
     },
   );
 
   it('should count the leaver out while the room exists', async () => {
     await seed({
-      'rooms/r1': roomFields(),
+      'rooms/room-aaaaaaaaaaaa': roomFields(),
       [seat]: participantFields(),
-      'rooms/r1/counters/people': { count: 2, last: 'x', at: 1 },
+      'rooms/room-aaaaaaaaaaaa/counters/people': { count: 2, last: 'x', at: 1 },
     });
 
     await remove(RoomRole.Player);
 
-    await expect(stored('rooms/r1/counters/people')).resolves.toMatchObject({ count: 1 });
+    await expect(stored('rooms/room-aaaaaaaaaaaa/counters/people')).resolves.toMatchObject({
+      count: 1,
+    });
   });
 
   it('should leave a deleted room without a counter write', async () => {
@@ -85,7 +93,23 @@ describe('RoomRemovalService', () => {
 
     await expect(remove(RoomRole.Player)).resolves.toBe(RoomRemoval.Left);
 
-    await expect(stored('rooms/r1/counters/people')).resolves.toBeNull();
+    await expect(stored('rooms/room-aaaaaaaaaaaa/counters/people')).resolves.toBeNull();
+  });
+
+  it('should forget a retired room without writing anything', async () => {
+    const commit = vi.spyOn(TestBed.inject(IRealtimeStore), 'commit');
+    const room: ISavedRoom = {
+      id: 'sprint-42-x7k2qp',
+      name: 'Sprint',
+      code: 'X7K2-92',
+      role: RoomRole.Moderator,
+      lastVisit: 1,
+    };
+
+    await expect(firstValueFrom(TestBed.inject(RoomRemovalService).remove(room))).resolves.toBe(
+      RoomRemoval.Gone,
+    );
+    expect(commit).not.toHaveBeenCalled();
   });
 
   it('should say there was nothing left when the seat is already gone', async () => {
@@ -99,7 +123,7 @@ describe('RoomRemovalService', () => {
   });
 
   it('should delete nothing when this browser is another guest now', async () => {
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: 'someone-else' }) });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: 'someone-else' }) });
     refuse();
 
     await expect(remove(RoomRole.Moderator)).resolves.toBe(RoomRemoval.NotSignedIn);
@@ -113,7 +137,7 @@ describe('RoomRemovalService', () => {
   });
 
   it('should fail when the moderator is refused for any other reason', async () => {
-    await seed({ 'rooms/r1': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID }) });
     refuse();
 
     await expect(remove(RoomRole.Moderator)).rejects.toThrow('denied');

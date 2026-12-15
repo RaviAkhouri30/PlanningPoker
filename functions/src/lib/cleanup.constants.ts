@@ -31,6 +31,13 @@ export const QUOTA_KEEP_DAYS = 2;
  */
 export const DELETED_ROOMS = 'deletedRooms';
 
+/** The collection group of every vote, `rooms/{roomId}/rounds/{round}/votes/{uid}`. */
+export const VOTES = 'votes';
+
+/** Fields every vote carries so a leaver's votes are found by a query (ADR-0017). */
+export const VOTE_ROOM_FIELD = 'roomId';
+export const VOTE_UID_FIELD = 'uid';
+
 /** How many rooms, rounds or pages are worked on at once. */
 export const CONCURRENCY = 10;
 

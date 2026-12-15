@@ -6,6 +6,7 @@ import { LoggerService } from '@core/services/logger.service';
 import { ROOM_ID_PARAM, joinCommands } from '@shared/constants/routes.constants';
 import { TermsService } from '@shared/services/terms.service';
 import { ParticipantsService } from '@shared/services/participants.service';
+import { isCurrentRoomId } from '@shared/utils/room-id.util';
 
 /**
  * A room's link shows the room to its participants and the join form to everyone else, so one
@@ -18,7 +19,8 @@ export const roomMemberGuard: CanActivateFn = (route): Observable<boolean | UrlT
   const logger = inject(LoggerService);
   const roomId = route.paramMap.get(ROOM_ID_PARAM) ?? '';
   const toJoin = router.createUrlTree(joinCommands(roomId));
-  if (!inject(TermsService).accepted()) {
+  // A retired room's id (ADR-0017): the rules refuse it, and the join page says it is gone.
+  if (!inject(TermsService).accepted() || !isCurrentRoomId(roomId)) {
     return of(toJoin);
   }
   return inject(IAuthService).user$.pipe(

@@ -20,7 +20,9 @@ import {
 import { roomMemberGuard } from './room-member.guard';
 
 describe('roomMemberGuard', () => {
-  const route = { paramMap: convertToParamMap({ roomId: 'r1' }) } as ActivatedRouteSnapshot;
+  const route = {
+    paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }),
+  } as ActivatedRouteSnapshot;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [...testBackendProviders(), provideRouter([])] });
@@ -37,7 +39,7 @@ describe('roomMemberGuard', () => {
 
   function joinUrl(): string {
     return TestBed.inject(Router).serializeUrl(
-      TestBed.inject(Router).createUrlTree(['/r', 'r1', 'join']),
+      TestBed.inject(Router).createUrlTree(['/r', 'room-aaaaaaaaaaaa', 'join']),
     );
   }
 
@@ -53,9 +55,28 @@ describe('roomMemberGuard', () => {
     expect(TestBed.inject(Router).serializeUrl((await decide()) as never)).toBe(joinUrl());
   });
 
+  it('should send a retired room’s link to the join form without reading it', async () => {
+    await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Sam'));
+    const watchOne = vi.spyOn(TestBed.inject(ParticipantsService), 'watchOne');
+    const retired = { paramMap: convertToParamMap({ roomId: 'sprint-42-x7k2qp' }) };
+
+    const decision = await firstValueFrom(
+      TestBed.runInInjectionContext(
+        () =>
+          roomMemberGuard(
+            retired as ActivatedRouteSnapshot,
+            {} as RouterStateSnapshot,
+          ) as Observable<unknown>,
+      ),
+    );
+
+    expect(TestBed.inject(Router).serializeUrl(decision as never)).toBe('/r/sprint-42-x7k2qp/join');
+    expect(watchOne).not.toHaveBeenCalled();
+  });
+
   it('should let a participant into the room', async () => {
     const user = await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Sam'));
-    await seed({ [`rooms/r1/participants/${user.uid}`]: participantFields() });
+    await seed({ [`rooms/room-aaaaaaaaaaaa/participants/${user.uid}`]: participantFields() });
 
     await expect(decide()).resolves.toBe(true);
   });
@@ -75,7 +96,7 @@ describe('roomMemberGuard', () => {
 
   it('should send a participant who has not accepted the terms to the join page', async () => {
     const user = await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Sam'));
-    await seed({ [`rooms/r1/participants/${user.uid}`]: participantFields() });
+    await seed({ [`rooms/room-aaaaaaaaaaaa/participants/${user.uid}`]: participantFields() });
     vi.spyOn(TestBed.inject(TermsService), 'accepted').mockReturnValue(false);
 
     expect(TestBed.inject(Router).serializeUrl((await decide()) as never)).toBe(joinUrl());

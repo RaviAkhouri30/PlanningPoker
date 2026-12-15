@@ -15,6 +15,7 @@ import { RoomRole } from '@shared/enums/room-role.enum';
 import { type ISavedRoom } from '@shared/interfaces/i-saved-room';
 import { ParticipantsService } from '@shared/services/participants.service';
 import { RoomsService } from '@shared/services/rooms.service';
+import { isCurrentRoomId } from '@shared/utils/room-id.util';
 import { REMOVAL_TIMEOUT_MS } from '../models/my-rooms-messages.constants';
 import { RoomRemoval } from '../models/room-removal.enum';
 
@@ -39,6 +40,10 @@ export class RoomRemovalService {
       switchMap((user) => {
         if (user === null) {
           return of(RoomRemoval.NotSignedIn);
+        }
+        // A retired room (ADR-0017) is erased by the owner's clean-up; there is nothing to write.
+        if (!isCurrentRoomId(room.id)) {
+          return of(RoomRemoval.Gone);
         }
         return room.role === RoomRole.Moderator
           ? this.deleteRoom(room.id, user.uid)

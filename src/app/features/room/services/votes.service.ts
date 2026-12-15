@@ -4,6 +4,7 @@ import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import { IRealtimeStore, SERVER_TIME } from '@core/interfaces/i-realtime-store';
 import { ROUND_VOTES_RETRIES, ROUND_VOTES_RETRY_MS } from '@shared/constants/room.constants';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
+import { seatChanged } from '@shared/services/participant-fields';
 import { FieldReader } from '@shared/utils/fields.util';
 
 /** Every revealed card of a round, by voter uid. */
@@ -19,7 +20,8 @@ export class VotesService {
   private readonly store = inject(IRealtimeStore);
 
   /**
-   * Casts or changes this person's vote, and marks them as voted, in one batch.
+   * Casts or changes this person's vote, and marks them as voted, in one batch. The vote names its
+   * room and voter so the leaver clean-up finds it with a query (ADR-0017).
    * @returns Completes once stored.
    */
   public cast(roomId: string, round: number, uid: string, card: string): Observable<void> {
@@ -27,12 +29,12 @@ export class VotesService {
       {
         kind: StoreWriteKind.Set,
         path: STORE_PATHS.vote(roomId, round, uid),
-        fields: { value: card, castAt: SERVER_TIME },
+        fields: { value: card, castAt: SERVER_TIME, uid, roomId },
       },
       {
         kind: StoreWriteKind.Update,
         path: STORE_PATHS.participant(roomId, uid),
-        fields: { votedRound: round },
+        fields: { votedRound: round, ...seatChanged() },
       },
     ]);
   }
@@ -47,7 +49,7 @@ export class VotesService {
       {
         kind: StoreWriteKind.Update,
         path: STORE_PATHS.participant(roomId, uid),
-        fields: { votedRound: null },
+        fields: { votedRound: null, ...seatChanged() },
       },
     ]);
   }

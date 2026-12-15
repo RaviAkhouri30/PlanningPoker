@@ -1,4 +1,13 @@
-import { type Firestore, doc, increment, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import {
+  type Firestore,
+  Timestamp,
+  doc,
+  increment,
+  serverTimestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 
 /** Documents and the batches the services commit, shared by the rules specs. */
@@ -6,7 +15,7 @@ import { STORE_PATHS } from '@shared/constants/store-paths.constants';
 /** What the emulator rejects a read or write with when the rules don't allow it. */
 export const DENIED = { code: 'permission-denied' };
 /** The room every spec works in. */
-export const ROOM = 'sprint-42-aaaaaa';
+export const ROOM = 'sprint-42-aaaaaaaaaaaa';
 /** That room's join code. */
 export const CODE = 'X7K2-92QP';
 /** The round the specs vote in: the first story opens round 2. */
@@ -44,6 +53,21 @@ export function seat(role = 'player'): Record<string, unknown> {
     joinedAt: serverTimestamp(),
     lastSeenAt: serverTimestamp(),
   };
+}
+
+/**
+ * Lets a seat change again at once, as if a second had passed since its last change: the rules
+ * allow one a second (ADR-0017), and specs that change a seat twice shouldn't sleep.
+ */
+export function allowNextChange(env: RulesTestEnvironment, uid: string): Promise<void> {
+  return env.withSecurityRulesDisabled((context) =>
+    updateDoc(
+      doc(context.firestore() as unknown as Firestore, STORE_PATHS.participant(ROOM, uid)),
+      {
+        changedAt: Timestamp.fromMillis(0),
+      },
+    ),
+  );
 }
 
 /** A story document as `StoriesService.add` writes it. */
@@ -116,8 +140,13 @@ export function cast(db: Firestore, uid: string, card: string, round = ROUND): P
   batch.set(doc(db, STORE_PATHS.vote(ROOM, round, uid)), {
     value: card,
     castAt: serverTimestamp(),
+    uid,
+    roomId: ROOM,
   });
-  batch.update(doc(db, STORE_PATHS.participant(ROOM, uid)), { votedRound: round });
+  batch.update(doc(db, STORE_PATHS.participant(ROOM, uid)), {
+    votedRound: round,
+    changedAt: serverTimestamp(),
+  });
   return batch.commit();
 }
 

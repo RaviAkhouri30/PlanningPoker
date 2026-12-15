@@ -36,7 +36,7 @@ describe('JoinViewModel', () => {
         { provide: APP_ORIGIN, useValue: 'https://planningpoker.test' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'r1' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }) } },
         },
         JoinViewModel,
       ],
@@ -62,8 +62,8 @@ describe('JoinViewModel', () => {
 
   it('should show the room, its people and the link', async () => {
     await seed({
-      'rooms/r1': roomFields(),
-      'rooms/r1/participants/mod': participantFields({ colour: 0 }),
+      'rooms/room-aaaaaaaaaaaa': roomFields(),
+      'rooms/room-aaaaaaaaaaaa/participants/mod': participantFields({ colour: 0 }),
     });
 
     const model = start();
@@ -73,13 +73,13 @@ describe('JoinViewModel', () => {
     });
     expect(model.view().room?.name).toBe('Sprint 42');
     expect(model.view().people.map((person) => person.uid)).toEqual(['mod']);
-    expect(model.linkLabel).toBe('planningpoker.test/r/r1');
+    expect(model.linkLabel).toBe('planningpoker.test/r/room-aaaaaaaaaaaa');
   });
 
   it('should default to a free colour and the room’s default role', async () => {
     await seed({
-      'rooms/r1': roomFields({ spectatorsByDefault: true }),
-      'rooms/r1/participants/mod': participantFields({ colour: 0 }),
+      'rooms/room-aaaaaaaaaaaa': roomFields({ spectatorsByDefault: true }),
+      'rooms/room-aaaaaaaaaaaa/participants/mod': participantFields({ colour: 0 }),
     });
 
     const model = start();
@@ -98,6 +98,19 @@ describe('JoinViewModel', () => {
     await vi.waitFor(() => {
       expect(model.view().status).toBe(JoinStatus.Missing);
     });
+  });
+
+  it('should say a retired room is gone, without signing in or reading it', () => {
+    // The route the view model is built from: a link to a room from before 1.14.2.
+    Object.assign(TestBed.inject(ActivatedRoute), {
+      snapshot: { paramMap: convertToParamMap({ roomId: 'sprint-42-x7k2qp' }) },
+    });
+    const signIn = vi.spyOn(TestBed.inject(IAuthService), 'signInAsGuest');
+
+    const model = start();
+
+    expect(model.view().status).toBe(JoinStatus.Missing);
+    expect(signIn).not.toHaveBeenCalled();
   });
 
   it('should say when the room cannot be read', async () => {
@@ -125,7 +138,7 @@ describe('JoinViewModel', () => {
   });
 
   it('should prefill the name of someone signed in before', async () => {
-    await seed({ 'rooms/r1': roomFields() });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
     TestBed.inject(IAuthService).signInAsGuest('Jordan Lee').subscribe();
 
     const model = start();
@@ -172,7 +185,7 @@ describe('JoinViewModel', () => {
   });
 
   it('should take the seat and open the room', async () => {
-    await seed({ 'rooms/r1': roomFields() });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
     const model = start();
     model.form.setValue({
       name: 'Jordan',
@@ -184,9 +197,11 @@ describe('JoinViewModel', () => {
     model.join();
 
     await vi.waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'r1']);
+      expect(navigate).toHaveBeenCalledWith(['/', 'r', 'room-aaaaaaaaaaaa']);
     });
-    await expect(stored('rooms/r1/participants/fake-guest-uid')).resolves.toMatchObject({
+    await expect(
+      stored('rooms/room-aaaaaaaaaaaa/participants/fake-guest-uid'),
+    ).resolves.toMatchObject({
       displayName: 'Jordan',
       colour: 2,
       role: 'player',
@@ -215,11 +230,11 @@ describe('JoinViewModel', () => {
   it('should say the room is full when a seat is refused there', async () => {
     const people = Object.fromEntries(
       Array.from({ length: USAGE_LIMITS.peoplePerRoom }, (_, index) => [
-        `rooms/r1/participants/p${String(index)}`,
+        `rooms/room-aaaaaaaaaaaa/participants/p${String(index)}`,
         participantFields({ displayName: `P${String(index)}`, joinedAt: index }),
       ]),
     );
-    await seed({ 'rooms/r1': roomFields(), ...people });
+    await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields(), ...people });
     const show = vi.spyOn(TestBed.inject(ToastService), 'show');
     const model = start();
     await vi.waitFor(() => {
@@ -263,7 +278,7 @@ describe('JoinViewModel', () => {
     });
 
     it('should show the room once they are accepted', async () => {
-      await seed({ 'rooms/r1': roomFields() });
+      await seed({ 'rooms/room-aaaaaaaaaaaa': roomFields() });
       const model = start(false);
       model.termsControl.setValue(true);
 
@@ -277,8 +292,8 @@ describe('JoinViewModel', () => {
 
     it('should go straight back to the room when the guest already has a seat', async () => {
       await seed({
-        'rooms/r1': roomFields(),
-        'rooms/r1/participants/fake-guest-uid': participantFields(),
+        'rooms/room-aaaaaaaaaaaa': roomFields(),
+        'rooms/room-aaaaaaaaaaaa/participants/fake-guest-uid': participantFields(),
       });
       const model = start(false);
       model.termsControl.setValue(true);
@@ -286,7 +301,7 @@ describe('JoinViewModel', () => {
       model.acceptTerms();
 
       await vi.waitFor(() => {
-        expect(navigate).toHaveBeenCalledWith(['/', 'r', 'r1']);
+        expect(navigate).toHaveBeenCalledWith(['/', 'r', 'room-aaaaaaaaaaaa']);
       });
     });
   });

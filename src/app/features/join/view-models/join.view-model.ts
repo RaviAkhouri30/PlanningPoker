@@ -42,6 +42,7 @@ import { RoomsService } from '@shared/services/rooms.service';
 import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
+import { isCurrentRoomId } from '@shared/utils/room-id.util';
 import { isRefused } from '@shared/utils/store-error.util';
 import { USAGE_LIMITS } from '@shared/constants/usage-limits.constants';
 import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
@@ -170,6 +171,11 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   }
 
   protected override attachViewHandler(): Observable<unknown> {
+    // A retired room's id (ADR-0017): gone, said without a read the rules would refuse.
+    if (!isCurrentRoomId(this.roomId)) {
+      this.patch({ status: JoinStatus.Missing });
+      return of(null);
+    }
     // defer: what was accepted is read when the page starts, not when the stream is built.
     return defer(() => (this.terms.accepted() ? of(undefined) : this.acceptances)).pipe(
       // One acceptance at most, so switchMap only ever opens the room once.
