@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.1] — 2026-12-17
+
+### Security
+
+- **No known vulnerable dependencies** (ADR-0021). GitHub reported 44 on `main` (4 critical, 28
+  high); `npm audit` now finds none in the app, `api/` or `functions/`. Angular moves to 22.3
+  (with the patched Vite), the lint tools and `firebase-tools` to their patched releases, and the
+  rest of the lockfiles update in range. Overrides scoped to `firebase-tools` force the patched
+  `tar`, `glob`, `uuid`, `rimraf` and `@opentelemetry/core` that its latest release still lacks.
+
+### Changed
+
+- The port adapters `extends` their abstract ports instead of `implements` them, as the new
+  `typescript-eslint` rule asks; behaviour is unchanged.
+
 ## [1.16.0] — 2026-12-16
 
 ### Added

@@ -1,13 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  type ActivatedRouteSnapshot,
-  Router,
-  type RouterStateSnapshot,
-  type UrlTree,
-  provideRouter,
-} from '@angular/router';
+import { Router, type UrlTree, provideRouter } from '@angular/router';
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
+import { routerSnapshot } from '@shared/testing/router-snapshot';
 import { testBackendProviders } from '@shared/testing/test-backend';
 import { returningGuestGuard } from './returning-guest.guard';
 
@@ -17,10 +12,9 @@ describe('returningGuestGuard', () => {
   });
 
   function decide(): boolean | UrlTree {
+    const { route, state } = routerSnapshot();
     return TestBed.runInInjectionContext(
-      () =>
-        returningGuestGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as
-          boolean | UrlTree,
+      () => returningGuestGuard(route, state) as boolean | UrlTree,
     );
   }
 

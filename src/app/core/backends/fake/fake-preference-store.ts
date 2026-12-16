@@ -1,7 +1,7 @@
-import { type IPreferenceStore } from '@core/interfaces/i-preference-store';
+import { IPreferenceStore } from '@core/interfaces/i-preference-store';
 
 /** Keeps preferences in memory, for specs. */
-export class FakePreferenceStore implements IPreferenceStore {
+export class FakePreferenceStore extends IPreferenceStore {
   private readonly saved = new Map<string, string>();
 
   public read(key: string): string | null {

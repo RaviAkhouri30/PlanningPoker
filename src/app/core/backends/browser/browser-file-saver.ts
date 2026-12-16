@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
 import { type Observable, of, throwError } from 'rxjs';
-import { type IFileSaver, type ISavedFile } from '@core/interfaces/i-file-saver';
+import { IFileSaver, type ISavedFile } from '@core/interfaces/i-file-saver';
 
 /** Downloads a file through a temporary link to an in-memory blob; nothing is uploaded. */
-export class BrowserFileSaver implements IFileSaver {
+export class BrowserFileSaver extends IFileSaver {
   private readonly document = inject(DOCUMENT);
   /** The last file's blob, kept until the next save (see below). */
   private lastHref: string | null = null;

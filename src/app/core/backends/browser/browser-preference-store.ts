@@ -1,9 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
-import { type IPreferenceStore } from '@core/interfaces/i-preference-store';
+import { IPreferenceStore } from '@core/interfaces/i-preference-store';
 
 /** Keeps preferences in the browser's `localStorage`. */
-export class BrowserPreferenceStore implements IPreferenceStore {
+export class BrowserPreferenceStore extends IPreferenceStore {
   private readonly window = inject(DOCUMENT).defaultView;
 
   public read(key: string): string | null {

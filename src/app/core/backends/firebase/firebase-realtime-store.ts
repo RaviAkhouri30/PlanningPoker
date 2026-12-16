@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { type Observable, catchError, switchMap, throwError } from 'rxjs';
 import {
-  type IRealtimeStore,
+  IRealtimeStore,
   type IStoredDocument,
   type StoreFields,
   type StoreWrite,
@@ -11,7 +11,7 @@ import { type IFirestoreGateway } from './i-firestore-gateway';
 import { toStoreError } from './store-error.mapper';
 
 /** Cloud Firestore adapter for `IRealtimeStore` (ADR-0006); the SDK loads on first use. */
-export class FirebaseRealtimeStore implements IRealtimeStore {
+export class FirebaseRealtimeStore extends IRealtimeStore {
   private readonly gateway$ = inject(FirestoreConnection).gateway$;
 
   public watchDocument(path: string): Observable<StoreFields | null> {

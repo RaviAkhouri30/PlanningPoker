@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { type Observable, catchError, of, shareReplay, switchMap, throwError } from 'rxjs';
 import { AuthErrorKind } from '@core/enums/auth-error-kind.enum';
-import { AuthError, type IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
+import { AuthError, IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
 import { APP_ENVIRONMENT } from '@core/tokens/app-environment.token';
 import { FIREBASE_CONFIG } from '@core/tokens/firebase-config.token';
 import { toAuthError } from './auth-error.mapper';
@@ -12,12 +12,13 @@ import { type IAuthGateway } from './i-auth-gateway';
  * Firebase Authentication adapter (ADR-0007). The SDK loads on first use (`AUTH_GATEWAY_LOADER`);
  * failures become `AuthError`s, so no Firebase type or code reaches the app.
  */
-export class FirebaseAuthService implements IAuthService {
+export class FirebaseAuthService extends IAuthService {
   public readonly user$: Observable<IAuthUser | null>;
 
   private readonly gateway$: Observable<IAuthGateway> | null;
 
   public constructor() {
+    super();
     const config = inject(FIREBASE_CONFIG);
     const load = inject(AUTH_GATEWAY_LOADER);
     // shareReplay: the chunk loads and the SDK initialises once; a failed load isn't cached.

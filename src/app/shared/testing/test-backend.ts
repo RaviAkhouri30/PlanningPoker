@@ -43,6 +43,18 @@ export function testBackendProviders(): Provider[] {
 }
 
 /** Accepts the terms, as a returning guest's browser already has. */
+/**
+ * The Fake file saver the test backend provides, checked with `instanceof` rather than cast, so a
+ * spec can read what was saved.
+ */
+export function fakeFileSaver(): FakeFileSaver {
+  const saver = TestBed.inject(IFileSaver);
+  if (!(saver instanceof FakeFileSaver)) {
+    throw new TypeError('testBackendProviders() provides the Fake file saver');
+  }
+  return saver;
+}
+
 export function acceptTerms(): void {
   TestBed.inject(TermsService).accept();
 }

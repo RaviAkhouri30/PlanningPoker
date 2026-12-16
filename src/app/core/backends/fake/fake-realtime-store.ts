@@ -10,7 +10,7 @@ import {
 } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
 import {
-  type IRealtimeStore,
+  IRealtimeStore,
   type IStoredDocument,
   Increment,
   SERVER_TIME,
@@ -26,7 +26,7 @@ type Documents = ReadonlyMap<string, StoreFields>;
  * the whole map, so watchers see one consistent state per commit, as with Firestore.
  * Enforces no rules: the rules are tested against the emulator (`npm run test:rules`).
  */
-export class FakeRealtimeStore implements IRealtimeStore {
+export class FakeRealtimeStore extends IRealtimeStore {
   private readonly clock = inject(CLOCK);
   private readonly documents = new BehaviorSubject<Documents>(new Map());
 

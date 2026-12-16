@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, throwError } from 'rxjs';
-import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { type FakeFileSaver } from '@core/backends/fake/fake-file-saver';
 import { LoggerService } from '@core/services/logger.service';
-import { roomFields, seed, testBackendProviders } from '@shared/testing/test-backend';
+import {
+  fakeFileSaver,
+  roomFields,
+  seed,
+  testBackendProviders,
+} from '@shared/testing/test-backend';
 import { RoomBackupReader } from './room-backup-reader.service';
 import { RoomBackupService } from './room-backup.service';
 
@@ -19,7 +23,7 @@ describe('RoomBackupService', () => {
   });
 
   function saver(): FakeFileSaver {
-    return TestBed.inject(IFileSaver) as FakeFileSaver;
+    return fakeFileSaver();
   }
 
   it('should save a CSV named after the room when one room is backed up', async () => {
