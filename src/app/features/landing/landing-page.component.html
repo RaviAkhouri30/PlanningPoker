@@ -14,6 +14,7 @@
         [linkPrefix]="model.linkPrefix"
         [slug]="model.slugPreview()"
         [createLabel]="model.createLabel()"
+        [createError]="model.heroError()"
         [avatar]="model.avatar()"
         [avatarColour]="model.avatarColour()"
         (avatarPick)="model.pickAvatar($event)"
@@ -29,6 +30,7 @@
       <app-hero-stage />
     </div>
   </section>
+  <app-watch-demo />
   <app-how-it-works />
   <app-feature-grid />
   <app-guest-account />
@@ -37,8 +39,8 @@
     [name]="model.createForm.controls.name"
     [terms]="model.createForm.controls.terms"
     [creating]="model.view().creating"
-    [createError]="model.view().createError"
-    (create)="model.createRoom()"
+    [createError]="model.closingError()"
+    (create)="model.createRoom(closing)"
   />
 </main>
 <app-landing-footer />

@@ -232,12 +232,22 @@ service cloud.firestore {
               + duration.value(20, 's'));
       }
 
+      // "Gone" (`leftAt`), stamped as a tab closes or leaves the room, at most every 5 seconds;
+      // cleared (null) when the person is back, which a reload does at once, so it isn't limited.
+      function leftAllowed() {
+        return unchanged('leftAt')
+          || request.resource.data.leftAt == null
+          || (request.resource.data.leftAt == request.time
+            && request.time > resource.data.get('leftAt', timestamp.value(0))
+              + duration.value(5, 's'));
+      }
+
       // Anything on a seat but presence changes at most once a second, stamped `changedAt`; a vote
       // or a vote taken back comes with that change, so it is limited too (ADR-0017). A new seat
       // has no stamp, so its first change (often the first vote) goes through at once.
       function editAllowed() {
         let edits = request.resource.data.diff(resource.data).affectedKeys()
-          .difference(['lastSeenAt'].toSet());
+          .difference(['lastSeenAt', 'leftAt'].toSet());
         return edits.size() == 0
           || (edits.hasAny(['changedAt']) && request.resource.data.changedAt == request.time
             && request.time > resource.data.get('changedAt', timestamp.value(0))
@@ -262,10 +272,11 @@ service cloud.firestore {
         // changes nothing is refused: it would be a billed write for free.
         allow update: if isUser(uid)
           && changedOnly(['displayName', 'colour', 'role', 'avatar', 'votedRound',
-              'lastSeenAt', 'changedAt'])
+              'lastSeenAt', 'leftAt', 'changedAt'])
           && request.resource.data.diff(resource.data).affectedKeys().size() > 0
           && validSeat(request.resource.data)
           && presenceAllowed()
+          && leftAllowed()
           && editAllowed()
           && (unchanged('votedRound') || request.resource.data.votedRound == null
             || request.resource.data.votedRound == get(roomPath(roomId)).data.round);

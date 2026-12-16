@@ -74,7 +74,12 @@ export class StoriesListComponent {
     { id: StoryTab.All, label: 'All', count: this.counts().all },
   ]);
   protected readonly emptyText = computed(() => {
-    if (this.counts().all > 0) {
+    const { done, all } = this.counts();
+    // Every story settled: the empty To do list is the room's finish line, not a blank.
+    if (all > 0 && done === all && this.tab() === StoryTab.Active) {
+      return ROOM_MESSAGES.allStoriesDone;
+    }
+    if (all > 0) {
       return ROOM_MESSAGES.noStoriesInTab;
     }
     return this.isModerator() ? ROOM_MESSAGES.noStoriesModerator : ROOM_MESSAGES.noStoriesPlayer;

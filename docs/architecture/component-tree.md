@@ -16,7 +16,8 @@ flowchart TB
   srl -. "Forget: asks first" .-> frd["forget-room-dialog: delete for everyone, or leave"]
   frd --> hb["hold-button (shared): fires once held until it fills"]
 
-  landing --> lh[landing-header] & hf[hero-form] & hs[hero-stage] & hiw[how-it-works]
+  landing --> lh[landing-header] & hf[hero-form] & hs[hero-stage] & wd[watch-demo] & hiw[how-it-works]
+  wd --> ve["video-embed (shared): poster + play, then the youtube-nocookie player"]
   hs --> hseat["hero-seat: avatar, name, card turning over (host: puck)"] & hfl[hero-floats: demo join toasts]
   landing --> fg[feature-grid] & ga[guest-account] & faq[faq-list] & cta[closing-cta] & lf[landing-footer]
 

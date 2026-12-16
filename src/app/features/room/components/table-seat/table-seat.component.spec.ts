@@ -92,6 +92,8 @@ describe('TableSeatComponent', () => {
   it('should tell screen readers who hosts, after a comma, when the seat is the host', () => {
     const element = render({ isHost: true, isPlayer: false, status: 'Watching' });
 
-    expect(element.querySelector('.visually-hidden')?.textContent).toBe(', Hosting, Watching');
+    expect(element.querySelector('.visually-hidden')?.textContent).toBe(
+      'Maya Chen, Hosting, Watching',
+    );
   });
 });

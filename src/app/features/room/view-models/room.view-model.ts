@@ -8,7 +8,6 @@ import {
   combineLatest,
   concatMap,
   distinctUntilChanged,
-  exhaustMap,
   filter,
   map,
   merge,
@@ -25,13 +24,8 @@ import { IServerClock } from '@core/interfaces/i-server-clock';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { CLOCK } from '@core/tokens/clock.token';
-import { PAGE_VISIBLE } from '@core/tokens/page-visible.token';
 import { ViewModel } from '@shared/base/view-model';
-import {
-  AUTO_REVEAL_DELAY_MS,
-  HEARTBEAT_INTERVAL_MS,
-  TIMER_TICK_MS,
-} from '@shared/constants/room.constants';
+import { AUTO_REVEAL_DELAY_MS, TIMER_TICK_MS } from '@shared/constants/room.constants';
 import { ROOM_ID_PARAM, ROOM_ROUTE_SEGMENT } from '@shared/constants/routes.constants';
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { ToastTone } from '@shared/enums/toast-tone.enum';
@@ -55,6 +49,7 @@ import { MatPager } from './mat-pager';
 import { SettleCelebration } from './settle-celebration';
 import { VoteChangeNotices } from './vote-change-notices';
 import { RoomCommands } from './room-commands';
+import { RoomPresence } from './room-presence';
 import { RoomTour } from './room-tour';
 import { RoundCountdown } from './round-countdown';
 import { StoryCommands } from './story-commands';
@@ -151,7 +146,6 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   private readonly votes = inject(VotesService);
   private readonly clock = inject(CLOCK);
   private readonly serverClock = inject(IServerClock);
-  private readonly visible = inject(PAGE_VISIBLE);
   private readonly toast = inject(ToastService);
   private readonly logger = inject(LoggerService);
   private readonly actions = new Subject<IRoomAction>();
@@ -159,6 +153,7 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   private readonly joins = new JoinNotices();
   private readonly voteChanges = new VoteChangeNotices();
   private readonly myRooms = inject(MyRoomsService);
+  private readonly presence = new RoomPresence(this.roomId);
   /** My rooms is updated once per visit, not on every change in the room. */
   private remembered = false;
 
@@ -188,7 +183,7 @@ export class RoomViewModel extends ViewModel<IRoomState> {
         return merge(
           this.watchRoom(user.uid),
           this.tick(),
-          this.heartbeat(user.uid),
+          this.presence.keep(user.uid, this.changes),
           this.autoReveal(),
           this.mat.follow(),
           this.celebration.follow(),
@@ -298,30 +293,6 @@ export class RoomViewModel extends ViewModel<IRoomState> {
           }),
         ),
       ),
-    );
-  }
-
-  /**
-   * Beats once a minute while the tab is on screen. A hidden tab stays quiet, so a room left open
-   * in the background costs nothing, and after a while its seat shows as away, which it is.
-   * Coming back picks the minute up where it was: at once if it has passed, so the seat is back
-   * soon, but never more often, so switching tabs back and forth doesn't add writes.
-   */
-  private heartbeat(uid: string): Observable<unknown> {
-    // Joining has just stamped the seat, so the first beat is a full interval away.
-    let lastBeat = this.clock.now();
-    return this.visible.pipe(
-      distinctUntilChanged(),
-      // switchMap: hiding the tab cancels the beat, showing it starts a new one.
-      switchMap((visible) => {
-        const wait = Math.max(0, lastBeat + HEARTBEAT_INTERVAL_MS - this.clock.now());
-        return visible ? timer(wait, HEARTBEAT_INTERVAL_MS) : EMPTY;
-      }),
-      // exhaustMap: a slow write is never stacked behind another.
-      exhaustMap(() => {
-        lastBeat = this.clock.now();
-        return this.participants.heartbeat(this.roomId, uid).pipe(catchError(() => EMPTY));
-      }),
     );
   }
 

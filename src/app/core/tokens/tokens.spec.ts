@@ -5,6 +5,7 @@ import { APP_ENVIRONMENT } from './app-environment.token';
 import { APP_ORIGIN } from './app-origin.token';
 import { CLOCK } from './clock.token';
 import { FIREBASE_CONFIG } from './firebase-config.token';
+import { PAGE_HIDDEN } from './page-hide.token';
 import { PAGE_VISIBLE } from './page-visible.token';
 import { RANDOM } from './random.token';
 
@@ -52,6 +53,27 @@ describe('tokens', () => {
 
   it('should provide the build environment by default', () => {
     expect(TestBed.inject(APP_ENVIRONMENT).backend).toBeDefined();
+  });
+
+  it('should emit when the page goes away', () => {
+    const seen: unknown[] = [];
+    const subscription = TestBed.inject(PAGE_HIDDEN).subscribe((event) => seen.push(event));
+
+    window.dispatchEvent(new Event('pagehide'));
+    subscription.unsubscribe();
+
+    expect(seen).toEqual([undefined]);
+  });
+
+  it('should never emit when there is no window', () => {
+    TestBed.overrideProvider(DOCUMENT, { useValue: { defaultView: null } });
+    const seen: unknown[] = [];
+
+    TestBed.inject(PAGE_HIDDEN)
+      .subscribe((event) => seen.push(event))
+      .unsubscribe();
+
+    expect(seen).toEqual([]);
   });
 
   describe('PAGE_VISIBLE', () => {

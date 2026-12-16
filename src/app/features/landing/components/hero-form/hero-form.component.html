@@ -74,7 +74,7 @@
       [roomName]="forms().create.controls.roomName.value"
     />
   } @else {
-    @if (state().createError; as error) {
+    @if (createError(); as error) {
       <p class="field-error panel__create-error" role="alert">
         <app-icon [name]="alertIcon" [size]="16" />{{ error }}
       </p>

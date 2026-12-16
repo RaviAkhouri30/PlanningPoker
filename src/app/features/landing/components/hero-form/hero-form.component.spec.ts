@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { CreateStep } from '../../models/create-step.enum';
+import { CreateOrigin } from '../../models/create-origin.enum';
 import { IDLE_LANDING } from '../../models/i-landing-state';
 import { HeroFormComponent, type IHeroForms } from './hero-form.component';
 
@@ -68,6 +69,7 @@ describe('HeroFormComponent', () => {
       creating: true,
       createStep: CreateStep.Setup,
       createError: null,
+      createOrigin: CreateOrigin.Hero,
       joining: true,
       codeError: 'No room has that code.',
     });
@@ -108,7 +110,9 @@ describe('HeroFormComponent', () => {
   });
 
   it('should show why creating failed by the button when the last try failed', () => {
-    const { element } = render({ ...IDLE_LANDING, createError: 'Could not create the room.' });
+    const { element, fixture } = render();
+    fixture.componentRef.setInput('createError', 'Could not create the room.');
+    fixture.detectChanges();
 
     expect(element.querySelector('.panel__create-error')?.getAttribute('role')).toBe('alert');
     expect(element.querySelector('.panel__create-error')?.textContent).toContain(

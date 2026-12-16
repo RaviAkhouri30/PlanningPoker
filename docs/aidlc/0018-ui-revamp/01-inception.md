@@ -7,18 +7,18 @@ The owner asked for a complete revamp of the UI and UX. They named three problem
 and the whole experience should feel much better. A walkthrough of 1.15.0 on the Fake backend
 (desktop 1440 × 900, phone 390 × 844) found the rest:
 
-| #   | Problem                                                                                                                                                                 | Source      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1   | "⋮" on a story opens a full-width "Set status" strip under the row, which pushes the table down. Edit and Delete sit beside it as separate buttons, so each row has 3–4 controls | Owner       |
-| 2   | Creating a room shows only "Creating your room…" on the button while the Firebase SDK downloads, the guest signs in and the room is written: several seconds on a first visit | Owner       |
-| 3   | Opening a room (from the create flow, My rooms or a link) shows only "Opening the room…" until the first snapshots arrive; the join page does the same                  | Owner       |
-| 4   | The room header holds 8 controls (timer, Add story, Invite, My rooms, theme, tour, avatar…). "My rooms" is a green button that matches nothing else. On a phone it wraps to 3 rows | Walkthrough |
+| #   | Problem                                                                                                                                                                                | Source      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | "⋮" on a story opens a full-width "Set status" strip under the row, which pushes the table down. Edit and Delete sit beside it as separate buttons, so each row has 3–4 controls       | Owner       |
+| 2   | Creating a room shows only "Creating your room…" on the button while the Firebase SDK downloads, the guest signs in and the room is written: several seconds on a first visit          | Owner       |
+| 3   | Opening a room (from the create flow, My rooms or a link) shows only "Opening the room…" until the first snapshots arrive; the join page does the same                                 | Owner       |
+| 4   | The room header holds 8 controls (timer, Add story, Invite, My rooms, theme, tour, avatar…). "My rooms" is a green button that matches nothing else. On a phone it wraps to 3 rows     | Walkthrough |
 | 5   | The "poker table" is a tall card with one floating seat ("You") and the deck inside it. 13 cards wrap to 2 rows on desktop and 4 rows on a phone, leaving "100", "?" and "☕" orphaned | Walkthrough |
-| 6   | "Now estimating" is a separate card from the table, with a big red "Stop voting" button that looks like an error                                                        | Walkthrough |
-| 7   | Moderator controls show 4 action buttons and 6 settings at all times. On a phone they sit below the stories, so the moderator scrolls past the backlog to flip the cards | Walkthrough |
-| 8   | The results (average, distribution, agreement, accept) replace the deck inside the same tall card; on a phone the page is about 2,700 px tall                          | Walkthrough |
-| 9   | My rooms is a plain list with "Forget", "CSV" and "Open" on every row and no loading state                                                                              | Walkthrough |
-| 10  | The landing hero's form fades in after the text, so it looks disabled for a moment                                                                                      | Walkthrough |
+| 6   | "Now estimating" is a separate card from the table, with a big red "Stop voting" button that looks like an error                                                                       | Walkthrough |
+| 7   | Moderator controls show 4 action buttons and 6 settings at all times. On a phone they sit below the stories, so the moderator scrolls past the backlog to flip the cards               | Walkthrough |
+| 8   | The results (average, distribution, agreement, accept) replace the deck inside the same tall card; on a phone the page is about 2,700 px tall                                          | Walkthrough |
+| 9   | My rooms is a plain list with "Forget", "CSV" and "Open" on every row and no loading state                                                                                             | Walkthrough |
+| 10  | The landing hero's form fades in after the text, so it looks disabled for a moment                                                                                                     | Walkthrough |
 
 ## Design direction (proposed, detailed in 02-design)
 
@@ -86,13 +86,13 @@ and the whole experience should feel much better. A walkthrough of 1.15.0 on the
    a "Room settings" sheet (a dialog on a phone). The moderator still doesn't vote by default.
 10. **Unchanged behaviour.** Every feature and rule from 1.15.0 still works. e2e Page Objects are
     updated, but every user journey still passes. The only data and rules change is criterion 12.
-12. **Changing a vote after the flip** (added by the owner, 2026-12-16). Room settings has "Allow
+11. **Changing a vote after the flip** (added by the owner, 2026-12-16). Room settings has "Allow
     changing votes after the flip", **off by default**. When it's on, a player can pick another
     card after the flip until the estimate is settled (accepted, skipped or voted again); the
     seat cards, piles and stats update live. When it's off, cards lock at the flip, as today. After the
     estimate is settled, no vote can change, whatever the setting. `firestore.rules` enforces
     both, with rules tests for every allow and deny.
-11. **Quality.** WCAG 2.2 AA (axe clean on every page, both themes), Lighthouse Performance ≥ 95 and
+12. **Quality.** WCAG 2.2 AA (axe clean on every page, both themes), Lighthouse Performance ≥ 95 and
     Accessibility 100, the component style budget, 90 % coverage, and 0 lint warnings.
 
 ## Units of work
@@ -134,6 +134,7 @@ Each unit ships behind the same branch and can be reviewed on its own:
 ## Approval
 
 Approved by the owner on 2026-12-16.
+
 - The owner's rule stays: a moderator doesn't vote by default ("I vote too" is off for a new room).
 - **Anchoring**: a vote changed after the flip is made with everyone's cards in view. That's
   why the setting is off by default and the moderator chooses it per room.

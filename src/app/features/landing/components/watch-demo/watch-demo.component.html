@@ -1,0 +1,28 @@
+<section id="watch" class="section" aria-labelledby="watch-title">
+  <div class="section__head">
+    <span class="chip watch__chip">Watch</span>
+    <h2 class="section__title" id="watch-title">See a sprint estimated in under a minute.</h2>
+  </div>
+  <div class="watch">
+    <figure class="watch__item watch__item--wide">
+      <app-video-embed
+        [videoId]="tour.id"
+        [title]="tour.title"
+        [label]="tour.label"
+        [poster]="tour.poster"
+        [shape]="tour.shape"
+      />
+      <figcaption class="watch__caption">{{ tour.caption }}</figcaption>
+    </figure>
+    <figure class="watch__item watch__item--tall">
+      <app-video-embed
+        [videoId]="short.id"
+        [title]="short.title"
+        [label]="short.label"
+        [poster]="short.poster"
+        [shape]="short.shape"
+      />
+      <figcaption class="watch__caption">{{ short.caption }}</figcaption>
+    </figure>
+  </div>
+</section>

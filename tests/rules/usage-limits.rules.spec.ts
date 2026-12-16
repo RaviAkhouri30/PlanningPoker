@@ -228,6 +228,20 @@ describe('firestore.rules · usage limits', () => {
 
       await expect(updateDoc(mine, { lastSeenAt: serverTimestamp() })).resolves.not.toEqual(DENIED);
     });
+
+    it('should take a "gone" stamp at most every 5 seconds, and its clearing at any time', async () => {
+      await createRoom(mod);
+      await takeSeat(maya, 'maya');
+      const mine = doc(maya, STORE_PATHS.participant(ROOM, 'maya'));
+
+      await expect(updateDoc(mine, { leftAt: serverTimestamp() })).resolves.not.toEqual(DENIED);
+      await expect(updateDoc(mine, { leftAt: null })).resolves.not.toEqual(DENIED);
+      await expect(updateDoc(mine, { leftAt: serverTimestamp() })).rejects.toMatchObject(DENIED);
+      await expect(updateDoc(mine, { leftAt: ago(MINUTE) })).rejects.toMatchObject(DENIED);
+      await expect(
+        updateDoc(doc(mod, STORE_PATHS.participant(ROOM, 'maya')), { leftAt: serverTimestamp() }),
+      ).rejects.toMatchObject(DENIED);
+    });
   });
 });
 

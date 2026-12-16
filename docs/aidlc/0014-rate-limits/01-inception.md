@@ -22,13 +22,13 @@ anything, before it can use up the owner's ₹1000 a month.
 
 ## Proposed limits (to approve)
 
-| What                       | Limit                         | Enforced by                            |
-| -------------------------- | ----------------------------- | -------------------------------------- |
-| New rooms per guest        | 1 every 30 seconds, 20 a day  | `firestore.rules`                      |
-| Presence updates per seat  | 1 every 20 seconds (app: 60)  | `firestore.rules`                      |
-| People in a room           | 50                            | `firestore.rules`                      |
-| Stories in a room          | 200                           | `firestore.rules`                      |
-| Firestore use, whole app   | 750,000 units a day, then a pause (see below) | A scheduled function closing the rules |
+| What                      | Limit                                         | Enforced by                            |
+| ------------------------- | --------------------------------------------- | -------------------------------------- |
+| New rooms per guest       | 1 every 30 seconds, 20 a day                  | `firestore.rules`                      |
+| Presence updates per seat | 1 every 20 seconds (app: 60)                  | `firestore.rules`                      |
+| People in a room          | 50                                            | `firestore.rules`                      |
+| Stories in a room         | 200                                           | `firestore.rules`                      |
+| Firestore use, whole app  | 750,000 units a day, then a pause (see below) | A scheduled function closing the rules |
 
 The daily limit was proposed as 1,000,000 reads. It became 750,000 weighted units (reads ×1, writes
 ×4, deletes ×1, API requests ×1), because writes cost about three times a read and reads made by

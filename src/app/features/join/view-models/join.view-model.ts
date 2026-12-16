@@ -19,8 +19,10 @@ import {
 import { IAuthService } from '@core/interfaces/i-auth-service';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
+import { CLOCK } from '@core/tokens/clock.token';
 import { RANDOM } from '@core/tokens/random.token';
 import { ViewModel } from '@shared/base/view-model';
+import { ONLINE_WINDOW_MS } from '@shared/constants/room.constants';
 import { animalAt } from '@shared/constants/animals.constants';
 import { LIMITS } from '@shared/constants/limits.constants';
 import { AVATAR_PALETTE } from '@shared/constants/palette.constants';
@@ -90,6 +92,14 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   /** The page's state, never undefined. */
   public readonly view = computed(() => this.data() ?? LOADING_JOIN);
 
+  /**
+   * Who is in the room now, for the preview: seats whose owner was seen lately and hasn't left,
+   * so "Live now" doesn't count someone who closed the tab long ago.
+   */
+  public readonly online = computed(() =>
+    this.view().people.filter((person) => person.isOnline(this.clock.now(), ONLINE_WINDOW_MS)),
+  );
+
   /** The link as people see it, e.g. `planningpoker.example.com/r/sprint-42-x7k2ab`. */
   public readonly linkLabel = `${inject(APP_ORIGIN).replace(/^https?:\/\//, '')}/${ROOM_ROUTE_SEGMENT}/${this.roomId}`;
 
@@ -99,6 +109,8 @@ export class JoinViewModel extends ViewModel<IJoinState> {
   /** The join button's words: "Join as Jordan" once a name is typed. */
   public readonly joinLabel: Signal<string>;
 
+  // Read lazily by `online`, so declaring it after is safe.
+  private readonly clock = inject(CLOCK);
   private readonly auth = inject(IAuthService);
   private readonly session = inject(GuestSessionService);
   private readonly rooms = inject(RoomsService);

@@ -1,17 +1,17 @@
 # Tooling
 
-| Tool                 | Config                                              | Runs with                         |
-| -------------------- | --------------------------------------------------- | --------------------------------- |
-| ESLint 10            | `eslint.config.mjs` (flat)                          | `npm run lint` (0 warnings)       |
-| Prettier             | `.prettierrc`                                       | `npm run format:check`            |
-| TypeScript           | `tsconfig*.json` (app, spec, e2e, rules, api)       | `npm run typecheck`               |
-| Vitest (unit)        | `angular.json` → `test` (jsdom, coverage ≥ 90 %)    | `npm test`, `npm run test:coverage` |
-| Vitest (rules)       | `vitest.rules.config.ts` (node, one file at a time) | `npm run test:rules` (emulator)   |
-| Vitest (api)         | `api/vitest.config.ts`                              | `npm run test:api`                |
-| Playwright (Fake)    | `playwright.config.ts`, port 4210                   | `npm run e2e`                     |
-| Playwright (Firebase)| `playwright.firebase.config.ts`, port 4310          | `npm run e2e:firebase` (emulator) |
-| Mermaid check        | `scripts/check-diagrams.mjs`                        | `npm run check:diagrams`          |
-| SonarQube            | `sonar-project.properties`                          | `npm run sonar`                   |
+| Tool                  | Config                                              | Runs with                           |
+| --------------------- | --------------------------------------------------- | ----------------------------------- |
+| ESLint 10             | `eslint.config.mjs` (flat)                          | `npm run lint` (0 warnings)         |
+| Prettier              | `.prettierrc`                                       | `npm run format:check`              |
+| TypeScript            | `tsconfig*.json` (app, spec, e2e, rules, api)       | `npm run typecheck`                 |
+| Vitest (unit)         | `angular.json` → `test` (jsdom, coverage ≥ 90 %)    | `npm test`, `npm run test:coverage` |
+| Vitest (rules)        | `vitest.rules.config.ts` (node, one file at a time) | `npm run test:rules` (emulator)     |
+| Vitest (api)          | `api/vitest.config.ts`                              | `npm run test:api`                  |
+| Playwright (Fake)     | `playwright.config.ts`, port 4210                   | `npm run e2e`                       |
+| Playwright (Firebase) | `playwright.firebase.config.ts`, port 4310          | `npm run e2e:firebase` (emulator)   |
+| Mermaid check         | `scripts/check-diagrams.mjs`                        | `npm run check:diagrams`            |
+| SonarQube             | `sonar-project.properties`                          | `npm run sonar`                     |
 
 `npm run verify` chains format, lint, diagrams, typecheck, unit coverage, api tests and the build.
 CI also runs `npm run test:rules`.

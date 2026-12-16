@@ -42,12 +42,13 @@ export class TableSeatComponent {
 
   protected readonly voted = SeatSlot.Card;
   /**
-   * What a screen reader hears after the name, e.g. "Hosting, Watching". The visible state line is
-   * hidden from them (it repeats or shortens this), so the host's role is said here.
+   * What a screen reader hears for the seat, e.g. "Alex Kim (you), Hosting, Watching": the full
+   * name (the visible one may be cut short) and the status. The visible lines are hidden from
+   * them, so the host's role is said here.
    */
   protected readonly spoken = computed(() => {
     const seat = this.seat();
-    return seat.isHost ? `${HOSTING}, ${seat.status}` : seat.status;
+    return [seat.fullName, ...(seat.isHost ? [HOSTING] : []), seat.status].join(', ');
   });
   protected readonly state = computed((): ISeatState => {
     const seat = this.seat();

@@ -10,14 +10,14 @@ only in a local checkout that has them.
 Round 3 started from a look at other estimation tools and at UI writing on calm interfaces, card
 games and loading. What it changed:
 
-| Finding                                                                                                                                       | Applied as                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Tools hide values until the reveal to prevent anchoring, but show _who_ has voted ([Parabol][parabol], [Kollabe][kollabe-reveal])             | A seat shows a tick ring once its owner voted; the face-down card goes to a pile in the middle      |
+| Finding                                                                                                                                                                             | Applied as                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Tools hide values until the reveal to prevent anchoring, but show _who_ has voted ([Parabol][parabol], [Kollabe][kollabe-reveal])                                                   | A seat shows a tick ring once its owner voted; the face-down card goes to a pile in the middle   |
 | The interesting moment is a scatter, not agreement. Median beats the mean, range shows uncertainty, the mode shows the majority ([Kollabe][kollabe-stats], [Atomic Object][atomic]) | Cards sort into piles by value; the verdict names who to hear from; the median is the suggestion |
-| "Close enough" counts: votes one deck step apart can settle after a quick word ([Kollabe][kollabe-disagree])                                  | The verdict has three states: everyone agrees, one step apart, spread                               |
-| Don't compete for attention you haven't earned: dim the chrome, let the work stand out ([Linear][linear])                                     | Quiet header and rail; the table and the hand carry the colour                                      |
-| Card values must read at any size; dim input while an action is pending ([card-game UI notes][blackjack])                                     | Every card visible, never overlapping; the picker is inert while a vote is being written          |
-| Skeletons work for predictable layouts, should show only the main structure, and shouldn't replace real speed ([LogRocket][skeleton])         | The room skeleton keeps to header, table, picker and rail; nothing below 300 ms shows a skeleton      |
+| "Close enough" counts: votes one deck step apart can settle after a quick word ([Kollabe][kollabe-disagree])                                                                        | The verdict has three states: everyone agrees, one step apart, spread                            |
+| Don't compete for attention you haven't earned: dim the chrome, let the work stand out ([Linear][linear])                                                                           | Quiet header and rail; the table and the hand carry the colour                                   |
+| Card values must read at any size; dim input while an action is pending ([card-game UI notes][blackjack])                                                                           | Every card visible, never overlapping; the picker is inert while a vote is being written         |
+| Skeletons work for predictable layouts, should show only the main structure, and shouldn't replace real speed ([LogRocket][skeleton])                                               | The room skeleton keeps to header, table, picker and rail; nothing below 300 ms shows a skeleton |
 
 [parabol]: https://www.parabol.co/resources/sprint-poker-meetings/
 [kollabe-reveal]: https://kollabe.com/product-updates/automatic-round-reveal
@@ -45,15 +45,15 @@ Everything around the table stays quiet.
 **Fixed geometry** (owner's rule: the inner table never changes size). Nothing on the table moves
 between states, so the flip never shifts the layout:
 
-| Element | Desktop | Phone (< 768 px) |
-| --- | --- | --- |
-| Story bar | 880 px, one line, aligned with the table's edges | full width |
-| Table | 880 × 585 px, 22 px padding so seats clear the rim by 10 px | full width × 511 px, 19 px padding |
-| Seat row (top and bottom) | 126 px high, up to 5 seats of 120 px | 100 px high, 3 seats |
-| Seat | 40 px avatar, name (cut with an ellipsis), state line (always present), 32 × 44 card | 32 px avatar, 22 × 30 card |
-| Inner table (mat) | **640 × 283 px**, 24 px padding on every side | full width × 267 px, 14 px padding |
-| Control panel | 880 px wide, 12 px under the table; cards spread to its 20 px padding | full width |
-| Vertical rhythm | 16 px from the header, 12 px between story bar, table and panel | 12 px |
+| Element                   | Desktop                                                                              | Phone (< 768 px)                   |
+| ------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
+| Story bar                 | 880 px, one line, aligned with the table's edges                                     | full width                         |
+| Table                     | 880 × 585 px, 22 px padding so seats clear the rim by 10 px                          | full width × 511 px, 19 px padding |
+| Seat row (top and bottom) | 126 px high, up to 5 seats of 120 px                                                 | 100 px high, 3 seats               |
+| Seat                      | 40 px avatar, name (cut with an ellipsis), state line (always present), 32 × 44 card | 32 px avatar, 22 × 30 card         |
+| Inner table (mat)         | **640 × 283 px**, 24 px padding on every side                                        | full width × 267 px, 14 px padding |
+| Control panel             | 880 px wide, 12 px under the table; cards spread to its 20 px padding                | full width                         |
+| Vertical rhythm           | 16 px from the header, 12 px between story bar, table and panel                      | 12 px                              |
 
 The inner table's size is set by its fullest state (the moderator after the flip) plus the padding;
 every other state centres its content in the same box. `room-table` sets these sizes from tokens
@@ -69,16 +69,16 @@ never as round as a pill.
 accent button's white text 6:1. The dark theme's table is `#1d2029` → `#15171e` with a darker
 mat (`#111318`) and light text (≥ 9:1). Card faces stay light so the numbers read the same in both.
 
-| New token        | Light                 | Dark                  | Use                                       |
-| ---------------- | --------------------- | --------------------- | ----------------------------------------- |
-| `table-top`      | `#ffffff`             | `#1d2029`             | Table surface, centre of its gradient     |
-| `table-bottom`   | `#f5f6f8`             | `#15171e`             | Table surface, edge                       |
-| `table-edge`     | `#e3e5ea`             | `#2a2e39`             | Table border                              |
-| `mat`            | `#f1f2f5` → `#f5f6f8` | `#111318` → `#13151b` | The recessed mat where votes land (inner shadow) |
-| `seat-empty`     | `#c9ccd6`             | `#4b5162`             | Dashed empty chair and a seat's empty card (thinking) |
-| `outlier`        | `#e0a72b`             | same                  | Border on the lowest and highest cards and piles, verdict dot (non-text, ≥ 3:1); text on it uses `#8a5300` on `#fff3dc` (7:1) |
-| `stock`          | `#ffffff`             | `#f3f1e8`             | Card faces                                |
-| `skeleton`       | `#e6e8ee` → `#f2f3f7` | `#20232c` → `#2a2e39` | Skeleton shimmer                          |
+| New token      | Light                 | Dark                  | Use                                                                                                                           |
+| -------------- | --------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `table-top`    | `#ffffff`             | `#1d2029`             | Table surface, centre of its gradient                                                                                         |
+| `table-bottom` | `#f5f6f8`             | `#15171e`             | Table surface, edge                                                                                                           |
+| `table-edge`   | `#e3e5ea`             | `#2a2e39`             | Table border                                                                                                                  |
+| `mat`          | `#f1f2f5` → `#f5f6f8` | `#111318` → `#13151b` | The recessed mat where votes land (inner shadow)                                                                              |
+| `seat-empty`   | `#c9ccd6`             | `#4b5162`             | Dashed empty chair and a seat's empty card (thinking)                                                                         |
+| `outlier`      | `#e0a72b`             | same                  | Border on the lowest and highest cards and piles, verdict dot (non-text, ≥ 3:1); text on it uses `#8a5300` on `#fff3dc` (7:1) |
+| `stock`        | `#ffffff`             | `#f3f1e8`             | Card faces                                                                                                                    |
+| `skeleton`     | `#e6e8ee` → `#f2f3f7` | `#20232c` → `#2a2e39` | Skeleton shimmer                                                                                                              |
 
 The existing dark `table-*` tokens are retired once nothing uses them. The People list's low and
 high cards switch from green and red to the same amber, so an outlier looks the same everywhere.
@@ -162,9 +162,9 @@ result and the decision read as one block:
    apart" (amber). Everyone the same: "Everyone agrees on 5" (green).
 2. **The settle row** (moderator), under a hairline, inside the mat (the owner's choice):
 
-   | Left                                        | Centre                 | Right          |
-   | ------------------------------------------- | ---------------------- | -------------- |
-   | "Other value" field (placeholder "e.g. 6")  | **Accept 5** (primary) | **Vote again** |
+   | Left                                       | Centre                 | Right          |
+   | ------------------------------------------ | ---------------------- | -------------- |
+   | "Other value" field (placeholder "e.g. 6") | **Accept 5** (primary) | **Vote again** |
 
 3. **Quick pick** chips right under the field (a group labelled "Quick pick" for screen readers): the median ("5 median"), every other voted value,
    and the next deck card up. A chip puts its value in the field.
@@ -252,8 +252,8 @@ Forget and Back up as CSV move into "⋮". The browser-data note becomes one qui
 
 ### Phone
 
-| Player voting                               | After the flip                                  | Loading                                       |
-| ------------------------------------------- | ----------------------------------------------- | --------------------------------------------- |
+| Player voting                               | After the flip                                        | Loading                                       |
+| ------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- |
 | ![Phone, voting](mockups/mobile-voting.png) | ![Phone, after the flip](mockups/mobile-revealed.png) | ![Phone, loading](mockups/mobile-loading.png) |
 
 Header: logo mark, room name, timer, Invite (icon), "⋯". The table keeps its two rows of three
@@ -306,24 +306,24 @@ flowchart TB
 
 New shared building blocks (`shared/components`):
 
-| Component / directive | Does                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Component / directive | Does                                                                                                                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app-menu`            | Menu button + popup: `aria-haspopup="menu"`, roving focus, ↑/↓/Home/End/type-ahead, Escape returns focus, click outside closes, flips up near the bottom. Items: `menuitem`, `menuitemradio`, separators, a danger tone |
-| `app-skeleton`        | A shimmer block (`line`, `circle`, `card`, `table` shapes), `aria-hidden`; the shimmer stops under reduced motion |
-| `app-sheet`           | Side sheet on the native `<dialog>` (`appModal`), full screen on a phone                               |
-| `app-segmented`       | The Stories / People switch and the filters: a `tablist` with arrow-key movement                       |
+| `app-skeleton`        | A shimmer block (`line`, `circle`, `card`, `table` shapes), `aria-hidden`; the shimmer stops under reduced motion                                                                                                       |
+| `app-sheet`           | Side sheet on the native `<dialog>` (`appModal`), full screen on a phone                                                                                                                                                |
+| `app-segmented`       | The Stories / People switch and the filters: a `tablist` with arrow-key movement                                                                                                                                        |
 
 Old → new in the room:
 
-| Today                                           | Becomes                                              |
-| ----------------------------------------------- | ---------------------------------------------------- |
-| `story-header` (separate card, red Stop voting) | `round-bar` + Stop voting in `round-tools`           |
-| `poker-table` (one seat, deck inside)           | `room-table` (seats with cards + middle) and `control-panel` |
-| `results-panel` + `custom-estimate`             | `results-panel` + `settle-estimate` (one form)       |
-| `moderator-controls` (4 actions + 6 settings)   | `round-tools` (in the control panel) + `room-settings-sheet` |
-| `players-panel`                                 | `people-list` in the rail                            |
-| `stories-table` + `story-actions` + `story-status-menu` | `stories-list` + `story-row` with `app-menu` |
-| "Opening the room…" text                        | `room-skeleton`                                      |
+| Today                                                   | Becomes                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| `story-header` (separate card, red Stop voting)         | `round-bar` + Stop voting in `round-tools`                   |
+| `poker-table` (one seat, deck inside)                   | `room-table` (seats with cards + middle) and `control-panel` |
+| `results-panel` + `custom-estimate`                     | `results-panel` + `settle-estimate` (one form)               |
+| `moderator-controls` (4 actions + 6 settings)           | `round-tools` (in the control panel) + `room-settings-sheet` |
+| `players-panel`                                         | `people-list` in the rail                                    |
+| `stories-table` + `story-actions` + `story-status-menu` | `stories-list` + `story-row` with `app-menu`                 |
+| "Opening the room…" text                                | `room-skeleton`                                              |
 
 ## Class diagram
 
@@ -415,11 +415,11 @@ closes and the focus goes back to "⋮". Escape closes without picking.
 
 ## Responsive layout
 
-| Width       | Layout                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| ≥ 1200 px   | Stage (table, control panel) + 380 px rail                                                 |
-| 768–1199 px | Stage full width; the rail's switch and lists go under the control panel                 |
-| < 768 px    | Compact header; small table with small seat cards; 5-column card panel; switch under it  |
+| Width       | Layout                                                                                  |
+| ----------- | --------------------------------------------------------------------------------------- |
+| ≥ 1200 px   | Stage (table, control panel) + 380 px rail                                              |
+| 768–1199 px | Stage full width; the rail's switch and lists go under the control panel                |
+| < 768 px    | Compact header; small table with small seat cards; 5-column card panel; switch under it |
 
 ## Accessibility
 

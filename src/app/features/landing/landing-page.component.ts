@@ -9,8 +9,10 @@ import { HeroStageComponent } from './components/hero-stage/hero-stage.component
 import { HowItWorksComponent } from './components/how-it-works/how-it-works.component';
 import { LandingFooterComponent } from './components/landing-footer/landing-footer.component';
 import { LandingHeaderComponent } from './components/landing-header/landing-header.component';
+import { WatchDemoComponent } from './components/watch-demo/watch-demo.component';
 import { type ILandingState } from './models/i-landing-state';
 import { LandingViewModel } from './view-models/landing.view-model';
+import { CreateOrigin } from './models/create-origin.enum';
 
 /** The landing page: create a room as a guest, or join one by code. */
 @Component({
@@ -19,6 +21,7 @@ import { LandingViewModel } from './view-models/landing.view-model';
     LandingHeaderComponent,
     HeroFormComponent,
     HeroStageComponent,
+    WatchDemoComponent,
     HowItWorksComponent,
     FeatureGridComponent,
     GuestAccountComponent,
@@ -34,4 +37,5 @@ import { LandingViewModel } from './view-models/landing.view-model';
 export default class LandingPageComponent extends BaseComponent<ILandingState> {
   protected override readonly model = inject(LandingViewModel);
   protected readonly forms = { create: this.model.createForm, code: this.model.codeForm };
+  protected readonly closing = CreateOrigin.Closing;
 }

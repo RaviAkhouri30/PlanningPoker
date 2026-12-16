@@ -34,13 +34,13 @@ import { RoomsService } from '@shared/services/rooms.service';
 import { TermsService } from '@shared/services/terms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { firstNameOf } from '@shared/utils/display.util';
-import { normaliseRoomCode, slugify } from '@shared/utils/room-id.util';
+import { isIssuableRoomCode, normaliseRoomCode, slugify } from '@shared/utils/room-id.util';
 import { isRefused } from '@shared/utils/store-error.util';
-import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { createFailure } from '../models/create-failure.util';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
 import { type ILocalProfile } from '@shared/interfaces/i-local-profile';
+import { CreateOrigin } from '../models/create-origin.enum';
 import { CreateStep } from '../models/create-step.enum';
 import { IDLE_LANDING, type ILandingState } from '../models/i-landing-state';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
@@ -102,6 +102,12 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   /** The create button's words: "Create room as Alex" once a name is typed. */
   public readonly createLabel: Signal<string>;
 
+  /** Why the hero's last try failed, or `null`: one form shows it, so it is announced once. */
+  public readonly heroError = computed(() => this.errorFrom(CreateOrigin.Hero));
+
+  /** Why the closing call to action's last try failed, or `null`. */
+  public readonly closingError = computed(() => this.errorFrom(CreateOrigin.Closing));
+
   /** Whether this browser has rooms to go back to (the header links to My rooms). */
   public readonly hasRooms = computed(() => this.myRooms.rooms().length > 0);
 
@@ -122,7 +128,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   private readonly terms = inject(TermsService);
   // Read lazily by `hasRooms`, so declaring it after is safe.
   private readonly myRooms = inject(MyRoomsService);
-  private readonly creates = new Subject<void>();
+  private readonly creates = new Subject<CreateOrigin>();
   private readonly codeLookups = new Subject<string>();
 
   public constructor() {
@@ -135,7 +141,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     this.avatarColour = computed(() => animalFace(this.avatar())?.colour ?? 0);
     this.slugPreview = computed(() => slugify(roomName()) || LANDING_MESSAGES.slugPlaceholder);
     this.createLabel = computed(() => {
-      if (this.view().createError !== null) {
+      if (this.errorFrom(CreateOrigin.Hero) !== null) {
         return LANDING_MESSAGES.retryLabel;
       }
       const first = firstNameOf(name());
@@ -147,7 +153,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
    * Creates the room, or shows the form's errors when it isn't valid. A missed terms box also gets
    * a toast: it sits under a long form, and on a phone its message can be off the screen.
    */
-  public createRoom(): void {
+  public createRoom(origin = CreateOrigin.Hero): void {
     if (this.createForm.invalid) {
       this.createForm.markAllAsTouched();
       if (this.createForm.controls.terms.invalid) {
@@ -156,7 +162,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       return;
     }
     this.terms.accept();
-    this.creates.next();
+    this.creates.next(origin);
   }
 
   /** Picks the organiser's animal. */
@@ -169,6 +175,12 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     const code = normaliseRoomCode(this.codeForm.controls.code.value);
     if (code === null) {
       this.patch({ codeError: LANDING_MESSAGES.codeInvalid });
+      return;
+    }
+    // A code with a 0, 1, O or I can't exist: say so now, rather than asking the server (which
+    // refuses such look-ups, and a refusal reads like an outage).
+    if (!isIssuableRoomCode(code)) {
+      this.patch({ codeError: LANDING_MESSAGES.codeUnknown });
       return;
     }
     // Looking a code up signs the visitor in as a guest, so the terms come first here too,
@@ -187,7 +199,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   protected override attachCommandHandler(): Observable<unknown> {
     return merge(
       // exhaustMap: a second click while a room is being created is ignored, not queued.
-      this.creates.pipe(exhaustMap(() => this.create())),
+      this.creates.pipe(exhaustMap((origin) => this.create(origin))),
       this.codeLookups.pipe(exhaustMap((code) => this.lookUp(code))),
       this.prepareSignIn(),
     );
@@ -206,13 +218,13 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     );
   }
 
-  private create(): Observable<string> {
+  private create(createOrigin: CreateOrigin): Observable<string> {
     const { name, roomName, facilitate, avatar } = this.createForm.getRawValue();
     // A facilitator sits as a spectator, so auto-reveal waits only for the players.
     const role = facilitate ? ParticipantRole.Spectator : ParticipantRole.Player;
     this.defaults.remember({ moderatorVotes: !facilitate });
     const displayName = name.trim();
-    this.patch({ creating: true, createStep: CreateStep.SignIn, createError: null });
+    this.patch({ creating: true, createStep: CreateStep.SignIn, createError: null, createOrigin });
     return this.auth.signInAsGuest(displayName).pipe(
       tap(() => {
         this.patch({ createStep: CreateStep.Setup });
@@ -262,7 +274,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       catchError((error: unknown) => {
         this.logger.error('Looking up a room code', error);
         this.patch({
-          codeError: isRefused(error) ? USAGE_MESSAGES.pausedShort : LANDING_MESSAGES.codeFailed,
+          codeError: isRefused(error) ? LANDING_MESSAGES.codeRefused : LANDING_MESSAGES.codeFailed,
         });
         return EMPTY;
       }),
@@ -270,6 +282,11 @@ export class LandingViewModel extends ViewModel<ILandingState> {
         this.patch({ joining: false });
       }),
     );
+  }
+
+  private errorFrom(origin: CreateOrigin): string | null {
+    const { createError, createOrigin } = this.view();
+    return createOrigin === origin ? createError : null;
   }
 
   private patch(change: Partial<ILandingState>): void {

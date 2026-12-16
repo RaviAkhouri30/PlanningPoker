@@ -19,10 +19,10 @@ import {
   stored,
   testBackendProviders,
 } from '@shared/testing/test-backend';
-import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 import { CreateStep } from '../models/create-step.enum';
 import { LandingViewModel } from './landing.view-model';
+import { CreateOrigin } from '../models/create-origin.enum';
 
 describe('LandingViewModel', () => {
   let model: LandingViewModel;
@@ -187,6 +187,27 @@ describe('LandingViewModel', () => {
     commit.mockRestore();
   });
 
+  it('should show the failure only by the closing form when that form asked', async () => {
+    const commit = vi
+      .spyOn(TestBed.inject(IRealtimeStore), 'commit')
+      .mockReturnValue(throwError(() => new Error('down')));
+    model.createForm.setValue({
+      name: 'Alex',
+      roomName: '',
+      avatar: Animal.Fox,
+      facilitate: false,
+      terms: true,
+    });
+
+    model.createRoom(CreateOrigin.Closing);
+
+    await vi.waitFor(() => {
+      expect(model.closingError()).toBe(LANDING_MESSAGES.createFailed);
+    });
+    expect(model.heroError()).toBeNull();
+    commit.mockRestore();
+  });
+
   it('should clear the last failure when the person tries again', async () => {
     const commit = vi
       .spyOn(TestBed.inject(IRealtimeStore), 'commit')
@@ -267,7 +288,7 @@ describe('LandingViewModel', () => {
     });
   });
 
-  it('should say the app is paused when looking up the code is refused', async () => {
+  it('should name the likely causes when looking up the code is refused', async () => {
     model.createForm.controls.terms.setValue(true);
     vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument').mockReturnValue(
       throwError(() => refused()),
@@ -277,8 +298,19 @@ describe('LandingViewModel', () => {
     model.joinByCode();
 
     await vi.waitFor(() => {
-      expect(model.view().codeError).toBe(USAGE_MESSAGES.pausedShort);
+      expect(model.view().codeError).toBe(LANDING_MESSAGES.codeRefused);
     });
+  });
+
+  it('should say no room has a code with characters no code uses, without asking the server', () => {
+    model.createForm.controls.terms.setValue(true);
+    const watch = vi.spyOn(TestBed.inject(IRealtimeStore), 'watchDocument');
+    model.codeForm.setValue({ code: 'ZZZZ-0000' });
+
+    model.joinByCode();
+
+    expect(model.view().codeError).toBe(LANDING_MESSAGES.codeUnknown);
+    expect(watch).not.toHaveBeenCalled();
   });
 
   it('should not sign anyone in or create a room before the terms are accepted', () => {

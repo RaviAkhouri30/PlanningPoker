@@ -54,6 +54,7 @@ export const ROOM_MESSAGES = {
   noStoriesModerator: 'No stories yet. Add them, then press Start voting.',
   noStoriesPlayer: 'No stories yet. The moderator adds them.',
   noStoriesInTab: 'Nothing here yet.',
+  allStoriesDone: 'All stories estimated.',
   storyAddedPrefix: 'Story added: ',
   timeWarningSuffix: ' seconds left to vote',
   timeUpLocked: 'Time’s up. Voting is closed until the moderator resets the timer.',
