@@ -27,10 +27,17 @@ describe('Landing sections', () => {
     expect(render(HowItWorksComponent).querySelectorAll('.step')).toHaveLength(STEPS.length);
   });
 
+  it('should pick the card of each step from the hand', () => {
+    const picked = [...render(HowItWorksComponent).querySelectorAll('.step__card--now')];
+
+    expect(picked.map((card) => card.textContent.trim())).toEqual(['1', '2', '3']);
+  });
+
   it('should show smart voting and every feature', () => {
     const grid = render(FeatureGridComponent);
 
-    expect(grid.querySelectorAll('.feature')).toHaveLength(FEATURES.length + 1);
+    expect(grid.querySelectorAll('.feature')).toHaveLength(FEATURES.length);
+    expect(grid.querySelectorAll('.bar')).toHaveLength(3);
     expect(grid.querySelector('.chip--accent')?.textContent).toContain('Suggested 5');
   });
 
@@ -54,12 +61,10 @@ describe('Landing sections', () => {
   });
 
   it('should queue one join toast per seat, each in its own slot, when the hero floats render', () => {
-    const toasts = render(HeroFloatsComponent).querySelectorAll<HTMLElement>(
-      '.float--joined .float__in',
-    );
+    const toasts = render(HeroFloatsComponent).querySelectorAll<HTMLElement>('.float .float__in');
 
     expect(toasts).toHaveLength(STAGE_JOINS.length);
-    expect(toasts[0]?.textContent).toContain('Maya joined via link');
+    expect(toasts[0]?.textContent).toContain('Mira joined via link');
     expect(toasts[1]?.style.getPropertyValue('--delay')).toBe(`${String(JOIN_SLOT_MS)}ms`);
   });
 });

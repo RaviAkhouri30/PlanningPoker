@@ -18,17 +18,17 @@
 }
 
 .page {
-  max-width: 760px;
+  max-width: t.$content-width;
   margin: 0 auto;
-  padding: 32px t.$gutter 72px;
+  padding: 40px t.$gutter 72px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 
   &__head {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   &__title {
@@ -38,6 +38,7 @@
   }
 
   &__lead {
+    margin: 0 0 6px;
     color: t.color('text');
     font-size: 16px;
     line-height: 1.6;
@@ -52,16 +53,20 @@
   }
 }
 
-.list-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+// A link-like button at the end of the browser-data line: an action, so a <button>.
+.backup-all {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 13px t.$font-body;
+  color: t.color('accent-text');
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 
-  &__title {
-    font: 700 16px t.$font-display;
-    color: t.color('ink');
+  &:disabled {
+    color: t.color('text-muted');
+    cursor: progress;
   }
 }
 

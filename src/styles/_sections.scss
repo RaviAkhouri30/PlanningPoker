@@ -15,9 +15,11 @@
     border-block: 1px solid t.color('line');
   }
 
+  // A band's own padding is the gutter, so its content takes the width the other sections'
+  // content does (the content width less both gutters): every section starts on one line.
   &__inner {
     width: 100%;
-    max-width: t.$content-width;
+    max-width: t.$content-width - 2 * t.$gutter;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -29,13 +31,6 @@
     flex-direction: column;
     gap: 14px;
     max-width: 680px;
-  }
-
-  &__kicker {
-    font: 600 14px t.$font-body;
-    color: t.color('accent-text');
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
   }
 
   &__title {

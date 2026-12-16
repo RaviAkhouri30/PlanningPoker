@@ -12,6 +12,9 @@ body {
   background: t.color('page');
   color: t.color('ink');
   font-family: t.$font-body;
+  // Inter's contextual alternates draw the x in "6x6" as a multiplication sign: room links and
+  // codes contain such runs and must read exactly as typed.
+  font-variant-ligatures: no-contextual;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,13 +51,6 @@ h3 {
 
 p {
   margin: 0;
-}
-
-.eyebrow {
-  font: 600 12px t.$font-body;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: t.color('text-muted');
 }
 
 .pulse {

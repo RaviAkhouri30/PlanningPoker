@@ -8,6 +8,8 @@ import {
   OPERATOR_COUNTRY,
   PRIVACY_UPDATED,
 } from '@shared/constants/legal.constants';
+import { LegalTocComponent } from './components/legal-toc/legal-toc.component';
+import { PRIVACY_SECTIONS } from './models/legal-sections.constants';
 
 /**
  * The privacy policy: what is stored, why, with whom, for how long, and how to have it deleted.
@@ -15,12 +17,13 @@ import {
  */
 @Component({
   selector: 'app-privacy-page',
-  imports: [LogoComponent, ThemeToggleComponent],
+  imports: [LegalTocComponent, LogoComponent, ThemeToggleComponent],
   templateUrl: './privacy-page.component.html',
   styleUrl: './legal-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class PrivacyPageComponent {
+  protected readonly sections = PRIVACY_SECTIONS;
   protected readonly updated = PRIVACY_UPDATED;
   protected readonly operator = COPYRIGHT_HOLDER;
   protected readonly country = OPERATOR_COUNTRY;

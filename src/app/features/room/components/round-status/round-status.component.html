@@ -1,0 +1,42 @@
+<div class="pot" aria-hidden="true">
+  @for (card of pot(); track card) {
+    <i class="pot__card"></i>
+  } @empty {
+    <i class="pot__card pot__card--slot"></i>
+  }
+</div>
+<div class="count" aria-live="polite">
+  <svg class="count__ring" viewBox="0 0 60 60" aria-hidden="true">
+    <circle class="count__track" cx="30" cy="30" r="26" />
+    <circle
+      class="count__fill"
+      cx="30"
+      cy="30"
+      r="26"
+      [attr.stroke-dasharray]="ringLength"
+      [attr.stroke-dashoffset]="ringOffset()"
+    />
+    <text class="count__ratio" x="30" y="35" text-anchor="middle">
+      {{ votedCount() }}/{{ playerCount() }}
+    </text>
+  </svg>
+  <span class="count__copy">
+    <span class="count__line"
+      ><strong class="count__number">{{ votedCount() }}</strong> of {{ playerCount() }} voted</span
+    >
+    <span class="count__detail">{{ detail() }}</span>
+    @if (hint()) {
+      <span class="count__hint">{{ hint() }}</span>
+    }
+  </span>
+</div>
+@if (isModerator()) {
+  <button
+    class="btn btn--primary btn--lg"
+    type="button"
+    [disabled]="votedCount() === 0"
+    (click)="reveal.emit()"
+  >
+    <app-icon [name]="eyeIcon" />Reveal cards
+  </button>
+}

@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { FakePreferenceStore } from '@core/backends/fake/fake-preference-store';
 import { IPreferenceStore } from '@core/interfaces/i-preference-store';
 import { type IRoomState, LOADING_ROOM } from '../models/i-room-state';
+import { RailTab } from '../models/rail-tab.enum';
 import { TOUR_SEEN_KEY, TOUR_SEEN_VALUE, TOUR_STEPS } from '../models/tour-steps.constants';
+import { TourTarget } from '../models/tour-target.enum';
 import { aState } from '../testing/room-fixtures';
 import { RoomTour } from './room-tour';
 
@@ -10,7 +12,7 @@ describe('RoomTour', () => {
   let state: IRoomState;
   let preferences: FakePreferenceStore;
 
-  function create(moderator: boolean, start: IRoomState = aState()): RoomTour {
+  function create(moderator: boolean, start: IRoomState = aState(), voting = true): RoomTour {
     state = start;
     preferences = new FakePreferenceStore();
     TestBed.configureTestingModule({
@@ -21,6 +23,7 @@ describe('RoomTour', () => {
         new RoomTour({
           view: () => state,
           isModerator: () => moderator,
+          isVoting: () => voting,
           patch: (change) => {
             state = { ...state, ...change };
           },
@@ -85,6 +88,27 @@ describe('RoomTour', () => {
 
   it('should give the moderator every step when the moderator replays it', () => {
     expect(create(true).steps()).toHaveLength(TOUR_STEPS.length);
+  });
+
+  it('should skip the cards for a moderator who only facilitates', () => {
+    const tour = create(true, aState(), false);
+
+    expect(tour.steps().map((step) => step.target)).not.toContain(TourTarget.Deck);
+    expect(tour.steps()).toHaveLength(TOUR_STEPS.length - 1);
+  });
+
+  it('should open the rail tab a step points into', () => {
+    const tour = create(false);
+    const people = tour.steps().findIndex((step) => step.target === TourTarget.People);
+    tour.start();
+
+    for (let step = 0; step < people; step += 1) {
+      tour.next();
+    }
+    expect(state.railTab).toBe(RailTab.People);
+    tour.next();
+
+    expect(state.railTab).toBe(RailTab.Stories);
   });
 
   it('should step forward and back, and close after the last step', () => {

@@ -1,89 +1,115 @@
-import { testBackendProviders } from '@shared/testing/test-backend';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { aPerson, aRoom } from '../../testing/room-fixtures';
+import { ThemeMode } from '@shared/enums/theme-mode.enum';
+import { ThemeService } from '@shared/services/theme.service';
+import { TEST_NOW, testBackendProviders } from '@shared/testing/test-backend';
+import { RoomView } from '../../models/room-view.builder';
 import { TimerPhase } from '../../models/timer-phase.enum';
+import { aPerson, aRoom, aState } from '../../testing/room-fixtures';
 import { RoomHeaderComponent } from './room-header.component';
 
 describe('RoomHeaderComponent', () => {
-  it('should show the room, presence, code and timer, and ask for the invite', () => {
+  let fixture: ComponentFixture<RoomHeaderComponent>;
+  let header: HTMLElement;
+  let events: string[];
+
+  function render(isModerator = true, people = 2): void {
     TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
-    const fixture = TestBed.createComponent(RoomHeaderComponent);
+    fixture = TestBed.createComponent(RoomHeaderComponent);
+    const state = aState({
+      people: Array.from({ length: people }, (_, index) => aPerson(`p${String(index)}`)),
+    });
     fixture.componentRef.setInput('room', aRoom());
-    fixture.componentRef.setInput('me', aPerson('mod'));
-    fixture.componentRef.setInput('onlineCount', 3);
-    fixture.componentRef.setInput('timer', '01:05');
-    const invite = vi.fn();
-    fixture.componentInstance.invite.subscribe(invite);
-    fixture.detectChanges();
-    const header = fixture.nativeElement as HTMLElement;
-
-    header.querySelector<HTMLButtonElement>('.btn')?.click();
-
-    expect(header.textContent).toContain('Sprint 42');
-    expect(header.textContent).toContain('3 online · code AAAA-AAAA');
-    expect(header.querySelector('[role="timer"]')?.textContent).toContain('01:05');
-    expect(header.querySelector('app-avatar')).not.toBeNull();
-    expect(invite).toHaveBeenCalled();
-    expect(header.textContent).not.toContain('Add story');
-  });
-
-  it('should ask to replay the tour when the tour button is pressed', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
-    const fixture = TestBed.createComponent(RoomHeaderComponent);
-    fixture.componentRef.setInput('room', aRoom());
-    const tourStart = vi.fn();
-    fixture.componentInstance.tourStart.subscribe(tourStart);
-    fixture.detectChanges();
-
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('[aria-label="Take the room tour"]')
-      ?.click();
-
-    expect(tourStart).toHaveBeenCalled();
-  });
-
-  it('should mark the countdown’s phase when time is running out', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
-    const fixture = TestBed.createComponent(RoomHeaderComponent);
-    fixture.componentRef.setInput('room', aRoom());
+    fixture.componentRef.setInput('online', RoomView.seats(state, TEST_NOW));
+    fixture.componentRef.setInput('timer', '00:30');
     fixture.componentRef.setInput('timerPhase', TimerPhase.Warning);
+    fixture.componentRef.setInput('timeLeft', 0.5);
+    fixture.componentRef.setInput('isModerator', isModerator);
+    events = [];
+    const component = fixture.componentInstance;
+    component.invite.subscribe(() => events.push('invite'));
+    component.copyLink.subscribe(() => events.push('copy'));
+    component.settings.subscribe(() => events.push('settings'));
+    component.addStory.subscribe(() => events.push('add'));
+    component.myRooms.subscribe(() => events.push('rooms'));
+    component.tourStart.subscribe(() => events.push('tour'));
+    document.body.append(fixture.nativeElement as HTMLElement);
     fixture.detectChanges();
+    header = fixture.nativeElement as HTMLElement;
+  }
 
-    const timer = (fixture.nativeElement as HTMLElement).querySelector('[role="timer"]');
-
-    expect(timer?.getAttribute('data-phase')).toBe(TimerPhase.Warning);
+  afterEach(() => {
+    header.remove();
   });
 
-  it('should show "Add story" and ask for the story field when the viewer moderates', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
-    const fixture = TestBed.createComponent(RoomHeaderComponent);
-    fixture.componentRef.setInput('room', aRoom());
-    fixture.componentRef.setInput('canAddStory', true);
-    const addStory = vi.fn();
-    fixture.componentInstance.addStory.subscribe(addStory);
-    fixture.detectChanges();
-    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      '.btn',
-    );
+  const byLabel = (label: string): HTMLButtonElement | null =>
+    header.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`);
 
-    buttons[0]?.click();
+  async function pick(label: string): Promise<void> {
+    byLabel('More')?.click();
+    await fixture.whenStable();
+    [...header.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
+      .find((item) => item.textContent.trim() === label)
+      ?.click();
+    await fixture.whenStable();
+  }
 
-    expect(buttons[0]?.textContent).toContain('Add story');
-    expect(addStory).toHaveBeenCalled();
+  it('should show the room, its code, who is here and the timer with its ring', () => {
+    render();
+
+    expect(header.querySelector('.bar__name')?.textContent).toBe('Sprint 42');
+    expect(header.querySelector('.bar__code')?.textContent).toContain('AAAA-AAAA');
+    expect(header.querySelector('.presence')?.getAttribute('aria-label')).toBe('2 here');
+    expect(header.querySelector('[role="timer"]')?.textContent).toContain('00:30');
+    expect(header.querySelector('[role="timer"]')?.getAttribute('data-phase')).toBe('warning');
+    expect(header.querySelector('.bar__ring-fill')?.getAttribute('stroke-dashoffset')).toBe('28.3');
   });
 
-  it('should link to My rooms when someone wants to switch rooms', () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), testBackendProviders()] });
-    const fixture = TestBed.createComponent(RoomHeaderComponent);
-    fixture.componentRef.setInput('room', aRoom());
+  it('should stack four faces and count the rest when more are here', () => {
+    render(true, 6);
 
-    fixture.detectChanges();
+    expect(header.querySelectorAll('.presence__face')).toHaveLength(4);
+    expect(header.querySelector('.presence__more')?.textContent).toBe('+2');
+  });
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
-      'a[title="Switch to another room"]',
-    );
-    expect(link?.textContent.trim()).toBe('My rooms');
-    expect(link?.getAttribute('href')).toBe('/rooms');
+  it('should ask for the invite, the link and Room settings', () => {
+    render();
+
+    header.querySelector<HTMLButtonElement>('.bar__invite')?.click();
+    header.querySelector<HTMLButtonElement>('.bar__code')?.click();
+    byLabel('Room settings')?.click();
+
+    expect(events).toEqual(['invite', 'copy', 'settings']);
+  });
+
+  it.each([
+    ['Add story', 'add'],
+    ['My rooms', 'rooms'],
+    ['Take the tour', 'tour'],
+  ])('should ask for %s from the menu', async (label, event) => {
+    render();
+
+    await pick(label);
+
+    expect(events).toEqual([event]);
+  });
+
+  it('should set the theme picked in the menu', async () => {
+    render();
+    const set = vi.spyOn(TestBed.inject(ThemeService), 'set');
+
+    await pick('Dark');
+
+    expect(set).toHaveBeenCalledWith(ThemeMode.Dark);
+  });
+
+  it('should hide Room settings and Add story from someone who does not moderate', async () => {
+    render(false);
+
+    byLabel('More')?.click();
+    await fixture.whenStable();
+
+    expect(byLabel('Room settings')).toBeNull();
+    expect(header.querySelector('[role="menu"]')?.textContent).not.toContain('Add story');
   });
 });

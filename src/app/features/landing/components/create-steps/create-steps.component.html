@@ -1,0 +1,14 @@
+<ol class="steps" aria-hidden="true">
+  @for (row of rows(); track $index) {
+    <li class="steps__row" [attr.data-state]="row.state">
+      <span class="steps__mark">
+        @if (row.state === states.Done) {
+          <app-icon [name]="checkIcon" [size]="14" [stroke]="3" />
+        }
+      </span>
+      {{ row.text }}
+    </li>
+  }
+</ol>
+<!-- The list is drawn for the eye; this line says the step under way to a screen reader. -->
+<p class="visually-hidden" role="status">{{ current() }}</p>

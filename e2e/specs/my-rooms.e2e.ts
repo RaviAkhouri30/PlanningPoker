@@ -35,6 +35,10 @@ test.describe('My rooms', () => {
     await myRooms.askToForget('Sprint 42');
     await expect(myRooms.forgetDialog).toContainText('Delete Sprint 42 for everyone?');
     expect((await axe().analyze()).violations).toEqual([]);
+    // A quick click deletes nothing: the button asks to be held.
+    await myRooms.holdButton.click();
+    await expect(myRooms.forgetDialog).toBeVisible();
+    await expect(myRooms.holdButton).toHaveAccessibleName('Hold until it fills');
     await myRooms.forgetDialog.getByRole('button', { name: 'Keep it' }).click();
     await expect(myRooms.room('Sprint 42')).toBeVisible();
 
@@ -106,14 +110,14 @@ test.describe('My rooms', () => {
     await page.clock.fastForward('00:30');
 
     // In-app links only (no reload): the Fake backend keeps rooms in memory.
-    await room.myRoomsLink.click();
+    await room.pickFromMenu('My rooms');
     const myRooms = new MyRoomsPage(page);
     await myRooms.newRoomLink.click();
     // The remembered name shows once Angular has bound the form; typing sooner would be overwritten.
     await expect(landing.nameField).toHaveValue('Alex Kim');
     // The tour shows once per browser, so the second room opens without it.
     await landing.createRoom('Alex Kim', 'Sprint 43');
-    await room.myRoomsLink.click();
+    await room.pickFromMenu('My rooms');
     await expect(myRooms.room('Sprint 43')).toBeVisible();
     await myRooms.room('Sprint 42').getByRole('link', { name: 'Open Sprint 42' }).click();
 
@@ -131,7 +135,7 @@ test.describe('Room limits', () => {
     await landing.createRoom('Alex Kim', 'Sprint 42');
     const room = new RoomPage(page);
     await room.skipTour();
-    await room.myRoomsLink.click();
+    await room.pickFromMenu('My rooms');
     await new MyRoomsPage(page).newRoomLink.click();
     await expect(landing.nameField).toHaveValue('Alex Kim');
 

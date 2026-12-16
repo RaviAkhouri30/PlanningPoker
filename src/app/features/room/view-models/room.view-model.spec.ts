@@ -103,6 +103,21 @@ describe('RoomViewModel', () => {
     ]);
   });
 
+  it('should know the room by the name this browser saved, for the loading skeleton', () => {
+    const model = TestBed.inject(RoomViewModel);
+    expect(model.savedName()).toBeNull();
+
+    TestBed.inject(MyRoomsService).remember({
+      id: 'room-aaaaaaaaaaaa',
+      name: 'Sprint 42',
+      code: 'AAAA-AAAA',
+      role: RoomRole.Player,
+      lastVisit: 0,
+    });
+
+    expect(model.savedName()).toBe('Sprint 42');
+  });
+
   it('should list the room once with the seat role when someone else moderates', async () => {
     await seed({
       'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: 'maya', activeStoryId: 's1' }),

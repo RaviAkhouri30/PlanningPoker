@@ -37,6 +37,8 @@ import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { createFailure } from '../models/create-failure.util';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
+import { type ILocalProfile } from '@shared/interfaces/i-local-profile';
+import { CreateStep } from '../models/create-step.enum';
 import { IDLE_LANDING, type ILandingState } from '../models/i-landing-state';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
 
@@ -185,8 +187,11 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     // A facilitator sits as a spectator, so auto-reveal waits only for the players.
     const role = facilitate ? ParticipantRole.Spectator : ParticipantRole.Player;
     const displayName = name.trim();
-    this.patch({ creating: true });
+    this.patch({ creating: true, createStep: CreateStep.SignIn });
     return this.auth.signInAsGuest(displayName).pipe(
+      tap(() => {
+        this.patch({ createStep: CreateStep.Setup });
+      }),
       // One user arrives, so switchMap only ever follows one creation.
       switchMap((user) =>
         this.rooms.create({
@@ -196,8 +201,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
         }),
       ),
       tap((roomId) => {
-        this.profiles.save({ name: displayName, avatar });
-        void this.router.navigate(roomCommands(roomId));
+        this.open(roomId, { name: displayName, avatar });
       }),
       catchError((error: unknown) => {
         this.logger.error('Creating a room', error);
@@ -208,6 +212,13 @@ export class LandingViewModel extends ViewModel<ILandingState> {
         this.patch({ creating: false });
       }),
     );
+  }
+
+  /** The room exists: remember the organiser's profile and go to it. */
+  private open(roomId: string, profile: ILocalProfile): void {
+    this.patch({ createStep: CreateStep.Open });
+    this.profiles.save(profile);
+    void this.router.navigate(roomCommands(roomId));
   }
 
   private lookUp(code: string): Observable<string | null> {

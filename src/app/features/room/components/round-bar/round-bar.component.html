@@ -1,0 +1,21 @@
+<span class="key">{{ story().key }}</span>
+<h1 class="bar__title" id="story-title">{{ story().title }}</h1>
+<span class="bar__meta"
+  >Story {{ position() }} of {{ stories().length }}
+  @if (voting()) {
+    <span> · Round {{ round() }}</span>
+  } @else {
+    <span> · up next</span>
+  }
+</span>
+<ol class="steps" aria-label="Round progress">
+  @for (step of steps(); track step.label) {
+    <li
+      class="steps__step"
+      [attr.data-state]="step.state"
+      [attr.aria-current]="step.state === 'now' ? 'step' : null"
+    >
+      {{ step.label }}
+    </li>
+  }
+</ol>

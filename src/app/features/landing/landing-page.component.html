@@ -1,12 +1,12 @@
 <app-landing-header [hasRooms]="model.hasRooms()" />
 <main>
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__copy rise">
-      <span class="chip hero__badge"><span class="pulse"></span>Free · No sign-up needed</span>
+    <!-- Shown at once, no fade: the form is the first thing to use. -->
+    <div class="hero__copy">
       <h1 class="hero__title" id="hero-title">Estimate the sprint in minutes, not meetings.</h1>
       <p class="hero__lead">
-        Pick a nickname, get a room and a link to share. Your team votes in private, cards flip
-        together, and PlanningPoker points out where you disagree before you settle.
+        Share one link. Your team votes in private, the cards turn over together, and the table
+        shows where you disagree before you settle. Free, with no sign-up.
       </p>
       <app-hero-form
         [forms]="forms"

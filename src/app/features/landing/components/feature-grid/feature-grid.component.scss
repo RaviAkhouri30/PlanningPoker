@@ -1,52 +1,58 @@
 @use 'tokens' as t;
 
-.grid {
+.icon-tile {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 20px;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: t.color('accent-tint');
+  color: t.color('accent-text');
 }
 
-.feature {
-  min-width: 0;
-  background: t.color('surface');
+// The one wide panel: what smart voting says, beside the result it says it about.
+.smart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 32px 48px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 44px);
   border: 1px solid t.color('line');
-  border-radius: 24px;
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition:
-    transform 0.3s t.$ease-out,
-    box-shadow 0.3s;
+  background: t.color('surface');
 
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 40px rgba(17, 19, 24, 0.08);
-  }
+  @include t.squircle(t.$radius-xl, t.$radius-lg);
 
-  &--wide {
-    grid-column: 1 / -1;
-  }
-
-  &__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: t.color('accent-tint');
-    color: t.color('accent-text');
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  &__copy {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
   }
 
   &__title {
-    font: 600 22px t.$font-display;
+    font: 600 26px t.$font-display;
   }
 
   &__text {
+    max-width: 52ch;
     color: t.color('text');
     line-height: 1.6;
-    max-width: 560px;
+  }
+
+  &__result {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 22px 24px;
+    background: linear-gradient(180deg, t.color('mat-top') 0%, t.color('mat-bottom') 100%);
+    box-shadow: inset 0 2px 6px rgba(19, 21, 28, 0.07);
+
+    @include t.squircle(t.$radius-xl, t.$radius-lg);
+  }
+
+  &__caption {
+    font: 600 13px t.$font-body;
+    color: t.color('text-muted');
   }
 
   &__chips {
@@ -54,37 +60,115 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+}
 
-  &--dark {
-    background: t.color('table');
-    border-color: t.color('table');
+.bars {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+
+  &__card {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border: 1.5px solid t.color('accent');
+    background: t.color('stock');
+    color: t.color('card-ink');
+    font: 700 17px t.$font-display;
+
+    @include t.squircle(12px, 7px);
+  }
+
+  &__track {
+    height: 10px;
+    border-radius: t.$radius-pill;
+    background: t.color('surface');
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: t.color('accent');
+  }
+
+  &__count {
+    font-size: 13px;
+    font-weight: 600;
+    color: t.color('text-muted');
+  }
+
+  &[data-tone='low'],
+  &[data-tone='high'] {
+    .bar__card {
+      border-color: t.color('outlier');
+    }
+
+    .bar__fill {
+      background: t.color('outlier');
+    }
+  }
+}
+
+.chip {
+  background: t.color('surface');
+
+  &--accent {
+    background: t.color('accent');
     color: t.color('white');
+  }
 
-    .feature__icon {
-      background: t.color('table-raised');
-      color: t.color('accent-pale');
-    }
+  &--hint {
+    border: 1px solid t.color('outlier');
+    color: t.color('warning-text');
+  }
+}
 
-    .feature__title {
-      font-size: 24px;
-    }
+// The other features: plain rows, two across, no cards around them.
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 0 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-    .feature__text {
-      color: t.color('table-text-soft');
-    }
+.feature {
+  display: flex;
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid t.color('line');
 
-    .chip {
-      background: t.color('table-raised');
-      color: t.color('table-text');
-    }
+  &__body {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
 
-    .chip--accent {
-      background: t.color('accent');
-      color: t.color('white');
-    }
+  &__title {
+    font: 600 20px t.$font-display;
+  }
 
-    .chip--hint {
-      color: t.color('hint-text');
-    }
+  &__text {
+    max-width: 52ch;
+    color: t.color('text');
+    line-height: 1.6;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
   }
 }

@@ -1,41 +1,19 @@
-<div class="slot">
-  @switch (seat().slot) {
-    @case (slots.Thinking) {
-      <div class="slot__empty" aria-hidden="true">
-        <span class="dots"><i></i><i></i><i></i></span>
-      </div>
-    }
-    @case (slots.Empty) {
-      <div class="slot__empty" aria-hidden="true">–</div>
-    }
-    @default {
-      <div class="slot__pop">
-        <div
-          class="flip"
-          [class.flip--up]="revealed() && seat().card !== null"
-          [appDelay]="seat().flipDelay"
-        >
-          <div class="flip__face flip__back"></div>
-          <div class="flip__face flip__front">
-            @if (seat().card === breakCard) {
-              <app-icon [name]="coffeeIcon" [size]="26" label="Break" />
-            } @else {
-              {{ seat().card }}
-            }
-          </div>
-        </div>
-      </div>
-    }
-  }
-</div>
-<div class="name">
+<span class="seat__ring">
   <app-avatar
+    class="seat__avatar"
     [name]="seat().fullName"
     [colourIndex]="seat().colour"
     [animal]="seat().avatar"
     [isMe]="seat().isMe"
-    size="sm"
   />
-  <span class="name__text">{{ seat().shortName }}</span>
-  <span class="visually-hidden">: {{ seat().status }}</span>
-</div>
+</span>
+<span class="seat__name">{{ seat().seatName }}</span>
+<span class="seat__state" aria-hidden="true" [attr.data-tone]="state().tone">{{
+  state().text || '&nbsp;'
+}}</span>
+<span class="visually-hidden">: {{ seat().status }}</span>
+@if (seat().isHost) {
+  <span class="seat__puck" aria-hidden="true"><i></i></span>
+} @else {
+  <app-seat-card class="seat__card" [seat]="seat()" [revealed]="revealed()" />
+}

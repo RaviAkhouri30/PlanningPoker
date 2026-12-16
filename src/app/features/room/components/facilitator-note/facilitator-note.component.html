@@ -1,0 +1,14 @@
+@if (me(); as person) {
+  <app-avatar
+    [name]="person.displayName"
+    [colourIndex]="person.colourIndex"
+    [animal]="person.avatar"
+  />
+}
+<span class="note__copy">
+  <strong class="note__title">You’re facilitating</strong>
+  <span class="note__text"
+    >Players vote; you run the round.
+    <button class="note__link" type="button" (click)="voteToo.emit()">Vote too</button></span
+  >
+</span>

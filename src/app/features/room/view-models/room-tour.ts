@@ -12,6 +12,8 @@ import {
 export interface IRoomTourHost {
   readonly view: () => IRoomState;
   readonly isModerator: () => boolean;
+  /** Whether this person votes: a facilitating moderator has no cards to show. */
+  readonly isVoting: () => boolean;
   patch(change: Partial<IRoomState>): void;
 }
 
@@ -28,9 +30,13 @@ export interface ITourProgress {
  * choice, AIDLC 0004); anyone can replay it. Built in the view model's injection context.
  */
 export class RoomTour {
-  /** The steps for this person: players skip the moderator's. */
+  /** The steps for this person: players skip the moderator's, non-voters skip the cards. */
   public readonly steps = computed(() =>
-    TOUR_STEPS.filter((step) => !step.moderatorOnly || this.host.isModerator()),
+    TOUR_STEPS.filter(
+      (step) =>
+        (!step.moderatorOnly || this.host.isModerator()) &&
+        (step.votersOnly !== true || this.host.isVoting()),
+    ),
   );
 
   /** The step on screen, or `null` when the tour is closed. */
@@ -63,7 +69,7 @@ export class RoomTour {
   /** Opens the tour at its first step, and remembers that it was shown. */
   public start(): void {
     this.preferences.write(TOUR_SEEN_KEY, TOUR_SEEN_VALUE);
-    this.host.patch({ tourStep: 0 });
+    this.go(0);
   }
 
   /** Goes to the next step, or closes the tour after the last one. */
@@ -72,19 +78,29 @@ export class RoomTour {
     if (index === null) {
       return;
     }
-    this.host.patch({ tourStep: index + 1 < this.steps().length ? index + 1 : null });
+    if (index + 1 < this.steps().length) {
+      this.go(index + 1);
+    } else {
+      this.close();
+    }
   }
 
   /** Goes back a step. */
   public back(): void {
     const index = this.host.view().tourStep;
     if (index !== null && index > 0) {
-      this.host.patch({ tourStep: index - 1 });
+      this.go(index - 1);
     }
   }
 
   /** Closes the tour. */
   public close(): void {
     this.host.patch({ tourStep: null });
+  }
+
+  /** Shows a step, opening the rail tab its part lives in so the spotlight has a target. */
+  private go(index: number): void {
+    const railTab = this.steps().at(index)?.railTab;
+    this.host.patch(railTab === undefined ? { tourStep: index } : { tourStep: index, railTab });
   }
 }

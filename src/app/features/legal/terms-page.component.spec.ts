@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { COPYRIGHT_NOTICE } from '@shared/constants/legal.constants';
 import TermsPageComponent from './terms-page.component';
+import { TERMS_SECTIONS } from './models/legal-sections.constants';
 
 describe('TermsPageComponent', () => {
   function render(): HTMLElement {
@@ -32,5 +33,18 @@ describe('TermsPageComponent', () => {
     const headings = Array.from(element.querySelectorAll('h2'), (heading) => heading.textContent);
     expect(headings).toContain('Do I need an account?');
     expect(element.textContent).toContain('as a guest');
+  });
+
+  it('should list each section in the contents, by its heading, when the page is shown', () => {
+    const element = render();
+
+    for (const section of TERMS_SECTIONS) {
+      expect(element.querySelector(`h2#${section.id}`)?.textContent.trim()).toBe(section.title);
+    }
+    expect(element.querySelectorAll('h2')).toHaveLength(TERMS_SECTIONS.length);
+  });
+
+  it('should say when it was last updated, under the title, when the page is shown', () => {
+    expect(render().querySelector('.legal-page__updated')?.textContent).toContain('Last updated');
   });
 });

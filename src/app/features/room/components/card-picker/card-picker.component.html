@@ -1,0 +1,47 @@
+<div class="picker__head">
+  <div class="picker__copy">
+    <h2 class="picker__title" aria-live="polite">{{ title() }}</h2>
+    <p class="picker__hint">{{ hint() }}</p>
+  </div>
+  @if (picked(); as card) {
+    <span class="picker__vote"
+      >Your vote <strong>{{ card === breakCard ? 'break' : card }}</strong></span
+    >
+  }
+  @if (enabled()) {
+    <span class="picker__keys" aria-hidden="true"
+      ><kbd>←</kbd><kbd>→</kbd> to move, <kbd>Enter</kbd> to pick</span
+    >
+  }
+</div>
+<div class="picker__cards" role="toolbar" aria-label="Your card">
+  @for (card of cards(); track card; let index = $index) {
+    <button
+      #card
+      class="card"
+      type="button"
+      [class.card--picked]="picked() === card"
+      [disabled]="!enabled()"
+      [attr.tabindex]="tabStop() === index ? 0 : -1"
+      [attr.aria-pressed]="picked() === card"
+      [attr.aria-label]="card === breakCard ? breakLabel : null"
+      (click)="pick.emit(card)"
+      (keydown)="onKey($event, index)"
+      (focus)="focusIndex.set(index)"
+    >
+      @if (card === breakCard) {
+        <app-icon [name]="coffeeIcon" [size]="24" />
+      } @else {
+        <!-- Named by its text, "Vote 5", so the visible value is part of the name (WCAG 2.5.3). -->
+        <span class="card__corner" aria-hidden="true">{{ card }}</span>
+        <span class="visually-hidden">Vote </span>{{ card }}
+        <span class="card__corner card__corner--end" aria-hidden="true">{{ card }}</span>
+      }
+      @if (picked() === card) {
+        <span class="card__check" aria-hidden="true"
+          ><app-icon [name]="checkIcon" [size]="12" [stroke]="3"
+        /></span>
+      }
+    </button>
+  }
+</div>

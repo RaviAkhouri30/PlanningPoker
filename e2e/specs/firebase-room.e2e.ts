@@ -9,8 +9,9 @@ const ERASED = { timeout: 30_000 };
 
 /**
  * The real Firestore and Auth SDKs against the emulators, in two browsers: the moderator creates
- * a room and a second person joins by its link, which the moderator is told about. Votes stay secret until the flip, then both see
- * the same result.
+ * a room and a second person joins by its link, which the moderator is told about. Votes stay
+ * secret until the flip, then both see the same result; a room that allows it takes a changed card
+ * after the flip, until the estimate is settled.
  */
 test.describe('Firebase room', () => {
   test('should let a second browser join by link, vote and see the same result', async ({
@@ -58,7 +59,7 @@ test.describe('Firebase room', () => {
       // Auto-reveal flips the cards in the moderator's browser once both have voted.
       for (const room of [host, guest]) {
         await expect(room.results).toBeVisible();
-        await expect(room.results.getByLabel('100 percent agreement')).toBeVisible();
+        await expect(room.results).toContainText('Everyone agrees on 5');
       }
       await expect(host.acceptButton('5')).toBeVisible();
       await expect(guest.acceptButton('5')).toHaveCount(0);
@@ -77,7 +78,9 @@ test.describe('Firebase room', () => {
     const host = new RoomPage(page);
     await host.skipTour();
     await host.addStory('PAY-215 Export receipts');
-    await host.startVoting();
+    // Alone at the table, a facilitator is asked to invite the team: Start voting waits for a
+    // player.
+    await expect(host.startVotingButton).toHaveCount(0);
 
     const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
     try {
@@ -88,6 +91,7 @@ test.describe('Firebase room', () => {
       await join.join('Maya Patel');
       const guest = new RoomPage(guestPage);
       await expect(guest.storyTitle).toHaveText('Export receipts');
+      await host.startVoting();
 
       // The only player votes; the facilitator never does, and the cards still flip.
       await guest.card('8').click();
@@ -96,6 +100,48 @@ test.describe('Firebase room', () => {
         await expect(room.results).toBeVisible();
       }
       await expect(host.acceptButton('8')).toBeVisible();
+    } finally {
+      await guestContext.close();
+    }
+  });
+
+  test('should let a player change their card after the flip when the room allows it', async ({
+    landing,
+    page,
+    browser,
+  }) => {
+    await landing.open();
+    await landing.createRoom('Alex Kim', 'Sprint 46', true);
+    const host = new RoomPage(page);
+    await host.skipTour();
+    await host.addStory('PAY-217 Split payments');
+    await host.openSettings();
+    await host.changeAfterFlipSwitch.click();
+    await expect(host.changeAfterFlipSwitch).toHaveAttribute('aria-checked', 'true');
+    await host.closeSettings();
+
+    const guestContext = await browser.newContext({ reducedMotion: 'reduce' });
+    try {
+      const guestPage = await guestContext.newPage();
+      const join = new JoinPage(guestPage, new URL(page.url()).pathname);
+      await join.open();
+      await join.acceptTerms();
+      await join.join('Maya Patel');
+      const guest = new RoomPage(guestPage);
+      await expect(guest.storyTitle).toHaveText('Split payments');
+      await host.startVoting();
+      await guest.card('3').click();
+      await expect(host.acceptButton('3')).toBeVisible();
+
+      // The rules let the vote change after the flip, and the moderator is told.
+      await expect(guestPage.getByText('Changed your mind?')).toBeVisible();
+      await guest.card('5').click();
+      await expect(page.getByRole('status')).toContainText('Maya changed 3 → 5');
+      await expect(host.acceptButton('5')).toBeVisible();
+
+      // Settled: the cards lock for good.
+      await host.acceptButton('5').click();
+      await expect(guest.card('5')).toBeDisabled();
     } finally {
       await guestContext.close();
     }
@@ -127,7 +173,7 @@ test.describe('Firebase room', () => {
     await dialog.getByRole('button', { name: 'Accept and continue' }).click();
 
     await expect(dialog).toBeHidden();
-    await expect(room.headerAddStoryButton).toBeEnabled();
+    await expect(room.railAddStoryButton).toBeEnabled();
 
     // A guest whose rooms predate the terms is asked too, with words that fit.
     await page.evaluate(() => {

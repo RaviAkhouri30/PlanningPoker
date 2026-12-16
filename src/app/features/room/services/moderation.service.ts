@@ -160,6 +160,11 @@ export class ModerationService {
     return this.update(room, { autoStartNext });
   }
 
+  /** Lets players change their card after the flip, until the estimate is settled, or not. */
+  public setChangeAfterFlip(room: Room, changeAfterFlip: boolean): Observable<void> {
+    return this.update(room, { changeAfterFlip });
+  }
+
   /** Chooses whether new people join as spectators. */
   public setSpectatorsByDefault(room: Room, spectatorsByDefault: boolean): Observable<void> {
     return this.update(room, { spectatorsByDefault });

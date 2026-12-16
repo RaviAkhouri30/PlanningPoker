@@ -4,87 +4,178 @@
   position: sticky;
   top: 0;
   z-index: t.$z-header;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: t.$room-header-height;
+  padding: 0 t.$gutter;
+  border-bottom: 1px solid t.color('line');
   background: t.color('glass');
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid t.color('line');
-
-  &__inner {
-    max-width: t.$room-width;
-    margin: 0 auto;
-    padding: 10px t.$gutter;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 18px;
-  }
 
   &__rule {
     width: 1px;
     height: 28px;
+    margin: 0 4px;
     background: t.color('line-strong');
   }
 
-  &__room {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
   &__name {
-    font: 600 16px t.$font-display;
+    min-width: 0;
     overflow: hidden;
+    color: t.color('ink');
+    font: 600 17px t.$font-display;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  &__meta {
-    display: flex;
+  &__code {
+    display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    color: t.color('text-muted');
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid t.color('line');
+    background: t.color('surface');
+    color: t.color('ink');
+    font: 700 13px t.$font-body;
+    letter-spacing: 0.06em;
+    cursor: pointer;
 
-    strong {
-      color: t.color('ink');
-      letter-spacing: 0.06em;
+    @include t.squircle(12px, 8px);
+
+    &:hover {
+      border-color: t.color('accent');
     }
   }
 
   &__spacer {
-    flex: 1 1 auto;
+    flex: 1;
   }
 
   &__timer {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 8px;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 12px;
-    background: t.color('surface');
+    height: 40px;
+    padding: 0 14px 0 10px;
     border: 1px solid t.color('line');
+    background: t.color('surface');
+    color: t.color('ink');
     font: 600 16px t.$font-display;
     font-variant-numeric: tabular-nums;
-    color: t.color('ink');
-  }
 
-  @media (max-width: 620px) {
-    // Wrapped onto three rows, a sticky bar would cover a quarter of a phone screen.
-    position: static;
+    @include t.squircle(16px, 12px);
 
-    &__inner {
-      padding-inline: t.$gutter-mobile;
+    &[data-phase='warning'] {
+      border-color: t.color('warning');
+      background: t.color('warning-wash');
+      color: t.color('warning-text');
     }
 
+    &[data-phase='up'] {
+      border-color: t.color('danger');
+      background: t.color('danger-wash');
+      color: t.color('danger-text');
+    }
+  }
+
+  &__ring {
+    width: 22px;
+    height: 22px;
+    transform: rotate(-90deg);
+  }
+
+  &__ring-track,
+  &__ring-fill {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  &__ring-track {
+    stroke: t.color('line');
+  }
+
+  &__ring-fill {
+    stroke: currentColor;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+
+  &__settings {
+    width: 40px;
+    min-height: 40px;
+  }
+
+  &__invite {
+    min-height: 40px;
+  }
+}
+
+.presence {
+  display: flex;
+  flex: none;
+  align-items: center;
+
+  &__face {
+    margin-left: -6px;
+    box-shadow: 0 0 0 2px t.color('page');
+  }
+
+  &__more {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: t.color('accent-tint');
+    box-shadow: 0 0 0 2px t.color('page');
+    color: t.color('accent-text');
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__count {
+    margin-left: 8px;
+    color: t.color('text-muted');
+    font-size: 13px;
+  }
+}
+
+// A phone: about 90 px are left for the room name beside the timer and three 40 px buttons.
+@media (max-width: t.$phone-below) {
+  .bar {
+    gap: 6px;
+    padding: 0 t.$gutter-mobile;
+
     &__rule,
+    &__code,
     &__spacer {
       display: none;
     }
 
-    // Icon-only on a phone, so the actions fit on one row; the hidden label stays the name.
-    &__compact {
-      width: 44px;
+    &__name {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    &__timer {
+      gap: 6px;
+      padding: 0 10px 0 8px;
+      font-size: 15px;
+    }
+
+    &__ring {
+      width: 18px;
+      height: 18px;
+    }
+
+    &__invite {
+      width: 40px;
       padding: 0;
     }
 
@@ -97,19 +188,8 @@
       white-space: nowrap;
     }
   }
-}
 
-// The countdown turns amber for the last seconds and red at zero.
-.bar__timer {
-  &[data-phase='warning'] {
-    background: t.color('warning-wash');
-    border-color: t.color('warning');
-    color: t.color('warning-text');
-  }
-
-  &[data-phase='up'] {
-    background: t.color('danger-wash');
-    border-color: t.color('danger');
-    color: t.color('danger-text');
+  .presence {
+    display: none;
   }
 }

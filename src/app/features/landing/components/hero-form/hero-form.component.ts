@@ -7,6 +7,7 @@ import { type Animal } from '@shared/enums/animal.enum';
 import { FocusInvalidDirective } from '@shared/directives/focus-invalid.directive';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type ILandingState } from '../../models/i-landing-state';
+import { CreateStepsComponent } from '../create-steps/create-steps.component';
 
 /** The two form groups the hero edits. */
 export interface IHeroForms {
@@ -29,6 +30,7 @@ export interface IHeroForms {
     AvatarPickerComponent,
     TermsCheckComponent,
     FocusInvalidDirective,
+    CreateStepsComponent,
   ],
   templateUrl: './hero-form.component.html',
   styleUrl: './hero-form.component.scss',

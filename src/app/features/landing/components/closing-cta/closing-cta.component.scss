@@ -3,8 +3,9 @@
 .cta {
   padding: 0 t.$gutter 96px;
 
+  // Lined up with the sections above: the content width less both gutters.
   &__band {
-    max-width: t.$content-width;
+    max-width: t.$content-width - 2 * t.$gutter;
     margin: 0 auto;
     background: t.color('table');
     border-radius: 36px;

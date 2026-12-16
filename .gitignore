@@ -76,3 +76,7 @@ public/runtime-config.js
 
 # Claude Code's local dev-server settings
 /.claude/launch.json
+
+# Design mockups and archived design rounds: kept on the owner's machine, never committed
+/docs/aidlc/*/mockups/
+/docs/aidlc/*/archive/

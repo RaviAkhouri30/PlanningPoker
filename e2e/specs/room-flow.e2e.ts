@@ -27,7 +27,7 @@ test.describe('Room flow', () => {
     // Auto-reveal is on by default: the cards flip once everyone has voted.
     await room.card('5').click();
     await expect(room.results).toBeVisible();
-    await expect(room.results.getByLabel('100 percent agreement')).toBeVisible();
+    await expect(room.results).toContainText('Everyone agrees on 5');
 
     await room.acceptButton('5').click();
     await expect(room.results).toBeHidden();
@@ -45,21 +45,23 @@ test.describe('Room flow', () => {
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
     await room.startVoting();
-    await room.card('5').click();
+    // "?" is no number: there's no median to accept, so the moderator has to type a value.
+    await room.card('?').click();
     await expect(room.results).toBeVisible();
     expect((await axe().analyze()).violations).toEqual([]);
 
-    await room.setEstimateButton.click();
+    await room.settleAcceptButton.click();
     await expect(room.results.getByText('up to 8 characters')).toBeVisible();
-    await room.customEstimateField.fill('6');
-    await room.customEstimateField.press('Enter');
+    await room.otherValueField.fill('6');
+    await expect(room.acceptButton('6')).toBeVisible();
+    await room.otherValueField.press('Enter');
 
     await expect(room.results).toBeHidden();
-    await room.storiesTable.getByRole('tab', { name: /Completed/ }).click();
-    await expect(room.storiesTable.getByRole('row', { name: /Save cards/ })).toContainText('6');
+    await room.showStories('Done');
+    await expect(room.storyRow('Save cards')).toContainText('Estimate 6');
   });
 
-  test('should add stories through the dialog from the empty table and the header', async ({
+  test('should add stories through the dialog from the table, the rail and the menu', async ({
     landing,
     page,
     axe,
@@ -86,20 +88,25 @@ test.describe('Room flow', () => {
     await expect(room.storyDialog).toBeHidden();
     await expect(room.storyTitle).toHaveText('Save cards for later');
 
-    // The table under the table of cards: the moderator picks the next story there.
-    await expect(room.storiesTable.getByRole('row')).toHaveCount(3);
-    await room.storiesTable.getByRole('button', { name: 'Vote: Refunds' }).click();
+    // The rail beside the table: the moderator picks the next story there.
+    await expect(room.rail.getByRole('listitem')).toHaveCount(2);
+    await room.rail.getByRole('button', { name: 'Vote: Refunds' }).click();
     await expect(room.storyTitle).toHaveText('Refunds');
-    await expect(room.storiesTable.getByRole('row', { name: /Refunds/ })).toContainText('Voting');
+    await expect(room.storyRow('Refunds')).toContainText('Voting');
 
-    await room.headerAddStoryButton.click();
+    await room.railAddStoryButton.click();
     await expect(room.newStoryField).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(room.storyDialog).toBeHidden();
-    await expect(room.deckDisclosure).toBeVisible();
-    await room.deckDisclosure.click();
-    await expect(page.getByRole('button', { name: /T-shirt/ })).toBeVisible();
+    await room.pickFromMenu('Add story');
+    await expect(room.newStoryField).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    // The deck and the other room settings live in a side sheet.
+    await room.openSettings();
+    await expect(room.settings.getByRole('button', { name: /T-shirt/ })).toBeVisible();
     expect((await axe().analyze()).violations).toEqual([]);
+    await room.closeSettings();
   });
 
   test('should walk the moderator through the room once, and replay on request', async ({
@@ -124,8 +131,9 @@ test.describe('Room flow', () => {
     await expect(room.tour).toContainText('Step 10 of 10');
     await room.tour.getByRole('button', { name: 'Done' }).click();
     await expect(room.tour).toBeHidden();
-    // Opened by itself, it hands focus to the tour button, so keyboard users aren't lost.
-    await expect(room.tourButton).toBeFocused();
+    // Opened by itself, it hands focus to the menu the tour replays from, so keyboard users
+    // aren't lost.
+    await expect(room.moreButton).toBeFocused();
 
     // Shown once per browser: a second room doesn't bring it back, the tour button does. Coming
     // back to the home page with a room saved opens My rooms, whose "New room" leads to the form.
@@ -134,11 +142,11 @@ test.describe('Room flow', () => {
     await landing.createRoom('Alex Kim', 'Sprint 43');
     await expect(page.getByText('No story yet')).toBeVisible();
     await expect(room.tour).toBeHidden();
-    await room.tourButton.click();
+    await room.pickFromMenu('Take the tour');
     await expect(room.tour).toContainText('Step 1 of 10');
     await page.keyboard.press('Escape');
     await expect(room.tour).toBeHidden();
-    await expect(room.tourButton).toBeFocused();
+    await expect(room.moreButton).toBeFocused();
   });
 
   test('should show the room link in the invite dialog', async ({ landing, page }) => {
@@ -159,7 +167,11 @@ test.describe('Room flow', () => {
     await landing.pickAvatar('Owl');
     await landing.createRoom('Alex Kim', 'Sprint 42');
 
-    await expect(new RoomPage(page).avatarOf('Alex Kim')).toHaveAttribute('data-animal', 'owl');
+    // Your own seat is named for you, "(you)" included.
+    await expect(new RoomPage(page).avatarOf('Alex Kim (you)')).toHaveAttribute(
+      'data-animal',
+      'owl',
+    );
   });
 
   test('should let the organiser facilitate without voting, then join the vote', async ({
@@ -171,19 +183,24 @@ test.describe('Room flow', () => {
     const room = new RoomPage(page);
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
-    await room.startVoting();
 
-    await expect(page.getByText('You are facilitating. The players vote.')).toBeVisible();
-    await expect(room.card('5')).toBeDisabled();
-    await expect(room.votingSwitch).toHaveAttribute('aria-checked', 'false');
+    // A facilitator has no cards: the round tools take their place.
+    await expect(page.getByText('You’re facilitating')).toBeVisible();
+    await expect(room.card('5')).toHaveCount(0);
     // Alone at the table, the facilitator is pointed to the invite, not to a vote count of 0 / 0.
-    await expect(page.getByText('No players yet')).toBeVisible();
-    await page.getByRole('button', { name: 'Invite your team' }).click();
+    await expect(page.getByText('Your table is ready')).toBeVisible();
+    await room.inviteChair.click();
     await expect(room.inviteDialog).toBeVisible();
     await page.keyboard.press('Escape');
 
+    // "Vote too" opens the settings at the switch.
+    await page.getByRole('button', { name: 'Vote too' }).click();
+    await expect(room.votingSwitch).toHaveAttribute('aria-checked', 'false');
     await room.votingSwitch.click();
+    await room.closeSettings();
 
+    // Now a player: the table is no longer empty, and the round can start.
+    await room.startVoting();
     await expect(room.card('5')).toBeEnabled();
   });
 });

@@ -1,0 +1,11 @@
+<nav class="toc" aria-label="On this page">
+  <p class="toc__title">On this page</p>
+  <ul class="toc__list">
+    @for (section of sections(); track section.id) {
+      <!-- A router link: a bare "#id" would resolve against the base href, to the home page. -->
+      <li>
+        <a class="toc__link" [routerLink]="[]" [fragment]="section.id">{{ section.title }}</a>
+      </li>
+    }
+  </ul>
+</nav>

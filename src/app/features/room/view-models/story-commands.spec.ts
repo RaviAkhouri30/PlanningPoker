@@ -16,6 +16,7 @@ import {
   stored,
   testBackendProviders,
 } from '@shared/testing/test-backend';
+import { RailTab } from '../models/rail-tab.enum';
 import { StoryTab } from '../models/i-room-state';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { storyFields } from '../testing/room-fixtures';
@@ -193,17 +194,14 @@ describe('StoryCommands', () => {
     await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.not.toBeNull();
   });
 
-  it('should set a status from the menu and close it', async () => {
+  it('should store a status when one is picked from the menu', async () => {
     await start();
-    model.storyCommands.toggleStatusMenu(story('s2'));
-    expect(model.view().statusMenuStoryId).toBe('s2');
 
     model.storyCommands.setStatus(story('s2'), StoryStatus.Blocked);
 
     await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.toMatchObject({
       status: 'blocked',
     });
-    expect(model.view().statusMenuStoryId).toBeNull();
   });
 
   it('should skip writing a status the story already has', async () => {
@@ -215,26 +213,18 @@ describe('StoryCommands', () => {
     await expect(stored('rooms/room-aaaaaaaaaaaa/stories/s2')).resolves.toEqual(before);
   });
 
-  it('should close the menu when its story is toggled again, or with null', async () => {
-    await start();
-
-    model.storyCommands.toggleStatusMenu(story('s1'));
-    model.storyCommands.toggleStatusMenu(story('s1'));
-    const afterSecondToggle = model.view().statusMenuStoryId;
-    model.storyCommands.toggleStatusMenu(story('s2'));
-    model.storyCommands.toggleStatusMenu(null);
-
-    expect(afterSecondToggle).toBeNull();
-    expect(model.view().statusMenuStoryId).toBeNull();
-  });
-
-  it('should keep the dialog and tab choices', async () => {
+  it('should keep the dialog, filter and rail choices', async () => {
     await start();
 
     model.storyCommands.setAddStoryOpen(true);
     model.storyCommands.showTab(StoryTab.Done);
+    model.storyCommands.showRail(RailTab.People);
 
-    expect(model.view()).toMatchObject({ addStoryOpen: true, storyTab: StoryTab.Done });
+    expect(model.view()).toMatchObject({
+      addStoryOpen: true,
+      storyTab: StoryTab.Done,
+      railTab: RailTab.People,
+    });
   });
 
   it('should confirm with a toast when a story is added from the closed dialog', async () => {

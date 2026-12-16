@@ -1,13 +1,18 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { MenuComponent } from '@shared/components/menu/menu.component';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type IRoomCard } from '../../models/i-room-card';
+import { RoomMenuAction, roomMenu, roomMenuAction } from '../../models/room-menu';
 
-/** The rooms on My rooms: each with its code, your role, the last visit, Open, Back up, Forget. */
+/**
+ * The rooms on My rooms as cards: name, last visit, code, your role and Open (the primary button
+ * on the most recent), with Back up and Forget in a ⋮ menu, then a tile to start a new room.
+ */
 @Component({
   selector: 'app-saved-room-list',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, MenuComponent],
   templateUrl: './saved-room-list.component.html',
   styleUrl: './saved-room-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,5 +34,19 @@ export class SavedRoomListComponent {
   public readonly backupRoom = output<string>();
 
   protected readonly arrowIcon = IconName.ArrowRight;
-  protected readonly downloadIcon = IconName.Download;
+  protected readonly plusIcon = IconName.Plus;
+  protected readonly menuOf = roomMenu;
+
+  /**
+   * Routes a pick from a card's menu. A menu item can't be disabled, so a pick made while the
+   * same kind of work is running is dropped here instead.
+   */
+  protected onMenu(roomId: string, id: string): void {
+    const action = roomMenuAction(id);
+    if (action === RoomMenuAction.BackUp && !this.busy()) {
+      this.backupRoom.emit(roomId);
+    } else if (action === RoomMenuAction.Forget && !this.removing()) {
+      this.forgetRoom.emit(roomId);
+    }
+  }
 }

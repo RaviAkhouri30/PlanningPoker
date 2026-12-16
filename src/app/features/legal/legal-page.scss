@@ -10,10 +10,31 @@
   gap: 16px;
 }
 
-.legal-page {
-  max-width: 720px;
+// The contents beside the text on a desktop; the text alone, in a readable column, below that.
+.legal {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 68ch);
+  // From the left edge, so the contents line up under the logo.
+  justify-content: start;
+  gap: 64px;
+  max-width: t.$content-width;
   margin: 0 auto;
   padding: 32px t.$gutter 72px;
+
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 68ch);
+
+    &__toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 620px) {
+    padding-inline: t.$gutter-mobile;
+  }
+}
+
+.legal-page {
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -21,16 +42,28 @@
   font-size: 16px;
   line-height: 1.6;
 
+  &__head {
+    display: grid;
+    gap: 8px;
+  }
+
   &__title {
-    margin-top: -16px;
     font: 700 40px/1.1 t.$font-display;
     color: t.color('ink');
+  }
+
+  &__updated {
+    margin: 0;
+    font-size: 14px;
+    color: t.color('text-muted');
   }
 
   &__section {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    // A link from the contents lands with a little air above the heading.
+    scroll-margin-top: 24px;
 
     h2 {
       font: 600 20px t.$font-display;
@@ -39,8 +72,6 @@
   }
 
   @media (max-width: 620px) {
-    padding-inline: t.$gutter-mobile;
-
     &__title {
       font-size: 32px;
     }

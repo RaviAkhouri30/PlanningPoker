@@ -1,0 +1,126 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid t.color('line');
+}
+
+.settle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: start;
+
+  &__field {
+    display: grid;
+    gap: 6px;
+  }
+
+  &__input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid t.color('line-strong');
+    background: t.color('surface');
+    color: t.color('ink');
+    font: 400 15px t.$font-body;
+
+    @include t.squircle(t.$radius-lg, 12px);
+
+    &::placeholder {
+      color: t.color('text-faint');
+    }
+
+    &:focus-visible {
+      border-color: t.color('accent');
+      outline: none;
+      box-shadow: t.$focus-ring;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: t.color('danger');
+    }
+  }
+
+  &__accept,
+  &__again {
+    min-height: 42px;
+  }
+
+  &__accept {
+    min-width: 140px;
+  }
+
+  &__picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__error {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: t.color('danger-text');
+    font-size: 13px;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid t.color('line-strong');
+  background: t.color('surface');
+  color: t.color('ink');
+  font: 700 13px t.$font-display;
+  cursor: pointer;
+
+  @include t.squircle(12px, 8px);
+
+  &:hover,
+  &--on {
+    border-color: t.color('accent');
+    background: t.color('accent-wash');
+    color: t.color('accent-text');
+  }
+
+  &__note {
+    color: t.color('text-muted');
+    font: 500 12px t.$font-body;
+  }
+}
+
+// On a phone: the field and Accept, then the picks and Vote again.
+@media (max-width: t.$phone-below) {
+  .settle {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    &__field {
+      display: contents;
+    }
+
+    &__picks {
+      grid-row: 2;
+      grid-column: 1;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    &__accept {
+      min-width: 0;
+    }
+
+    &__again {
+      grid-row: 2;
+      grid-column: 2;
+      min-height: 30px;
+    }
+  }
+}

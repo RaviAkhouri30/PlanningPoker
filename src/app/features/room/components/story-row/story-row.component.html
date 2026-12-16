@@ -1,0 +1,32 @@
+<span class="key">{{ row().story.key }}</span>
+<span class="story-row__title">{{ row().story.title }}</span>
+<span class="story-row__meta">
+  <span class="story-row__status" [attr.data-status]="row().status">{{ row().statusLabel }}</span>
+  @if (row().status === voting) {
+    <span>Round {{ round() }}</span>
+  } @else if (row().story.estimate !== null) {
+    <span
+      >Estimate <strong class="story-row__estimate">{{ row().story.estimate }}</strong></span
+    >
+  }
+</span>
+@if (isModerator()) {
+  <span class="story-row__actions">
+    @if (row().pickLabel; as pickLabel) {
+      <button
+        class="btn story-row__pick"
+        type="button"
+        [attr.aria-label]="pickLabel + ': ' + row().story.title"
+        (click)="storyPick.emit()"
+      >
+        {{ pickLabel }}
+      </button>
+    }
+    <app-menu
+      [compact]="true"
+      [entries]="menu()"
+      [label]="menuLabel()"
+      (itemPick)="onMenu($event)"
+    />
+  </span>
+}

@@ -1,0 +1,28 @@
+@use 'tokens' as t;
+
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: t.$table-width;
+  padding: 16px 20px;
+  border: 1px solid t.color('line');
+  background: t.color('surface');
+  box-shadow: t.$shadow-panel;
+
+  @include t.squircle(32px, t.$radius-lg);
+}
+
+:host(.panel--row) {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: t.$phone-below) {
+  :host {
+    padding: 14px;
+  }
+}

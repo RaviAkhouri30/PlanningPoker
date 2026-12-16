@@ -1,8 +1,12 @@
+import { type RoomRole } from '@shared/enums/room-role.enum';
+
 /** One room on My rooms, ready to show. */
 export interface IRoomCard {
   readonly id: string;
   readonly name: string;
   readonly code: string;
+  /** Your role there: colours its badge. */
+  readonly role: RoomRole;
   /** The guest is its moderator, so forgetting it deletes it for everyone. */
   readonly isModerator: boolean;
   /** e.g. "Moderator". */

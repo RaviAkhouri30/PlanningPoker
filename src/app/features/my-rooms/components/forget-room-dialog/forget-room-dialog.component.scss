@@ -24,3 +24,12 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+// On a phone the two buttons stack at full width, the one to hold on top and Keep it under the
+// thumb, instead of wrapping into two ragged rows.
+@media (max-width: t.$phone-below) {
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

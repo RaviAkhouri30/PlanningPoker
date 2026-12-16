@@ -64,7 +64,7 @@ test.describe('Legal', () => {
     const room = new RoomPage(page);
     await room.skipTour();
 
-    await room.myRoomsLink.click();
+    await room.pickFromMenu('My rooms');
     await new MyRoomsPage(page).newRoomLink.click();
 
     await expect(landing.termsBox).toBeVisible();

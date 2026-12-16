@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { type Subscription, firstValueFrom, throwError } from 'rxjs';
 import { FAKE_GUEST_UID } from '@core/backends/fake/fake-auth.service';
 import { IAuthService } from '@core/interfaces/i-auth-service';
@@ -13,6 +13,7 @@ import { VOTE_GAP_MS } from '@shared/constants/room.constants';
 import { DeckType } from '@shared/enums/deck-type.enum';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { RoomDefaultsService } from '@shared/services/room-defaults.service';
+import { MY_ROOMS_COMMANDS } from '@shared/constants/routes.constants';
 import { ToastService } from '@shared/services/toast.service';
 import {
   participantFields,
@@ -100,6 +101,47 @@ describe('RoomCommands', () => {
     await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
 
     expect(model.view().myCard).toBe('5');
+  });
+
+  it('should keep the cards locked after the flip when changing votes is off', async () => {
+    await start();
+    vi.useFakeTimers();
+    model.commands.pick('5');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+    model.commands.reveal();
+
+    model.commands.pick('8');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+
+    expect(model.view().myCard).toBe('5');
+    expect(model.canVote()).toBe(false);
+  });
+
+  it('should change a card after the flip, but never take it back, when the room allows it', async () => {
+    await start(roomFields({ moderatorUid: ME, activeStoryId: 's1', changeAfterFlip: true }));
+    vi.useFakeTimers();
+    model.commands.pick('5');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+    model.commands.reveal();
+    expect(model.canVote()).toBe(true);
+
+    model.commands.pick('8');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+    model.commands.pick('8');
+    await vi.advanceTimersByTimeAsync(VOTE_GAP_MS);
+
+    expect(model.view().myCard).toBe('8');
+    expect(model.view().roundVotes.get(ME)).toBe('8');
+  });
+
+  it('should let the moderator allow changing votes after the flip, and stop it', async () => {
+    await start();
+
+    model.commands.toggleChangeAfterFlip();
+    expect(model.view().room?.changeAfterFlip).toBe(true);
+    model.commands.toggleChangeAfterFlip();
+
+    expect(model.view().room?.changeAfterFlip).toBe(false);
   });
 
   it('should accept an estimate and wait for Start voting when auto-start is off', async () => {
@@ -221,6 +263,23 @@ describe('RoomCommands', () => {
     model.commands.setInviteOpen(true);
 
     expect(model.view().inviteOpen).toBe(true);
+  });
+
+  it('should go to My rooms when asked', async () => {
+    await start();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    model.commands.openMyRooms();
+
+    expect(navigate).toHaveBeenCalledWith(MY_ROOMS_COMMANDS);
+  });
+
+  it('should open the Room settings sheet when asked', async () => {
+    await start();
+
+    model.commands.setSettingsOpen(true);
+
+    expect(model.view().settingsOpen).toBe(true);
   });
 
   it('should copy the link and say whether it worked', async () => {

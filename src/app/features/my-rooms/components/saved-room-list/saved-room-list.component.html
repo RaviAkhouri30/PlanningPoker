@@ -1,42 +1,27 @@
 <ul class="rooms" aria-label="Your rooms">
-  @for (room of rooms(); track room.id) {
+  @for (room of rooms(); track room.id; let first = $first) {
     <li class="room">
-      <div class="room__info">
-        <h2 class="room__name">{{ room.name }}</h2>
-        <p class="room__meta">
-          <span class="room__role">{{ room.roleLabel }}</span>
-          <span aria-hidden="true">·</span>
-          <span>{{ room.visitLabel }}</span>
-          @if (room.code) {
-            <span aria-hidden="true">·</span>
-            <span
-              >Code <span class="room__code">{{ room.code }}</span></span
-            >
-          }
-        </p>
+      <div class="room__head">
+        <div class="room__title">
+          <h2 class="room__name">{{ room.name }}</h2>
+          <p class="room__visit">{{ room.visitLabel }}</p>
+        </div>
+        <app-menu
+          [entries]="menuOf(room)"
+          [label]="'Room actions: ' + room.name"
+          [compact]="true"
+          (itemPick)="onMenu(room.id, $event)"
+        />
       </div>
-      <div class="room__actions">
-        <button
-          class="btn"
-          type="button"
-          [attr.aria-label]="'Forget ' + room.name"
-          [disabled]="removing()"
-          (click)="forgetRoom.emit(room.id)"
-        >
-          Forget
-        </button>
+      @if (room.code) {
+        <span class="room__code"><span class="visually-hidden">Code </span>{{ room.code }}</span>
+      }
+      <div class="room__foot">
+        <span class="room__role" [attr.data-role]="room.role">{{ room.roleLabel }}</span>
         @if (!room.retired) {
-          <button
-            class="btn"
-            type="button"
-            [attr.aria-label]="'Back up ' + room.name + ' as CSV'"
-            [disabled]="busy()"
-            (click)="backupRoom.emit(room.id)"
-          >
-            <app-icon [name]="downloadIcon" [size]="18" />CSV
-          </button>
           <a
-            class="btn btn--primary"
+            class="btn"
+            [class.btn--primary]="first"
             [routerLink]="room.open"
             [attr.aria-label]="'Open ' + room.name"
             >Open <app-icon [name]="arrowIcon" [size]="18"
@@ -45,4 +30,9 @@
       </div>
     </li>
   }
+  <li class="new">
+    <a class="new__link" routerLink="/" fragment="start"
+      ><app-icon [name]="plusIcon" [size]="18" />Start a new room</a
+    >
+  </li>
 </ul>

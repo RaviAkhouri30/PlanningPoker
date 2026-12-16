@@ -1,0 +1,184 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+  width: 100%;
+  max-width: t.$table-width;
+}
+
+.table {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: t.$table-height;
+  padding: t.$table-padding 28px;
+  border: 1px solid t.color('table-edge');
+  background: radial-gradient(
+    100% 80% at 50% 38%,
+    t.color('table-top') 0%,
+    t.color('table-top') 55%,
+    t.color('table-bottom') 100%
+  );
+  box-shadow:
+    inset 0 1px 0 t.color('table-top'),
+    0 40px 70px -36px rgba(19, 21, 28, 0.28),
+    0 6px 16px rgba(19, 21, 28, 0.04);
+
+  @include t.squircle(60px, 28px);
+
+  // The rail line just inside the rim.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px solid t.color('line');
+    opacity: 0.6;
+    pointer-events: none;
+
+    @include t.squircle(50px, 18px);
+  }
+}
+
+.row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  height: t.$seat-row-height;
+
+  &--bottom {
+    align-items: flex-start;
+  }
+}
+
+.mat {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  // One column no wider than the mat, so long content wraps or truncates instead of overflowing.
+  grid-template-columns: minmax(0, 100%);
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: t.$mat-width;
+  max-width: 100%;
+  height: t.$mat-height;
+  margin: 2px auto;
+  padding: t.$mat-padding;
+  background: linear-gradient(180deg, t.color('mat-top') 0%, t.color('mat-bottom') 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(19, 21, 28, 0.07),
+    inset 0 0 0 1px rgba(19, 21, 28, 0.04);
+  text-align: center;
+
+  @include t.squircle(40px, 22px);
+}
+
+.chair,
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  width: t.$seat-width;
+}
+
+// Under the mat a seat's card comes first, so a chair starts where an avatar would.
+.row--bottom .chair {
+  margin-top: 52px;
+}
+
+.chair__button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: t.color('text-muted');
+  font: 600 13px/17px t.$font-body;
+  cursor: pointer;
+
+  &:hover .chair__ring {
+    border-color: t.color('accent');
+    color: t.color('accent-text');
+  }
+}
+
+.chair__ring,
+.more__ring {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.chair__ring {
+  border: 2px dashed t.color('seat-empty');
+  color: t.color('text-muted');
+}
+
+.more__ring {
+  background: t.color('accent-wash');
+  color: t.color('accent-text');
+  font: 700 13px t.$font-display;
+}
+
+.more__label {
+  margin-top: 4px;
+  color: t.color('text-muted');
+  font-size: 12px;
+}
+
+@media (max-width: t.$phone-below) {
+  .table {
+    height: t.$table-height-phone;
+    padding: t.$table-padding-phone;
+
+    @include t.squircle(44px, 22px);
+  }
+
+  // More than three people scroll sideways inside a row.
+  .row {
+    justify-content: safe center;
+    height: t.$seat-row-height-phone;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mat {
+    width: 100%;
+    height: t.$mat-height-phone;
+    padding: t.$mat-padding-phone;
+
+    @include t.squircle(32px, 18px);
+  }
+
+  .chair,
+  .more {
+    width: 104px;
+    flex: none;
+  }
+
+  .row--bottom .chair {
+    margin-top: 40px;
+  }
+
+  .chair__ring,
+  .more__ring {
+    width: 32px;
+    height: 32px;
+  }
+
+  .chair__button {
+    font-size: 11px;
+    line-height: 12px;
+  }
+}

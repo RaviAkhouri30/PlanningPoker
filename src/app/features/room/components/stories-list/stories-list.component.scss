@@ -1,0 +1,38 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+}
+
+.stories {
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 20px 10px;
+  }
+
+  &__csv {
+    width: 36px;
+    min-height: 36px;
+    border-color: transparent;
+    background: transparent;
+    color: t.color('text-muted');
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 28px 20px;
+    border-top: 1px solid t.color('line');
+    color: t.color('text-muted');
+    font-size: 14px;
+    text-align: center;
+  }
+}

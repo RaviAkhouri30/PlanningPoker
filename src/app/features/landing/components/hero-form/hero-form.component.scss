@@ -17,6 +17,16 @@
   flex-direction: column;
   gap: 14px;
 
+  // Only groups the fields so they can be locked: the panel lays them out as before. Its own
+  // opacity would do nothing (it has no box), so the dimming goes on its children.
+  &__fields {
+    display: contents;
+
+    &[inert] > * {
+      opacity: 0.55;
+    }
+  }
+
   &__row {
     display: flex;
     flex-wrap: wrap;

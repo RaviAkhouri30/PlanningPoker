@@ -1,0 +1,76 @@
+<button
+  #trigger
+  class="btn btn--icon menu-trigger"
+  type="button"
+  [class.menu-trigger--compact]="compact()"
+  aria-haspopup="menu"
+  [attr.aria-label]="label()"
+  [attr.title]="label()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? menuId : null"
+  (click)="toggle()"
+  (keydown)="onTriggerKey($event)"
+>
+  <app-icon [name]="icon()" [size]="18" />
+</button>
+@if (open()) {
+  <div
+    class="menu"
+    role="menu"
+    tabindex="-1"
+    [id]="menuId"
+    [attr.aria-label]="label()"
+    [attr.data-align]="align()"
+    [class.menu--up]="upward()"
+    [appPlace]="placement()"
+    (keydown)="onMenuKey($event)"
+  >
+    @for (row of layout().rows; track $index) {
+      @switch (row.kind) {
+        @case (kinds.Action) {
+          <button
+            #item
+            class="menu__item"
+            type="button"
+            role="menuitem"
+            [class.menu__item--danger]="row.slot.item.danger"
+            [attr.tabindex]="active() === row.slot.index ? 0 : -1"
+            (click)="pick(row.slot.item.id)"
+          >
+            @if (row.slot.item.icon; as icon) {
+              <app-icon [name]="icon" [size]="16" />
+            }
+            {{ row.slot.item.label }}
+          </button>
+        }
+        @case (kinds.Group) {
+          <div class="menu__group" role="group" [attr.aria-label]="row.label">
+            <span class="menu__heading" aria-hidden="true">{{ row.label }}</span>
+            @for (slot of row.slots; track slot.item.id) {
+              <button
+                #item
+                class="menu__item"
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="slot.item.checked"
+                [attr.tabindex]="active() === slot.index ? 0 : -1"
+                (click)="pick(slot.item.id)"
+              >
+                @if (slot.item.dot; as dot) {
+                  <span class="menu__dot" aria-hidden="true" [appBackground]="dot"></span>
+                }
+                <span class="menu__label">{{ slot.item.label }}</span>
+                @if (slot.item.checked) {
+                  <app-icon class="menu__check" [name]="checkIcon" [size]="16" />
+                }
+              </button>
+            }
+          </div>
+        }
+        @default {
+          <div class="menu__separator" role="separator"></div>
+        }
+      }
+    }
+  </div>
+}

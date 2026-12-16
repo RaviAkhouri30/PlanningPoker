@@ -129,8 +129,9 @@ export class RoomTourComponent {
   }
 
   private restoreFocus(opener: Element | null): void {
+    // The replay lives in the header's menu: focus goes back to its button.
     const fallback = this.document.querySelector<HTMLElement>(
-      `[data-tour="${TourTarget.TourButton}"]`,
+      `[data-tour="${TourTarget.TourButton}"] button`,
     );
     const back =
       opener instanceof HTMLElement && opener !== this.document.body && opener.isConnected

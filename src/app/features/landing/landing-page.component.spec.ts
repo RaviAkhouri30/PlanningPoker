@@ -31,7 +31,9 @@ describe('LandingPageComponent', () => {
       'guest',
       'faq',
     ]);
-    expect(page.querySelectorAll('.flip')).toHaveLength(6);
+    // Five players' cards and the host's puck at the demo table.
+    expect(page.querySelectorAll('app-hero-stage .card')).toHaveLength(5);
+    expect(page.querySelectorAll('app-hero-stage .puck')).toHaveLength(1);
     expect(page.querySelector('details')?.open).toBe(true);
     expect(page.querySelector('app-landing-footer .footer')).not.toBeNull();
   });

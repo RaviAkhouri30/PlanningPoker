@@ -1,0 +1,21 @@
+<span class="ring"
+  ><app-avatar
+    [name]="seat().name"
+    [colourIndex]="seat().colour"
+    [animal]="seat().animal"
+    size="sm"
+/></span>
+<span class="name">{{ seat().name }}</span>
+@if (seat().note) {
+  <span class="note" [attr.data-tone]="seat().tone">{{ seat().note }}</span>
+}
+@if (seat().card === null) {
+  <span class="puck"><i></i></span>
+} @else {
+  <span class="card" [attr.data-tone]="seat().tone">
+    <span class="card__in" [appDelay]="seat().delay">
+      <span class="card__face card__back"></span>
+      <span class="card__face card__front">{{ seat().card }}</span>
+    </span>
+  </span>
+}

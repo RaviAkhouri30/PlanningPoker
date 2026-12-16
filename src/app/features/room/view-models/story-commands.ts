@@ -8,6 +8,7 @@ import { type Room } from '@shared/models/room.model';
 import { type Story } from '@shared/models/story.model';
 import { ToastService } from '@shared/services/toast.service';
 import { type IRoomState, type StoryTab } from '../models/i-room-state';
+import { type RailTab } from '../models/rail-tab.enum';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { RoomView } from '../models/room-view.builder';
 import { type INewStory, type IStoryDraft, parseStoryDraft } from '../models/story-draft.util';
@@ -122,9 +123,8 @@ export class StoryCommands {
     );
   }
 
-  /** Sets `story`'s status from its menu, and closes the menu. */
+  /** Sets `story`'s status from its menu. */
   public setStatus(story: Story, status: StoryStatus): void {
-    this.host.patch({ statusMenuStoryId: null });
     this.moderate('Changing a story’s status', (room) =>
       story.status === status && room.activeStoryId !== story.id
         ? EMPTY
@@ -134,23 +134,22 @@ export class StoryCommands {
 
   /** Opens the edit dialog on `story`, or closes it with `null`. */
   public edit(story: Story | null): void {
-    this.host.patch({ editingStoryId: story?.id ?? null, statusMenuStoryId: null });
+    this.host.patch({ editingStoryId: story?.id ?? null });
   }
 
   /** Asks to confirm deleting `story`, or cancels with `null`. */
   public askToDelete(story: Story | null): void {
-    this.host.patch({ deletingStoryId: story?.id ?? null, statusMenuStoryId: null });
+    this.host.patch({ deletingStoryId: story?.id ?? null });
   }
 
-  /** Opens `story`'s status menu, or closes it when it is the open one (or with `null`). */
-  public toggleStatusMenu(story: Story | null): void {
-    const open = this.host.view().statusMenuStoryId;
-    this.host.patch({ statusMenuStoryId: story === null || story.id === open ? null : story.id });
-  }
-
-  /** Shows which stories the panel lists. */
+  /** Shows which stories the list shows. */
   public showTab(storyTab: StoryTab): void {
     this.host.patch({ storyTab });
+  }
+
+  /** Shows the stories or the people in the rail. */
+  public showRail(railTab: RailTab): void {
+    this.host.patch({ railTab });
   }
 
   /** Opens or closes the "Add a story" dialog. */

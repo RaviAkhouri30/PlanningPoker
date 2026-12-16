@@ -1,11 +1,12 @@
 <header class="header">
   <nav class="header__nav" aria-label="Main">
-    <app-logo />
+    <!-- The mark alone on a phone, as in the room and My rooms: one row, no wrapping. -->
+    <app-logo [markOnPhone]="true" />
     <div class="header__links">
       <a class="nav-link" href="#how">How it works</a>
       <a class="nav-link" href="#features">Features</a>
-      <a class="nav-link" href="#guest">Guest vs account</a>
-      <a class="nav-link" href="#faq">FAQ</a>
+      <a class="nav-link" href="#guest">Guest or account</a>
+      <a class="nav-link" href="#faq">Questions</a>
     </div>
     <div class="header__end">
       <app-theme-toggle />

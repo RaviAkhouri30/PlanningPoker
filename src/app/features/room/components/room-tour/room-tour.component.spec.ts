@@ -145,16 +145,18 @@ describe('RoomTourComponent', () => {
     opener.remove();
   });
 
-  it('should focus the tour button when it closes after opening by itself', async () => {
-    const tourButton = document.createElement('button');
-    tourButton.dataset['tour'] = TourTarget.TourButton;
-    document.body.append(tourButton);
+  it('should focus the menu holding the tour when it closes after opening by itself', async () => {
+    const menu = document.createElement('app-menu');
+    menu.dataset['tour'] = TourTarget.TourButton;
+    const trigger = document.createElement('button');
+    menu.append(trigger);
+    document.body.append(menu);
     (document.activeElement as HTMLElement | null)?.blur();
     await render(1);
 
     fixture.destroy();
 
-    expect(document.activeElement).toBe(tourButton);
-    tourButton.remove();
+    expect(document.activeElement).toBe(trigger);
+    menu.remove();
   });
 });

@@ -3,107 +3,140 @@
     @if (model.view().room; as room) {
       <app-room-header
         [room]="room"
-        [me]="model.me()"
-        [onlineCount]="model.onlineCount()"
+        [online]="online()"
         [timer]="model.countdown.label()"
         [timerPhase]="model.countdown.phase()"
-        [canAddStory]="model.isModerator()"
+        [timeLeft]="timeLeft()"
+        [isModerator]="model.isModerator()"
         (invite)="model.commands.setInviteOpen(true)"
+        (copyLink)="model.commands.copyLink()"
+        (settings)="model.commands.setSettingsOpen(true)"
         (addStory)="model.storyCommands.setAddStoryOpen(true)"
+        (myRooms)="model.commands.openMyRooms()"
         (tourStart)="model.tour.start()"
       />
       <div class="layout">
         <main class="layout__main">
           @if (model.upNext(); as story) {
-            <app-story-header
+            <app-round-bar
               [story]="story"
               [stories]="model.view().stories"
-              [deckLabel]="room.deck.label"
-              [voting]="model.activeStory() !== null"
-              [canControl]="model.isModerator()"
-              (startVoting)="model.storyCommands.startVoting()"
-              (stopVoting)="model.storyCommands.stopVoting()"
+              [phase]="model.tablePhase()"
             />
           } @else {
-            <!-- No story yet: the page still has its main heading, for screen-reader navigation. -->
-            <h1 class="visually-hidden">{{ room.name }}</h1>
+            <!-- No story yet: the room's name holds the story bar's place, so the table never moves. -->
+            <h1 class="layout__heading">{{ room.name }}</h1>
           }
-          <section aria-label="Poker table">
-            <app-poker-table
-              [attr.data-tour]="targets.Table"
-              [seats]="model.tableSeats()"
-              [hasStory]="model.activeStory() !== null"
-              [hasUpNext]="model.upNext() !== null"
-              [settledCount]="counts().done"
-              [revealed]="room.revealed"
-              [autoReveal]="room.autoReveal"
-              [isModerator]="model.isModerator()"
-              [votedCount]="model.votedCount()"
-              [stats]="model.stats()"
-              (reveal)="model.commands.reveal()"
-              (accept)="model.commands.accept($event)"
-              (voteAgain)="model.commands.voteAgain()"
-              (addStory)="model.storyCommands.setAddStoryOpen(true)"
-              (invite)="model.commands.setInviteOpen(true)"
-            >
-              @if (!room.revealed) {
-                <app-card-deck
-                  [attr.data-tour]="targets.Deck"
-                  [cards]="room.deck.cards"
-                  [picked]="model.view().myCard"
-                  [enabled]="model.canVote()"
-                  [prompt]="prompt()"
-                  (pick)="model.commands.pick($event)"
+          <app-room-table
+            [attr.data-tour]="targets.Table"
+            [rows]="model.seatRows()"
+            [phase]="model.tablePhase()"
+            (invite)="model.commands.setInviteOpen(true)"
+          >
+            @switch (model.tablePhase()) {
+              @case (phases.Voting) {
+                <app-round-status
+                  [votedCount]="model.votedCount()"
+                  [playerCount]="model.playerCount()"
+                  [waitingFor]="model.waitingFor()"
+                  [autoReveal]="room.autoReveal"
+                  [isModerator]="model.isModerator()"
+                  (reveal)="model.commands.reveal()"
                 />
               }
-            </app-poker-table>
-          </section>
-          <app-stories-table
-            [attr.data-tour]="targets.Stories"
-            [stories]="listed()"
-            [counts]="counts()"
-            [tab]="model.view().storyTab"
-            [activeId]="room.activeStoryId"
-            [isModerator]="model.isModerator()"
-            [statusMenuId]="model.view().statusMenuStoryId"
-            (tabPick)="model.storyCommands.showTab($event)"
-            (storyPick)="model.storyCommands.select($event)"
-            (storyEdit)="model.storyCommands.edit($event)"
-            (storyDelete)="model.storyCommands.askToDelete($event)"
-            (statusMenuToggle)="model.storyCommands.toggleStatusMenu($event)"
-            (statusPick)="model.storyCommands.setStatus($event.story, $event.status)"
-            (addStory)="model.storyCommands.setAddStoryOpen(true)"
-            (downloadCsv)="model.commands.downloadCsv()"
-          />
+              @case (phases.Revealed) {
+                @if (model.stats(); as stats) {
+                  <app-results-panel
+                    [stats]="stats"
+                    [isModerator]="model.isModerator()"
+                    [moderatorName]="moderatorName()"
+                    (accept)="model.commands.accept($event)"
+                    (voteAgain)="model.commands.voteAgain()"
+                  />
+                }
+              }
+              @default {
+                <app-table-welcome
+                  [waitingForTeam]="model.tablePhase() === phases.Empty"
+                  [hasUpNext]="model.upNext() !== null && model.activeStory() === null"
+                  [settledCount]="counts().done"
+                  [isModerator]="model.isModerator()"
+                  [link]="model.link"
+                  (startVoting)="model.storyCommands.startVoting()"
+                  (addStory)="model.storyCommands.setAddStoryOpen(true)"
+                  (copyLink)="model.commands.copyLink()"
+                />
+              }
+            }
+          </app-room-table>
+          <app-control-panel
+            [attr.data-tour]="model.isModerator() ? targets.Moderator : null"
+            [row]="!model.isVoting()"
+          >
+            @if (model.isVoting()) {
+              <app-card-picker
+                [attr.data-tour]="targets.Deck"
+                [cards]="room.deck.cards"
+                [picked]="model.view().myCard"
+                [enabled]="model.canVote()"
+                [title]="picker().title"
+                [hint]="picker().hint"
+                (pick)="model.commands.pick($event)"
+              />
+            } @else if (model.isModerator()) {
+              <app-facilitator-note
+                [me]="model.me()"
+                (voteToo)="model.commands.setSettingsOpen(true)"
+              />
+            } @else {
+              <p class="layout__note">{{ watching }}</p>
+            }
+            @if (model.isModerator()) {
+              @if (model.playerCount() > 0) {
+                <app-round-tools
+                  [hasStory]="model.activeStory() !== null"
+                  [timeUp]="model.countdown.locked()"
+                  (voteAgain)="model.commands.voteAgain()"
+                  (resetTimer)="model.commands.resetTimer()"
+                  (skip)="model.commands.skip()"
+                  (stopVoting)="model.storyCommands.stopVoting()"
+                />
+              } @else {
+                <p class="layout__note">{{ toolsLater }}</p>
+              }
+            }
+          </app-control-panel>
         </main>
-        <aside class="layout__side">
-          @if (model.isModerator()) {
-            <app-moderator-controls
-              [attr.data-tour]="targets.Moderator"
-              [room]="room"
-              [hasStory]="model.activeStory() !== null"
-              [votedCount]="model.votedCount()"
-              [voting]="model.isVoting()"
-              [timeUp]="model.countdown.locked()"
-              (resetTimer)="model.commands.resetTimer()"
-              (reveal)="model.commands.reveal()"
-              (voteAgain)="model.commands.voteAgain()"
-              (skip)="model.commands.skip()"
-              (deckPick)="model.commands.setDeck($event)"
-              (autoRevealToggle)="model.commands.toggleAutoReveal()"
-              (autoStartToggle)="model.commands.toggleAutoStartNext()"
-              (votingToggle)="model.commands.toggleVoting()"
-              (timerChange)="model.commands.setTimerSeconds($event)"
-              (lockToggle)="model.commands.toggleLockOnTimeUp()"
+        <app-room-rail
+          class="layout__rail"
+          [attr.data-tour]="railTarget()"
+          [tab]="model.view().railTab"
+          [storyCount]="counts().all"
+          [peopleCount]="model.seats().length"
+          [isModerator]="model.isModerator()"
+          (tabPick)="model.storyCommands.showRail($event)"
+          (addStory)="model.storyCommands.setAddStoryOpen(true)"
+          (invite)="model.commands.setInviteOpen(true)"
+        >
+          @if (model.view().railTab === railTabs.Stories) {
+            <app-stories-list
+              [stories]="listed()"
+              [counts]="counts()"
+              [tab]="model.view().storyTab"
+              [activeId]="room.activeStoryId"
+              [revealed]="room.revealed"
+              [isModerator]="model.isModerator()"
+              (tabPick)="model.storyCommands.showTab($event)"
+              (storyPick)="model.storyCommands.select($event)"
+              (storyEdit)="model.storyCommands.edit($event)"
+              (storyDelete)="model.storyCommands.askToDelete($event)"
+              (statusPick)="model.storyCommands.setStatus($event.story, $event.status)"
+              (downloadCsv)="model.commands.downloadCsv()"
             />
+          } @else {
+            <app-people-list [seats]="model.seats()" [moderatorUid]="room.moderatorUid" />
           }
-          <app-players-panel
-            [attr.data-tour]="targets.People"
-            [seats]="model.seats()"
-            [votedCount]="model.votedCount()"
-            [playerCount]="model.playerCount()"
-          />
-        </aside>
+        </app-room-rail>
       </div>
       <app-invite-dialog
         [open]="model.view().inviteOpen"
@@ -116,6 +149,19 @@
         (spectatorsToggle)="model.commands.toggleSpectatorsByDefault()"
       />
       @if (model.isModerator()) {
+        <app-room-settings
+          [open]="model.view().settingsOpen"
+          [room]="room"
+          [voting]="model.isVoting()"
+          (closed)="model.commands.setSettingsOpen(false)"
+          (deckPick)="model.commands.setDeck($event)"
+          (autoRevealToggle)="model.commands.toggleAutoReveal()"
+          (autoStartToggle)="model.commands.toggleAutoStartNext()"
+          (changeAfterFlipToggle)="model.commands.toggleChangeAfterFlip()"
+          (votingToggle)="model.commands.toggleVoting()"
+          (timerChange)="model.commands.setTimerSeconds($event)"
+          (lockToggle)="model.commands.toggleLockOnTimeUp()"
+        />
         <app-add-story-dialog
           [open]="model.view().addStoryOpen"
           (closed)="model.storyCommands.setAddStoryOpen(false)"
@@ -145,8 +191,7 @@
     }
   }
   @case (statuses.Loading) {
-    <!-- A heading even while loading, so the page is never without one. -->
-    <div class="notice" role="status"><h1 class="notice__status">Opening the room…</h1></div>
+    <app-room-skeleton [name]="model.savedName()" />
   }
   @case (statuses.Missing) {
     <div class="notice">

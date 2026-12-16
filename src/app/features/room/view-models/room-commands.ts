@@ -1,10 +1,12 @@
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { EMPTY, type Observable, catchError, tap } from 'rxjs';
 import { IClipboardService } from '@core/interfaces/i-clipboard-service';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
 import { LIMITS } from '@shared/constants/limits.constants';
+import { MY_ROOMS_COMMANDS } from '@shared/constants/routes.constants';
 import { TIMER_LIMITS } from '@shared/constants/timer.constants';
 import { type DeckType } from '@shared/enums/deck-type.enum';
 import { ParticipantRole } from '@shared/enums/participant-role.enum';
@@ -38,6 +40,7 @@ export interface IRoomCommandHost {
  */
 export class RoomCommands {
   private readonly votes = inject(VotesService);
+  private readonly router = inject(Router);
   private readonly pacer = new VotePacer();
   private readonly moderation = inject(ModerationService);
   private readonly participants = inject(ParticipantsService);
@@ -123,6 +126,13 @@ export class RoomCommands {
     });
   }
 
+  /** Lets players change their card after the flip, until the estimate is settled, or not. */
+  public toggleChangeAfterFlip(): void {
+    this.moderate('Changing whether votes can change after the flip', (room) =>
+      this.moderation.setChangeAfterFlip(room, !room.changeAfterFlip),
+    );
+  }
+
   /**
    * The moderator votes too, or only facilitates: as a spectator they don't vote, so auto-reveal
    * waits for the players alone.
@@ -176,6 +186,16 @@ export class RoomCommands {
   /** Opens or closes the invite dialog. */
   public setInviteOpen(inviteOpen: boolean): void {
     this.host.patch({ inviteOpen });
+  }
+
+  /** Goes to My rooms, to switch to another room. */
+  public openMyRooms(): void {
+    void this.router.navigate(MY_ROOMS_COMMANDS);
+  }
+
+  /** Opens or closes the moderator's Room settings sheet. */
+  public setSettingsOpen(settingsOpen: boolean): void {
+    this.host.patch({ settingsOpen });
   }
 
   /** Copies the room's link. */
@@ -241,11 +261,15 @@ export class RoomCommands {
     this.queue(moderatedAction(this.host, label, write));
   }
 
+  /** Before the flip, or after it when this person may still change their card. */
   private canVote(card: string): boolean {
     const state = this.host.view();
     const room = state.room;
     return (
-      room !== null && !room.revealed && RoomView.activeStory(state) !== null && room.deck.has(card)
+      room !== null &&
+      RoomView.activeStory(state) !== null &&
+      room.deck.has(card) &&
+      (!room.revealed || RoomView.changingAfterFlip(state))
     );
   }
 
@@ -255,8 +279,11 @@ export class RoomCommands {
     if (room === null || !this.canVote(card)) {
       return EMPTY;
     }
-    return state.myCard === card
-      ? this.votes.retract(room.id, room.round, state.uid)
-      : this.votes.cast(room.id, room.round, state.uid, card);
+    if (state.myCard !== card) {
+      return this.votes.cast(room.id, room.round, state.uid, card);
+    }
+    // Playing your card again takes it back, but only before the flip: after it, a vote can
+    // change and never disappear (the rules refuse it).
+    return room.revealed ? EMPTY : this.votes.retract(room.id, room.round, state.uid);
   }
 }

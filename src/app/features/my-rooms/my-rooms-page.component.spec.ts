@@ -32,15 +32,21 @@ describe('MyRoomsPageComponent', () => {
     expect(page.querySelector('h1')?.textContent).toBe('My rooms');
     expect(page.querySelector('app-browser-data-notice')).not.toBeNull();
     expect(page.querySelector('app-saved-room-list')?.textContent).toContain('Sprint 42');
-    expect(page.querySelector('.list-head')?.textContent).toContain('1 room');
-    expect(page.querySelector('.list-head')?.textContent).toContain('Back up all as CSV');
+    expect(page.querySelector('app-browser-data-notice .backup-all')?.textContent).toContain(
+      'Back up all as CSV',
+    );
   });
 
   async function forgetSprint(page: HTMLElement): Promise<void> {
-    page.querySelector<HTMLButtonElement>('button[aria-label="Forget Sprint 42"]')?.click();
+    page.querySelector<HTMLButtonElement>('.room .menu-trigger')?.click();
+    await fixture.whenStable();
+    [...page.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((item) => item.textContent.trim() === 'Forget')
+      ?.click();
     await fixture.whenStable();
     expect(page.querySelector('dialog')?.hasAttribute('open')).toBe(true);
-    page.querySelector<HTMLButtonElement>('dialog .btn--danger')?.click();
+    // A click no press led to is assistive technology's, which confirms without the hold.
+    page.querySelector<HTMLButtonElement>('dialog app-hold-button button')?.click();
     await fixture.whenStable();
   }
 

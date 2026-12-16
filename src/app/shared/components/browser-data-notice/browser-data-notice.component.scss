@@ -1,14 +1,11 @@
 @use 'tokens' as t;
 
+// One quiet line under the heading: worth knowing, not a warning to dismiss.
 .notice {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid t.color('line');
-  border-left: 4px solid t.color('warning');
-  border-radius: t.$radius-md;
-  background: t.color('surface');
+  gap: 10px;
+  max-width: 760px;
 
   &__icon {
     flex: none;
@@ -17,12 +14,9 @@
   }
 
   &__text {
-    font-size: 14px;
+    margin: 0;
+    font-size: 13px;
     line-height: 1.55;
-    color: t.color('text');
-
-    strong {
-      color: t.color('ink');
-    }
+    color: t.color('text-muted');
   }
 }

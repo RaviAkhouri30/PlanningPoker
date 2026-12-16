@@ -54,6 +54,21 @@ $palette: (
   'table-text-soft': #c4c7d4,
   'table-text-muted': #a9adbd,
   'table-text-faint': #8b90a3,
+  // The white table (ADR-0019): its surface fades to grey at the rim, the mat is recessed.
+  'table-top': #ffffff,
+  'table-bottom': #f5f6f8,
+  'table-edge': #e3e5ea,
+  'mat-top': #f1f2f5,
+  'mat-bottom': #f5f6f8,
+  // A seat's empty card while its player thinks, and the empty chair.
+  'seat-empty': #c9ccd6,
+  // The lowest and highest votes (non-text, 3:1 on the table); text on them uses `warning-*`.
+  'outlier': #e0a72b,
+  // Card faces: the numbers read the same in both themes.
+  'stock': #ffffff,
+  // The loading skeleton's block and its moving shine.
+  'skeleton': #e6e8ee,
+  'skeleton-shine': #f2f3f7,
   // Status
   'success': #12a06a,
   'success-text': #0e7a52,
@@ -143,6 +158,15 @@ $palette-dark: (
   'band-mid': #f5c04a,
   'band-high': #f0675f,
   'band-none': #4b5162,
+  'table-top': #1d2029,
+  'table-bottom': #15171e,
+  'table-edge': #2a2e39,
+  'mat-top': #111318,
+  'mat-bottom': #13151b,
+  'seat-empty': #4b5162,
+  'stock': #f3f1e8,
+  'skeleton': #20232c,
+  'skeleton-shine': #2a2e39,
 );
 
 /// @return The colour token `$name`, as a CSS variable so the theme can change it at run time.
@@ -212,7 +236,11 @@ $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // ---- Layers ---------------------------------------------------------------
 $z-header: 20;
+// Dropdown menus: over the page and the sticky header, under the tour and dialogs.
+$z-menu: 30;
 $z-tour: 40;
+// The room skeleton laid over the page while a room opens: under dialogs and toasts.
+$z-loading: 45;
 $z-dialog: 50;
 $z-toast: 60;
 
@@ -221,3 +249,43 @@ $content-width: 1240px;
 $room-width: 1440px;
 $gutter: 24px;
 $gutter-mobile: 16px;
+
+// ---- The room's table: fixed geometry (02-design.md). Nothing on it changes size between
+// states, so the flip never shifts the layout.
+$table-width: 880px;
+$table-height: 585px;
+$table-padding: 22px;
+$seat-row-height: 126px;
+$seat-width: 120px;
+$mat-width: 640px;
+$mat-height: 283px;
+$mat-padding: 24px;
+$room-rail-width: 380px;
+$room-header-height: 64px;
+$table-height-phone: 511px;
+$table-padding-phone: 19px 6px;
+$seat-row-height-phone: 100px;
+$mat-height-phone: 267px;
+$mat-padding-phone: 14px;
+// Below this the room stacks: the table goes full width and the rail moves under it.
+$room-stack-below: 1200px;
+$phone-below: 768px;
+// The rhythm between the story bar, the table and the control panel.
+$room-gap: 12px;
+
+// ---- Motion durations ------------------------------------------------------
+$duration-menu: 150ms;
+$duration-flip: 320ms;
+$duration-shimmer: 1.4s;
+
+// ---- Shapes ---------------------------------------------------------------
+/// Apple-style continuous corners where the browser has `corner-shape`, else a smaller ordinary
+/// radius, so the shape looks alike everywhere and never as round as a pill.
+@mixin squircle($radius, $fallback) {
+  border-radius: $fallback;
+
+  @supports (corner-shape: squircle) {
+    border-radius: $radius;
+    corner-shape: squircle;
+  }
+}

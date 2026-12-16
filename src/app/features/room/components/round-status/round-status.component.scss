@@ -1,0 +1,131 @@
+@use 'tokens' as t;
+
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.pot {
+  position: relative;
+  width: 120px;
+  height: 88px;
+
+  &__card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 54px;
+    height: 76px;
+    margin: -38px 0 0 -27px;
+    border: 2.5px solid t.color('table-top');
+    background: t.color('accent')
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.16) 0 5px, transparent 5px 10px);
+    box-shadow: t.$shadow-accent;
+
+    @include t.squircle(16px, 10px);
+
+    &:nth-child(1) {
+      transform: rotate(-12deg) translateX(-14px);
+    }
+
+    &:nth-child(2) {
+      transform: rotate(-4deg) translateX(-5px);
+    }
+
+    &:nth-child(3) {
+      transform: rotate(4deg) translateX(5px);
+    }
+
+    &:nth-child(4) {
+      transform: rotate(10deg) translateX(12px);
+    }
+
+    &:nth-child(5) {
+      transform: rotate(16deg) translateX(18px);
+    }
+
+    &--slot {
+      border: 2px dashed t.color('seat-empty');
+      background: none;
+      box-shadow: none;
+    }
+  }
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+
+  &__ring {
+    flex: none;
+    width: 60px;
+    height: 60px;
+  }
+
+  &__track,
+  &__fill {
+    fill: none;
+    stroke-width: 5;
+  }
+
+  &__track {
+    stroke: t.color('line');
+  }
+
+  &__fill {
+    stroke: t.color('accent');
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dashoffset 0.4s t.$ease-out;
+  }
+
+  &__ratio {
+    fill: t.color('ink');
+    font: 600 15px t.$font-display;
+  }
+
+  &__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__line {
+    color: t.color('text-muted');
+    font-size: 15px;
+  }
+
+  &__number {
+    color: t.color('ink');
+    font: 600 24px/1 t.$font-display;
+  }
+
+  &__detail {
+    color: t.color('text');
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__hint {
+    color: t.color('text-muted');
+    font-size: 12px;
+  }
+}
+
+// A phone keeps the pot, smaller, as in the mockup: it still fits above the count and Reveal.
+@media (max-width: t.$phone-below) {
+  .pot {
+    width: 96px;
+    height: 66px;
+
+    &__card {
+      width: 42px;
+      height: 60px;
+      margin: -30px 0 0 -21px;
+    }
+  }
+}

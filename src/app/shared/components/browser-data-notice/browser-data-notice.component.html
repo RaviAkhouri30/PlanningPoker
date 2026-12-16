@@ -1,9 +1,9 @@
 <aside class="notice" aria-label="Your way back in">
-  <app-icon class="notice__icon" [name]="alertIcon" [size]="20" />
+  <app-icon class="notice__icon" [name]="alertIcon" [size]="16" />
   <p class="notice__text">
-    <strong>Only this browser can open these rooms as you.</strong> The rooms themselves, with their
-    names and stories, are stored online. Clearing browser data, a private window or another browser
-    starts you as a new guest: this list and your moderator rights don’t come back. Rooms nobody
-    uses for {{ inactiveMonths }} months are deleted.
+    Only this browser can open these rooms as you: clearing its data, a private window or another
+    browser starts you as a new guest. Rooms nobody uses for {{ inactiveMonths }} months are
+    deleted.
+    <ng-content />
   </p>
 </aside>

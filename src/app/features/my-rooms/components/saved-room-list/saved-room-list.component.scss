@@ -1,9 +1,10 @@
 @use 'tokens' as t;
 
 .rooms {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  // Three across on a desktop; one on a phone, however narrow.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -11,63 +12,125 @@
 
 .room {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 16px;
-  padding: 18px 20px;
+  min-width: 0;
+  padding: 18px 18px 18px 20px;
   border: 1px solid t.color('line');
-  border-radius: t.$radius-lg;
   background: t.color('surface');
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+
+  @include t.squircle(t.$radius-xl, t.$radius-lg);
 
   &:hover {
     border-color: t.color('line-hover');
     box-shadow: t.$shadow-hover;
   }
 
-  &__info {
+  &__head {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  &__title {
+    flex: 1 1 auto;
+    display: grid;
     gap: 4px;
     min-width: 0;
   }
 
   &__name {
-    font: 700 18px t.$font-display;
+    margin: 0;
+    font: 700 18px/1.25 t.$font-display;
     color: t.color('ink');
     overflow-wrap: anywhere;
   }
 
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 14px;
+  &__visit {
+    margin: 0;
+    font-size: 13px;
     color: t.color('text-muted');
   }
 
-  &__role {
-    font-weight: 600;
-    color: t.color('accent-text');
-  }
-
   &__code {
-    font-weight: 600;
+    padding: 6px 10px;
+    border: 1px solid t.color('line');
+    border-radius: t.$radius-sm;
+    font: 600 13px t.$font-display;
     letter-spacing: 0.08em;
-    color: t.color('text');
+    font-variant-numeric: tabular-nums;
+    color: t.color('ink');
   }
 
-  &__actions {
+  &__foot {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-top: auto;
+  }
+
+  &__role {
+    padding: 3px 9px;
+    border-radius: t.$radius-pill;
+    font: 600 12px t.$font-body;
+    background: t.color('surface-muted');
+    color: t.color('text-muted');
+
+    &[data-role='moderator'] {
+      background: t.color('accent-wash');
+      color: t.color('accent-text');
+    }
+
+    &[data-role='player'] {
+      background: t.color('success-wash');
+      color: t.color('success-text');
+    }
+  }
+}
+
+.new {
+  display: flex;
+  min-height: 168px;
+
+  &__link {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
+    border: 1.5px dashed t.color('line-strong');
+    font: 600 15px t.$font-body;
+    color: t.color('text-muted');
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+
+    @include t.squircle(t.$radius-xl, t.$radius-lg);
+
+    &:hover {
+      border-color: t.color('accent');
+      color: t.color('accent-text');
+    }
+  }
+}
+
+@media (max-width: 620px) {
+  .new {
+    min-height: 88px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .room {
+  .room,
+  .new__link {
     transition: none;
   }
 }

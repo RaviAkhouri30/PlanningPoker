@@ -113,4 +113,42 @@ describe('VotingStats', () => {
     expect(stats(['5', '8']).hint).toBeNull();
     expect(stats(['5']).hint).toBeNull();
   });
+
+  it('should name the lowest and highest cards as outliers when the votes differ', () => {
+    const result = stats(['5', '3', '8', '5', '?']);
+
+    expect(result.lowCard).toBe('3');
+    expect(result.highCard).toBe('8');
+  });
+
+  it('should have no outliers when every numeric vote agrees', () => {
+    const result = stats(['5', '5', '?']);
+
+    expect(result.lowCard).toBeNull();
+    expect(result.highCard).toBeNull();
+  });
+
+  it('should have no outliers when no vote is numeric', () => {
+    expect(stats(['?']).lowCard).toBeNull();
+  });
+
+  it('should name the median card, the spread in steps and the next card up', () => {
+    const result = stats(['3', '5', '5', '8']);
+
+    expect(result.medianCard).toBe('5');
+    expect(result.spreadSteps).toBe(2);
+    expect(result.nextUp).toBe('13');
+  });
+
+  it('should have no median card, spread or next card when no vote is numeric', () => {
+    const result = stats(['?']);
+
+    expect(result.medianCard).toBeNull();
+    expect(result.spreadSteps).toBe(0);
+    expect(result.nextUp).toBeNull();
+  });
+
+  it('should have no next card when the highest vote is the top of the deck', () => {
+    expect(stats(['100']).nextUp).toBeNull();
+  });
 });

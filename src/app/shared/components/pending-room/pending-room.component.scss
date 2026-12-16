@@ -1,0 +1,11 @@
+@use 'tokens' as t;
+
+// Over the page it replaces (the form that created the room, or the room being left).
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: t.$z-loading;
+  display: block;
+  overflow: auto;
+  background: t.color('page');
+}

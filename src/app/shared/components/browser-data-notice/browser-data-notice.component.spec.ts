@@ -8,6 +8,6 @@ describe('BrowserDataNoticeComponent', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('aside')?.getAttribute('aria-label')).toBe('Your way back in');
-    expect(element.textContent).toContain('Clearing browser data');
+    expect(element.textContent).toContain('clearing its data');
   });
 });

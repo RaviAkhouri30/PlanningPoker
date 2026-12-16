@@ -1,0 +1,52 @@
+<section class="preview" role="status" aria-busy="true">
+  <div class="preview__top">
+    <app-skeleton class="preview__live" [shape]="shapes.Block" />
+    <app-skeleton class="preview__invite" />
+    <!-- The page's heading while it loads, so the page is never without one. -->
+    <h1 class="preview__title">Opening the room…</h1>
+    <div class="preview__people" aria-hidden="true">
+      <app-skeleton class="preview__face" [shape]="shapes.Circle" />
+      <app-skeleton class="preview__count" />
+    </div>
+  </div>
+  <div class="preview__seat" aria-hidden="true">
+    <app-skeleton class="preview__card" [shape]="shapes.Block" />
+    <div class="preview__lines">
+      <app-skeleton class="preview__line" />
+      <app-skeleton class="preview__line" />
+      <app-skeleton class="preview__line preview__line--short" />
+    </div>
+  </div>
+</section>
+<div class="form" aria-hidden="true">
+  <app-skeleton class="form__tabs" [shape]="shapes.Block" />
+  <div class="form__group">
+    <app-skeleton class="form__heading" />
+    <app-skeleton class="form__hint" />
+  </div>
+  <div class="form__group">
+    <app-skeleton class="form__label" />
+    <app-skeleton class="form__input" [shape]="shapes.Block" />
+  </div>
+  <div class="form__row">
+    <app-skeleton class="form__avatar" [shape]="shapes.Circle" />
+    <app-skeleton class="form__label" />
+    <app-skeleton class="form__change" [shape]="shapes.Block" />
+  </div>
+  <div class="form__group">
+    <app-skeleton class="form__label" />
+    <div class="form__row">
+      @for (swatch of swatches; track swatch) {
+        <app-skeleton class="form__swatch" [shape]="shapes.Circle" />
+      }
+    </div>
+  </div>
+  <div class="form__group">
+    <app-skeleton class="form__label" />
+    <div class="form__row">
+      <app-skeleton class="form__role" [shape]="shapes.Block" />
+      <app-skeleton class="form__role" [shape]="shapes.Block" />
+    </div>
+  </div>
+  <app-skeleton class="form__button" [shape]="shapes.Block" />
+</div>

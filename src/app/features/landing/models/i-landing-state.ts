@@ -1,7 +1,11 @@
+import { CreateStep } from './create-step.enum';
+
 /** What the landing page's forms are doing. */
 export interface ILandingState {
   /** A room is being created. */
   readonly creating: boolean;
+  /** How far creating has got, while `creating`. */
+  readonly createStep: CreateStep;
   /** A code is being looked up. */
   readonly joining: boolean;
   /** Why the code can't be used, or `null`. */
@@ -9,4 +13,9 @@ export interface ILandingState {
 }
 
 /** Nothing in progress, no errors. */
-export const IDLE_LANDING: ILandingState = { creating: false, joining: false, codeError: null };
+export const IDLE_LANDING: ILandingState = {
+  creating: false,
+  createStep: CreateStep.SignIn,
+  joining: false,
+  codeError: null,
+};

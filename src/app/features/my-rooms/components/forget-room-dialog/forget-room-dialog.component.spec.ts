@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { RoomRole } from '@shared/enums/room-role.enum';
 import { type IRoomCard } from '../../models/i-room-card';
 import { ForgetRoomDialogComponent } from './forget-room-dialog.component';
 
@@ -7,6 +8,7 @@ describe('ForgetRoomDialogComponent', () => {
     id: 'r1',
     name: 'Sprint 42',
     code: 'X7K2-92',
+    role: RoomRole.Moderator,
     isModerator: true,
     roleLabel: 'Moderator',
     visitLabel: 'Opened yesterday',
@@ -23,7 +25,9 @@ describe('ForgetRoomDialogComponent', () => {
   }
 
   function button(dialog: HTMLDialogElement, label: string): HTMLButtonElement {
-    return [...dialog.querySelectorAll('button')].find((b) => b.textContent.trim() === label)!;
+    return [...dialog.querySelectorAll('button')].find((b) =>
+      b.textContent.trim().startsWith(label),
+    )!;
   }
 
   it('should stay closed when no room is being forgotten', () => {
@@ -54,9 +58,9 @@ describe('ForgetRoomDialogComponent', () => {
   });
 
   it.each([
-    [true, 'Delete permanently'],
-    [false, 'Leave permanently'],
-  ])('should confirm when the button is pressed (moderator: %s)', (isModerator, label) => {
+    [true, 'Hold to delete permanently'],
+    [false, 'Hold to leave permanently'],
+  ])('should confirm when the hold button fires (moderator: %s)', (isModerator, label) => {
     const dialog = render({ ...room, isModerator });
     const confirmed = vi.fn();
     fixture.componentInstance.confirmForget.subscribe(confirmed);

@@ -24,6 +24,11 @@ describe('data models', () => {
     expect(new Room('r1', { autoStartNext: true }).autoStartNext).toBe(true);
   });
 
+  it('should keep cards locked after the flip unless the room allows changing them', () => {
+    expect(new Room('r1', {}).changeAfterFlip).toBe(false);
+    expect(new Room('r1', { changeAfterFlip: true }).changeAfterFlip).toBe(true);
+  });
+
   it('should know its moderator', () => {
     const room = new Room('r1', { moderatorUid: 'u1' });
 

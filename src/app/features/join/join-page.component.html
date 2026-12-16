@@ -29,8 +29,7 @@
       />
     }
     @case (statuses.Loading) {
-      <!-- A heading even while loading, so the page is never without one. -->
-      <div class="notice" role="status"><h1 class="notice__status">Opening the room…</h1></div>
+      <app-join-skeleton />
     }
     @case (statuses.Missing) {
       <div class="notice">

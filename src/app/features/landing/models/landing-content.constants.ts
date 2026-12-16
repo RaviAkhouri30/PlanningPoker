@@ -1,4 +1,5 @@
 import { IconName } from '@shared/enums/icon-name.enum';
+import { StageTone } from './hero-stage.constants';
 
 /** One numbered step of "How it works". */
 export interface IStep {
@@ -12,8 +13,15 @@ export interface IFeature {
   readonly title: string;
   readonly text: string;
   readonly chips: readonly string[];
-  /** Spans the grid's full width. */
-  readonly wide: boolean;
+}
+
+/** One bar of the smart-voting example: a card and how many voted it. */
+export interface IVoteBar {
+  readonly card: string;
+  readonly count: string;
+  /** Its share of the votes, for the bar's width. */
+  readonly percent: number;
+  readonly tone: StageTone;
 }
 
 /** One question of the FAQ. */
@@ -45,10 +53,17 @@ export const STEPS: readonly IStep[] = [
   },
 ];
 
+/** The wide smart-voting panel: its copy, an example result and the figures under it. */
 export const SMART_VOTING = {
   title: 'Smart voting',
   text: 'After the flip, PlanningPoker shows the average, the spread and an agreement score, suggests the nearest card, and names the two furthest-apart voters so the right people explain first.',
-  chips: ['Average 5.5', '83% agreement', 'Suggested 5', 'Leo (3) vs Jonah (8): talk it out'],
+  /** The same round as the hero's table: 3 once, 5 three times, 8 once. */
+  bars: [
+    { card: '3', count: '1 vote', percent: 20, tone: StageTone.Low },
+    { card: '5', count: '3 votes', percent: 60, tone: StageTone.Median },
+    { card: '8', count: '1 vote', percent: 20, tone: StageTone.High },
+  ] satisfies readonly IVoteBar[],
+  chips: ['Average 5.2', '60% agreement', 'Suggested 5', 'Hear from Leo (3) and Jonah (8) first'],
 } as const;
 
 export const FEATURES: readonly IFeature[] = [
@@ -57,28 +72,24 @@ export const FEATURES: readonly IFeature[] = [
     title: 'Auto-reveal',
     text: 'Cards flip the moment the last player votes. Or turn it off and reveal when you are ready.',
     chips: [],
-    wide: false,
   },
   {
     icon: IconName.Cards,
     title: 'Multiple scales',
     text: 'Switch decks mid-session without losing anyone.',
     chips: ['Modified Fibonacci', 'Fibonacci', 'T-shirt', 'Powers of 2'],
-    wide: false,
   },
   {
     icon: IconName.Clock,
     title: 'Timer & moderator tools',
     text: 'Reset the timer, flip cards, clear votes or skip a story. Moderator controls stay out of everyone else’s way.',
     chips: [],
-    wide: false,
   },
   {
     icon: IconName.Users,
     title: 'Players & spectators',
     text: 'Stakeholders can watch without a card in hand, and see who is still thinking at a glance.',
     chips: [],
-    wide: false,
   },
 ];
 

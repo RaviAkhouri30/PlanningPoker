@@ -1,0 +1,22 @@
+@switch (seat().slot) {
+  @case (slots.Thinking) {
+    <span class="card card--thinking"><i></i><i></i><i></i></span>
+  }
+  @case (slots.Card) {
+    <span class="flip" [class.flip--up]="up()" [appDelay]="seat().flipDelay">
+      <span class="card card--back" [class.card--mine]="seat().ownCard !== null">
+        {{ seat().ownCard }}
+      </span>
+      <span class="card card--face">
+        @if (face() === breakCard) {
+          <app-icon [name]="coffeeIcon" [size]="18" />
+        } @else {
+          {{ face() }}
+        }
+      </span>
+    </span>
+  }
+  @default {
+    <span class="card card--none"></span>
+  }
+}

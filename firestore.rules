@@ -171,10 +171,13 @@ service cloud.firestore {
         && (after.revealed == before.revealed
           || (after.revealed == true && existsAfter(roundPath(roomId, string(before.round)))));
       return changedOnly(['deck', 'autoReveal', 'autoStartNext', 'spectatorsByDefault',
-          'activeStoryId', 'round', 'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp'])
+          'activeStoryId', 'round', 'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp',
+          'changeAfterFlip'])
         && (nextRound || sameRound)
         && validTimer(after)
         && validAutoStart(after)
+        // Off when missing: rooms start without it (ADR-0020).
+        && after.get('changeAfterFlip', false) is bool
         && isDeck(after.deck)
         && after.autoReveal is bool
         && after.spectatorsByDefault is bool
@@ -339,23 +342,41 @@ service cloud.firestore {
         }
 
         match /votes/{uid} {
+          // Players vote with a card of the room's deck, marking their seat with this round in
+          // the same batch. A vote names its room and voter, so `eraseLeaversVotes` finds a
+          // leaver's votes with a query instead of reading every round (ADR-0017).
+          function validVote() {
+            return isUser(uid)
+              && get(participantPath(roomId, uid)).data.role == 'player'
+              && getAfter(participantPath(roomId, uid)).data.votedRound == int(round)
+              && getAfter(participantPath(roomId, uid)).data.changedAt == request.time
+              && request.resource.data.keys().hasOnly(['value', 'castAt', 'uid', 'roomId'])
+              && request.resource.data.value in deckCards(get(roomPath(roomId)).data.deck)
+              && request.resource.data.castAt == request.time
+              && request.resource.data.uid == uid
+              && request.resource.data.roomId == roomId;
+          }
+
+          // With "Allow changing votes after the flip" on, a vote cast before the flip may change
+          // until the estimate is settled: the room's current round, face up, its story still on
+          // the table. Settling starts a new round, which locks this one for good. Only an
+          // update, so nobody can add a first vote after seeing the others' (ADR-0020).
+          function changeAfterFlip() {
+            let room = get(roomPath(roomId)).data;
+            return room.get('changeAfterFlip', false) == true
+              && round == string(room.round) && room.revealed == true
+              && room.activeStoryId != null
+              && get(roundPath(roomId, round)).data.storyId == room.activeStoryId;
+          }
+
           // Your own vote always; everyone's once the round is revealed.
           allow get: if isUser(uid) || (isParticipant(roomId) && exists(roundPath(roomId, round)));
           allow list: if isParticipant(roomId) && exists(roundPath(roomId, round));
-          // Players vote with a card of the room's deck while the round is open, marking their
-          // seat with this round in the same batch.
-          // A vote names its room and voter, so `eraseLeaversVotes` finds a leaver's votes with a
-          // query instead of reading every round (ADR-0017).
-          allow create, update: if isUser(uid)
-            && roundIsOpen()
-            && get(participantPath(roomId, uid)).data.role == 'player'
-            && getAfter(participantPath(roomId, uid)).data.votedRound == int(round)
-            && getAfter(participantPath(roomId, uid)).data.changedAt == request.time
-            && request.resource.data.keys().hasOnly(['value', 'castAt', 'uid', 'roomId'])
-            && request.resource.data.value in deckCards(get(roomPath(roomId)).data.deck)
-            && request.resource.data.castAt == request.time
-            && request.resource.data.uid == uid
-            && request.resource.data.roomId == roomId;
+          // A first vote only while the round is open.
+          allow create: if validVote() && roundIsOpen();
+          // Changing it: while the round is open, or after the flip when the room allows it.
+          allow update: if validVote() && (roundIsOpen() || changeAfterFlip());
+          // Taking it back only while the round is open.
           allow delete: if isUser(uid) && roundIsOpen()
             && getAfter(participantPath(roomId, uid)).data.get('changedAt', null) == request.time;
         }

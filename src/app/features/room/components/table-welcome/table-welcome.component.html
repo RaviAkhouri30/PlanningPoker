@@ -1,0 +1,22 @@
+<h2 class="welcome__title">{{ welcome().title }}</h2>
+<p class="welcome__text">{{ welcome().text }}</p>
+@if (waitingForTeam() && isModerator()) {
+  <div class="welcome__link">
+    <span class="welcome__url">{{ link() }}</span>
+    <button class="btn btn--primary" type="button" (click)="copyLink.emit()">
+      <app-icon [name]="icons.Copy" [size]="16" />Copy link
+    </button>
+  </div>
+}
+@switch (welcome().action) {
+  @case (actions.Start) {
+    <button class="btn btn--primary btn--lg" type="button" (click)="startVoting.emit()">
+      <app-icon [name]="icons.Play" />Start voting
+    </button>
+  }
+  @case (actions.Add) {
+    <button class="btn btn--primary btn--lg" type="button" (click)="addStory.emit()">
+      <app-icon [name]="icons.Plus" />{{ addLabel() }}
+    </button>
+  }
+}
