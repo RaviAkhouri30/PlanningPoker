@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NEVER, type Observable, type Subscription, of, throwError } from 'rxjs';
 import { type MockInstance } from 'vitest';
-import { type FakeFileSaver } from '@core/backends/fake/fake-file-saver';
-import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { LoggerService } from '@core/services/logger.service';
 import { CLOCK } from '@core/tokens/clock.token';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
@@ -12,7 +10,13 @@ import { LocalProfileService } from '@shared/services/local-profile.service';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { RoomBackupService } from '@shared/services/room-backup.service';
 import { ToastService } from '@shared/services/toast.service';
-import { refused, roomFields, seed, testBackendProviders } from '@shared/testing/test-backend';
+import {
+  fakeFileSaver,
+  refused,
+  roomFields,
+  seed,
+  testBackendProviders,
+} from '@shared/testing/test-backend';
 import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { MY_ROOMS_MESSAGES, REMOVAL_MESSAGES } from '../models/my-rooms-messages.constants';
 import { RoomRemoval } from '../models/room-removal.enum';
@@ -243,9 +247,7 @@ describe('MyRoomsViewModel', () => {
       model.backUpAll();
 
       await vi.waitFor(() => {
-        expect((TestBed.inject(IFileSaver) as FakeFileSaver).saved.at(0)?.name).toContain(
-          'planning-poker-rooms-',
-        );
+        expect(fakeFileSaver().saved.at(0)?.name).toContain('planning-poker-rooms-');
       });
     });
 

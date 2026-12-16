@@ -1,17 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  type ActivatedRouteSnapshot,
-  Router,
-  type RouterStateSnapshot,
-  convertToParamMap,
-  provideRouter,
-} from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { type Observable, firstValueFrom, throwError } from 'rxjs';
 import { IAuthService } from '@core/interfaces/i-auth-service';
 import { LoggerService } from '@core/services/logger.service';
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
 import { TermsService } from '@shared/services/terms.service';
+import { routerSnapshot } from '@shared/testing/router-snapshot';
 import { ParticipantsService } from '@shared/services/participants.service';
 import {
   acceptTerms,
@@ -22,20 +17,15 @@ import {
 import { roomMemberGuard } from './room-member.guard';
 
 describe('roomMemberGuard', () => {
-  const route = {
-    paramMap: convertToParamMap({ roomId: 'room-aaaaaaaaaaaa' }),
-  } as ActivatedRouteSnapshot;
-
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [...testBackendProviders(), provideRouter([])] });
     acceptTerms();
   });
 
   function decide(): Promise<unknown> {
+    const { route, state } = routerSnapshot({ roomId: 'room-aaaaaaaaaaaa' });
     return firstValueFrom(
-      TestBed.runInInjectionContext(
-        () => roomMemberGuard(route, {} as RouterStateSnapshot) as Observable<unknown>,
-      ),
+      TestBed.runInInjectionContext(() => roomMemberGuard(route, state) as Observable<unknown>),
     );
   }
 
@@ -60,16 +50,10 @@ describe('roomMemberGuard', () => {
   it('should send a retired room’s link to the join form without reading it', async () => {
     await firstValueFrom(TestBed.inject(IAuthService).signInAsGuest('Sam'));
     const watchOne = vi.spyOn(TestBed.inject(ParticipantsService), 'watchOne');
-    const retired = { paramMap: convertToParamMap({ roomId: 'sprint-42-x7k2qp' }) };
+    const { route, state } = routerSnapshot({ roomId: 'sprint-42-x7k2qp' });
 
     const decision = await firstValueFrom(
-      TestBed.runInInjectionContext(
-        () =>
-          roomMemberGuard(
-            retired as ActivatedRouteSnapshot,
-            {} as RouterStateSnapshot,
-          ) as Observable<unknown>,
-      ),
+      TestBed.runInInjectionContext(() => roomMemberGuard(route, state) as Observable<unknown>),
     );
 
     expect(TestBed.inject(Router).serializeUrl(decision as never)).toBe('/r/sprint-42-x7k2qp/join');

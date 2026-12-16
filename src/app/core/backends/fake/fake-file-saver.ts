@@ -1,8 +1,8 @@
 import { type Observable, of } from 'rxjs';
-import { type IFileSaver, type ISavedFile } from '@core/interfaces/i-file-saver';
+import { IFileSaver, type ISavedFile } from '@core/interfaces/i-file-saver';
 
 /** Remembers the files it was given, for specs. */
-export class FakeFileSaver implements IFileSaver {
+export class FakeFileSaver extends IFileSaver {
   /** Every file saved, oldest first. */
   public readonly saved: ISavedFile[] = [];
 

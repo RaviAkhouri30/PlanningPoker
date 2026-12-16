@@ -1,16 +1,17 @@
 import { BehaviorSubject, type Observable, defer, of, tap } from 'rxjs';
-import { type IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
+import { IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
 
 /** The uid the fake signs every guest in with; e2e and specs refer to it. */
 export const FAKE_GUEST_UID = 'fake-guest-uid';
 
 /** Sign-in without a server, for development, unit tests and the Fake e2e suite. */
-export class FakeAuthService implements IAuthService {
+export class FakeAuthService extends IAuthService {
   public readonly user$: Observable<IAuthUser | null>;
 
   private readonly user = new BehaviorSubject<IAuthUser | null>(null);
 
   public constructor() {
+    super();
     // Assigned here because field initialisers run in declaration order.
     this.user$ = this.user.asObservable();
   }

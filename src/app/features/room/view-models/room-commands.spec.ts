@@ -3,9 +3,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { type Subscription, firstValueFrom, throwError } from 'rxjs';
 import { FAKE_GUEST_UID } from '@core/backends/fake/fake-auth.service';
 import { IAuthService } from '@core/interfaces/i-auth-service';
-import { type FakeFileSaver } from '@core/backends/fake/fake-file-saver';
 import { IClipboardService } from '@core/interfaces/i-clipboard-service';
-import { IFileSaver } from '@core/interfaces/i-file-saver';
 import { LoggerService } from '@core/services/logger.service';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import { BACKUP_MESSAGES } from '@shared/constants/backup-messages.constants';
@@ -16,6 +14,7 @@ import { RoomDefaultsService } from '@shared/services/room-defaults.service';
 import { MY_ROOMS_COMMANDS } from '@shared/constants/routes.constants';
 import { ToastService } from '@shared/services/toast.service';
 import {
+  fakeFileSaver,
   participantFields,
   roomFields,
   seed,
@@ -322,7 +321,7 @@ describe('RoomCommands', () => {
     model.commands.downloadCsv();
 
     await vi.waitFor(() => {
-      expect((TestBed.inject(IFileSaver) as FakeFileSaver).saved).toHaveLength(1);
+      expect(fakeFileSaver().saved).toHaveLength(1);
     });
     expect(show).toHaveBeenCalledWith(
       expect.stringContaining('planning-poker-room-aaaaaaaaaaaa-'),

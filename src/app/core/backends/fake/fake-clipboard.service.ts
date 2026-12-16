@@ -1,8 +1,8 @@
 import { type Observable, of } from 'rxjs';
-import { type IClipboardService } from '@core/interfaces/i-clipboard-service';
+import { IClipboardService } from '@core/interfaces/i-clipboard-service';
 
 /** Remembers what was copied, for specs and the Fake e2e suite. */
-export class FakeClipboardService implements IClipboardService {
+export class FakeClipboardService extends IClipboardService {
   /** Every text copied, oldest first. */
   public readonly copied: string[] = [];
 

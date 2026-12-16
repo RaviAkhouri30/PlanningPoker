@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
 import { type Observable, catchError, defer, map, of, switchMap, timeout } from 'rxjs';
-import { type IServerClock } from '@core/interfaces/i-server-clock';
+import { IServerClock } from '@core/interfaces/i-server-clock';
 import { CLOCK } from '@core/tokens/clock.token';
 
 /** The app's own Azure Function: answers with the server time, `{ at: ISO string }`, uncached. */
@@ -28,7 +28,7 @@ function offsetFrom(body: unknown, received: number): number {
 }
 
 /** Reads the server's time from the app's own health function. */
-export class BrowserServerClock implements IServerClock {
+export class BrowserServerClock extends IServerClock {
   private readonly view = inject(DOCUMENT).defaultView;
   private readonly clock = inject(CLOCK);
 

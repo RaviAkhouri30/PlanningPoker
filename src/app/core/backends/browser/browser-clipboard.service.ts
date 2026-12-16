@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
 import { type Observable, defer, throwError } from 'rxjs';
-import { type IClipboardService } from '@core/interfaces/i-clipboard-service';
+import { IClipboardService } from '@core/interfaces/i-clipboard-service';
 
 /** Copies with the browser's asynchronous Clipboard API. */
-export class BrowserClipboardService implements IClipboardService {
+export class BrowserClipboardService extends IClipboardService {
   private readonly clipboard = inject(DOCUMENT).defaultView?.navigator.clipboard;
 
   public copy(text: string): Observable<void> {
