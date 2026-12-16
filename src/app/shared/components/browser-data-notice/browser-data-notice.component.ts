@@ -4,8 +4,9 @@ import { INACTIVE_MONTHS } from '@shared/constants/legal.constants';
 import { IconName } from '@shared/enums/icon-name.enum';
 
 /**
- * The warning that a guest's identity lives in this browser: clearing its data, a private window
+ * The note that a guest's identity lives in this browser: clearing its data, a private window
  * or another browser loses the room list and moderator rights (no account to restore them yet).
+ * Content placed inside it (My rooms puts "Back up all as CSV" there) ends the line.
  */
 @Component({
   selector: 'app-browser-data-notice',

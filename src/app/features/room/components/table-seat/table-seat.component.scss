@@ -4,140 +4,179 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: 92px;
+  justify-content: flex-end;
+  width: t.$seat-width;
+  min-width: 0;
+  text-align: center;
 }
 
-.slot {
-  position: relative;
-  width: 58px;
-  height: 82px;
-  perspective: 600px;
+// In the bottom row the card faces the middle from above.
+:host(.seat--bottom) {
+  justify-content: flex-start;
 
-  &__empty {
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    border: 2px dashed t.color('line-strong');
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: t.color('text-faint');
-    font: 600 18px t.$font-display;
+  .seat__card,
+  .seat__puck {
+    order: -1;
   }
 
-  &__pop {
-    position: absolute;
-    inset: 0;
-    animation: pop 0.5s t.$ease-spring both;
+  .seat__card {
+    margin: 2px 0 6px;
+  }
+
+  .seat__puck {
+    margin: 6px 0 10px;
   }
 }
 
-.flip {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform 0.75s t.$ease-out;
-  transition-delay: var(--delay, 0ms);
-
-  &--up {
-    transform: rotateY(180deg);
+.seat {
+  &__ring {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: t.color('surface');
+    box-shadow:
+      0 0 0 2px t.color('surface'),
+      0 0 0 3px t.color('line');
   }
 
-  &__face {
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    backface-visibility: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back {
-    background: t.color('accent')
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 6px, transparent 6px 12px);
-    border: 3px solid t.color('white');
-    box-shadow: t.$shadow-hover;
-  }
-
-  &__front {
-    transform: rotateY(180deg);
-    background: t.color('white');
-    border: 1.5px solid t.color('line-strong');
-    color: t.color('card-ink');
-    font: 700 26px t.$font-display;
-    box-shadow: t.$shadow-hover;
-    // The card's third of the deck: green, yellow, red, or grey for ? and break.
-    border-bottom: 6px solid t.color('band-none');
-
-    :host([data-band='low']) & {
-      border-bottom-color: t.color('band-low');
-    }
-
-    :host([data-band='mid']) & {
-      border-bottom-color: t.color('band-mid');
-    }
-
-    :host([data-band='high']) & {
-      border-bottom-color: t.color('band-high');
-    }
-  }
-}
-
-.name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: t.color('text');
-  font: 600 13px t.$font-body;
-  max-width: 92px;
-
-  &__text {
+  &__name {
+    max-width: 100%;
+    margin-top: 4px;
     overflow: hidden;
+    color: t.color('ink');
+    font: 600 13px/17px t.$font-body;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
 
-.dots {
-  display: flex;
-  gap: 4px;
+  &__state {
+    color: t.color('text-muted');
+    font: 400 12px/15px t.$font-body;
 
-  i {
-    width: 6px;
-    height: 6px;
+    &[data-tone='voted'] {
+      color: t.color('success-text');
+      font-weight: 600;
+    }
+
+    &[data-tone='host'] {
+      color: t.color('accent-text');
+      font-weight: 600;
+    }
+
+    &[data-tone='outlier'] {
+      color: t.color('warning-text');
+      font-weight: 600;
+    }
+  }
+
+  &__card {
+    margin: 6px 0 2px;
+  }
+
+  &__puck {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 10px 0 6px;
+    border: 1.5px solid t.color('line');
     border-radius: 50%;
-    background: t.color('text-faint');
-    animation: dot 1.2s infinite ease-in-out;
+    background: t.color('surface');
+    box-shadow:
+      t.$shadow-raised,
+      inset 0 0 0 4px t.color('surface'),
+      inset 0 0 0 5px t.color('accent-tint');
 
-    &:nth-child(2) {
-      animation-delay: 0.15s;
-    }
+    // The two-card logo, drawn small.
+    i {
+      position: relative;
+      width: 18px;
+      height: 16px;
 
-    &:nth-child(3) {
-      animation-delay: 0.3s;
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        width: 10px;
+        height: 14px;
+        border-radius: 3px;
+      }
+
+      &::before {
+        top: 2px;
+        left: 1px;
+        background: t.color('ink');
+        transform: rotate(-10deg);
+      }
+
+      &::after {
+        top: 0;
+        left: 7px;
+        background: t.color('accent');
+        transform: rotate(8deg);
+      }
     }
   }
 }
 
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.5) rotate(-12deg);
-  }
+:host(.seat--voted) .seat__ring {
+  box-shadow:
+    0 0 0 2px t.color('surface'),
+    0 0 0 3.5px t.color('accent');
 }
 
-@keyframes dot {
-  0%,
-  80%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.5;
+:host(.seat--away) .seat__ring {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+// A phone row is 100 px: ring 32 + name 14 + state 12 + card 4 + 36 = 98, so nothing reaches the mat.
+@media (max-width: t.$phone-below) {
+  :host {
+    width: 104px;
+    flex: none;
   }
 
-  40% {
-    transform: translateY(-5px);
-    opacity: 1;
+  :host(.seat--bottom) {
+    .seat__card {
+      margin: 0 0 4px;
+    }
+
+    .seat__puck {
+      margin: 3px 0 7px;
+    }
+  }
+
+  .seat__ring {
+    width: 32px;
+    height: 32px;
+  }
+
+  // The avatar keeps its own size; on a phone it is drawn smaller in its smaller ring.
+  .seat__avatar {
+    transform: scale(0.72);
+  }
+
+  .seat__name {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+
+  .seat__state {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .seat__card {
+    margin: 4px 0 0;
+  }
+
+  .seat__puck {
+    width: 30px;
+    height: 30px;
+    margin: 7px 0 3px;
   }
 }

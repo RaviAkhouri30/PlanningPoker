@@ -1,0 +1,40 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+}
+
+.toc {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 12px;
+
+  &__title {
+    margin: 0;
+    font: 600 13px t.$font-body;
+    color: t.color('ink');
+  }
+
+  &__list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-left: 1px solid t.color('line');
+    list-style: none;
+  }
+
+  &__link {
+    display: block;
+    padding: 5px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: t.color('text-muted');
+    text-decoration: none;
+
+    &:hover {
+      color: t.color('accent-text');
+    }
+  }
+}

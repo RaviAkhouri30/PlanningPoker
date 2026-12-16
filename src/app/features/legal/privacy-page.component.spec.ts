@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { CONTACT_EMAIL, INACTIVE_MONTHS } from '@shared/constants/legal.constants';
 import { testBackendProviders } from '@shared/testing/test-backend';
 import PrivacyPageComponent from './privacy-page.component';
+import { PRIVACY_SECTIONS } from './models/legal-sections.constants';
 
 describe('PrivacyPageComponent', () => {
   function render(): HTMLElement {
@@ -42,5 +43,18 @@ describe('PrivacyPageComponent', () => {
 
   it('should say how long rooms are kept', () => {
     expect(render().textContent).toContain(`${String(INACTIVE_MONTHS)} months without use`);
+  });
+
+  it('should list each section in the contents, by its heading, when the page is shown', () => {
+    const element = render();
+
+    for (const section of PRIVACY_SECTIONS) {
+      expect(element.querySelector(`h2#${section.id}`)?.textContent.trim()).toBe(section.title);
+    }
+    expect(element.querySelectorAll('h2')).toHaveLength(PRIVACY_SECTIONS.length);
+  });
+
+  it('should say when it was last updated, under the title, when the page is shown', () => {
+    expect(render().querySelector('.legal-page__updated')?.textContent).toContain('Last updated');
   });
 });

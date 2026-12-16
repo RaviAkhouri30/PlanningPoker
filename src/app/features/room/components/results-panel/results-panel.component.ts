@@ -1,56 +1,52 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { IconComponent } from '@shared/components/icon/icon.component';
-import { FULL_PERCENT } from '@shared/constants/voting.constants';
-import { WidthPercentDirective } from '@shared/directives/width-percent.directive';
-import { IconName } from '@shared/enums/icon-name.enum';
+import { NO_STAT } from '@shared/constants/voting.constants';
 import { type VotingStats } from '@shared/models/voting-stats.model';
-import { ROOM_MESSAGES } from '../../models/room-messages.constants';
-import { SCORE_LEGEND } from '../../models/score-legend.constants';
+import { quickPicks } from '../../models/quick-picks';
+import { verdictOf } from '../../models/verdict';
+import { votePiles } from '../../models/vote-piles';
 import { ConfettiBurstComponent } from '../confetti-burst/confetti-burst.component';
-import { CustomEstimateComponent } from '../custom-estimate/custom-estimate.component';
-
-/** The agreement ring's circumference (r = 34), from the design. */
-const RING_LENGTH = 213.6;
+import { SettleEstimateComponent } from '../settle-estimate/settle-estimate.component';
 
 /**
- * After the flip: average, the votes per card coloured by their third of the deck (grey for no
- * vote), agreement, the hint, and the moderator's choices, including an estimate of their own.
+ * The middle of the table after the flip: the votes in piles by value (tagged Low, Median, High,
+ * or Everyone) between the stats, the verdict in plain words, and the moderator's settle row.
+ * Players see who is settling instead.
  */
 @Component({
   selector: 'app-results-panel',
-  imports: [IconComponent, WidthPercentDirective, ConfettiBurstComponent, CustomEstimateComponent],
+  imports: [ConfettiBurstComponent, SettleEstimateComponent],
   templateUrl: './results-panel.component.html',
   styleUrl: './results-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResultsPanelComponent {
+  /** The revealed round's numbers. */
   public readonly stats = input.required<VotingStats>();
-  /** Players with no card after the flip, shown as a grey bar. */
-  public readonly noVoteCount = input(0);
-  /** Whether the moderator's buttons show. */
+  /** Whether the settle row shows. */
   public readonly isModerator = input(false);
+  /** The moderator's first name, for players: "Ravi is settling the estimate." */
+  public readonly moderatorName = input('');
+  /** Whether players can still change their card until it's settled. */
+  public readonly changeAfterFlip = input(false);
 
-  /** Accept a card, or a value the moderator typed, as the estimate. */
+  /** Accept a value as the estimate. */
   public readonly accept = output<string>();
   /** Vote on the same story again. */
   public readonly voteAgain = output();
 
-  protected readonly ringLength = RING_LENGTH;
-  protected readonly legend = SCORE_LEGEND;
-  /** The grey bar's length, against the most common card like the others. */
-  protected readonly noVotePercent = computed(() => {
-    const top = Math.max(1, ...this.stats().distribution.map((bar) => bar.count));
-    return Math.min(FULL_PERCENT, Math.round((this.noVoteCount() / top) * FULL_PERCENT));
+  protected readonly piles = computed(() => votePiles(this.stats()));
+  protected readonly verdict = computed(() => verdictOf(this.stats()));
+  protected readonly picks = computed(() => quickPicks(this.stats()));
+  protected readonly range = computed(() => {
+    const stats = this.stats();
+    if (stats.lowCard !== null && stats.highCard !== null) {
+      return `${stats.lowCard}–${stats.highCard}`;
+    }
+    return stats.medianCard ?? NO_STAT;
   });
-  /** "1 vote", "4 votes": the numeric votes behind the average. */
-  protected readonly votesLabel = computed(() => {
-    const count = this.stats().numericCount;
-    return `${String(count)} ${count === 1 ? ROOM_MESSAGES.voteOne : ROOM_MESSAGES.voteMany}`;
+  protected readonly settling = computed(() => {
+    const who = this.moderatorName() || 'The moderator';
+    const tail = this.changeAfterFlip() ? ' Your card counts until then.' : '';
+    return `${who} is settling the estimate.${tail}`;
   });
-  protected readonly ringOffset = computed(() =>
-    (RING_LENGTH * (1 - this.stats().agreementPercent / FULL_PERCENT)).toFixed(1),
-  );
-  protected readonly checkIcon = IconName.Check;
-  protected readonly refreshIcon = IconName.Refresh;
-  protected readonly alertIcon = IconName.Alert;
 }

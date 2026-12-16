@@ -1,0 +1,83 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 12px 20px;
+  border-top: 1px solid t.color('line');
+
+  &--away {
+    opacity: 0.6;
+  }
+
+  &__who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__name {
+    overflow: hidden;
+    color: t.color('ink');
+    font: 600 14px t.$font-body;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__role {
+    color: t.color('text-muted');
+    font-size: 12px;
+  }
+
+  &__tag {
+    padding: 2px 8px;
+    border-radius: t.$radius-pill;
+    background: t.color('accent-tint');
+    color: t.color('accent-text');
+    font: 600 11px t.$font-body;
+  }
+
+  &__card {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 44px;
+    border: 1.5px solid t.color('line-strong');
+    background: t.color('stock');
+    color: t.color('card-ink');
+    font: 700 16px t.$font-display;
+
+    @include t.squircle(10px, 7px);
+
+    &--outlier {
+      border: 2.5px solid t.color('outlier');
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: t.color('text-muted');
+    font-size: 12px;
+
+    &--voted {
+      color: t.color('success-text');
+      font-weight: 600;
+    }
+  }
+}

@@ -14,10 +14,9 @@
   flex-direction: column;
   gap: 22px;
 
+  // Coming soon, so quieter than the guest plan people can use today: a tint, no accent ring.
   &--account {
-    border-color: t.color('accent');
     background: t.color('accent-faint');
-    box-shadow: 0 24px 60px rgba(75, 60, 247, 0.12);
 
     .perk__tick {
       color: t.color('accent-text');

@@ -1,57 +1,46 @@
 <div class="table">
-  <div class="table__row">
+  <div class="row">
     @for (seat of top; track seat.name) {
-      <div class="seat">
-        <div class="flip">
-          <div class="flip__in" [appDelay]="seat.delay">
-            <div class="flip__face flip__back"></div>
-            <div class="flip__face flip__front">{{ seat.card }}</div>
-          </div>
-        </div>
-        <app-avatar
-          [name]="seat.name"
-          [colourIndex]="seat.colour"
-          [animal]="seat.animal"
-          size="sm"
-        />
-      </div>
+      <app-hero-seat [seat]="seat" />
     }
   </div>
-  <div class="table__middle">
-    <span class="table__wait">Everyone voted · revealing…</span>
-    <span class="table__result">
-      <span class="table__label">Average</span>
-      <span class="table__value">5.5</span>
-      <span class="table__suggest">Suggest 5</span>
-    </span>
-  </div>
-  <div class="table__row">
-    @for (seat of bottom; track seat.name) {
-      <div class="seat">
-        <app-avatar
-          [name]="seat.name"
-          [colourIndex]="seat.colour"
-          [animal]="seat.animal"
-          size="sm"
-        />
-        <div class="flip">
-          <div class="flip__in" [appDelay]="seat.delay">
-            <div class="flip__face flip__back"></div>
-            <div class="flip__face flip__front">{{ seat.card }}</div>
-          </div>
+  <div class="mat">
+    <p class="mat__wait"><strong>Everyone voted</strong>Turning the cards over…</p>
+    <div class="mat__result">
+      <div class="result">
+        <dl class="figures">
+          @for (figure of figuresStart; track figure.label) {
+            <div class="figures__item">
+              <dt>{{ figure.label }}</dt>
+              <dd>{{ figure.value }}</dd>
+            </div>
+          }
+        </dl>
+        <div class="piles">
+          @for (pile of piles; track pile.card) {
+            <div class="pile" [attr.data-tone]="pile.tone">
+              <span class="pile__tag">{{ pile.tag }}</span>
+              <span class="pile__card">{{ pile.card }}</span>
+              <span class="pile__count">{{ pile.count }}</span>
+            </div>
+          }
         </div>
+        <dl class="figures figures--end">
+          @for (figure of figuresEnd; track figure.label) {
+            <div class="figures__item">
+              <dt>{{ figure.label }}</dt>
+              <dd>{{ figure.value }}</dd>
+            </div>
+          }
+        </dl>
       </div>
-    }
-  </div>
-</div>
-<div class="fan">
-  @for (card of fan; track card.card) {
-    <div class="fan__card">
-      <div class="fan__in" [class.fan__in--picked]="card.picked" [appDelay]="card.delay">
-        <span class="fan__corner">{{ card.card }}</span
-        >{{ card.card }}
-      </div>
+      <p class="verdict"><span class="verdict__dot"></span>Hear from Leo and Jonah first</p>
     </div>
-  }
+  </div>
+  <div class="row row--bottom">
+    @for (seat of bottom; track seat.name) {
+      <app-hero-seat [seat]="seat" [bottom]="true" />
+    }
+  </div>
 </div>
 <app-hero-floats />

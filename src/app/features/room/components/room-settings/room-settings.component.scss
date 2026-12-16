@@ -1,0 +1,112 @@
+@use 'tokens' as t;
+
+.decks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  &__button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid t.color('line');
+    border-radius: 10px;
+    background: t.color('surface');
+    color: t.color('ink');
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__value {
+    min-width: 52px;
+    text-align: center;
+    font: 600 15px t.$font-display;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.group {
+  padding: 16px 0 8px;
+
+  & + & {
+    border-top: 1px solid t.color('line');
+  }
+
+  &__title {
+    margin: 0 0 12px;
+    color: t.color('ink');
+    font: 600 15px t.$font-body;
+  }
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid t.color('line');
+  background: t.color('surface');
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+
+  &:hover {
+    border-color: t.color('line-hover');
+  }
+
+  &--on {
+    border-color: t.color('accent');
+    background: t.color('accent-wash');
+  }
+
+  &__name {
+    font: 600 13px t.$font-body;
+    color: t.color('ink');
+  }
+
+  &__sample {
+    font: 500 12px t.$font-display;
+    color: t.color('text-muted');
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+
+  &__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font: 600 14px t.$font-body;
+  }
+
+  &__note {
+    color: t.color('text-muted');
+    font-size: 13px;
+  }
+}

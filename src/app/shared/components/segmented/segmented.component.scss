@@ -1,0 +1,84 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    background: none;
+    color: t.color('text-muted');
+    font: 600 14px t.$font-body;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+
+    &:hover {
+      color: t.color('ink');
+    }
+  }
+
+  &__count {
+    color: t.color('text-faint');
+    font-weight: 500;
+  }
+}
+
+// Stories | People: segments on a grey track.
+:host([data-look='track']) {
+  .segmented {
+    padding: 4px;
+    background: t.color('surface-muted');
+
+    @include t.squircle(t.$radius-md, 12px);
+  }
+
+  .segmented__tab {
+    flex: 1;
+    min-height: 36px;
+
+    @include t.squircle(12px, 9px);
+
+    &[aria-selected='true'] {
+      background: t.color('surface');
+      color: t.color('ink');
+      box-shadow: t.$shadow-raised;
+    }
+  }
+}
+
+// The story filters: separate pills.
+:host([data-look='pills']) {
+  .segmented {
+    gap: 6px;
+  }
+
+  .segmented__tab {
+    min-height: 30px;
+    padding: 0 12px;
+    border-color: t.color('line');
+    border-radius: t.$radius-pill;
+    background: t.color('surface');
+    font-size: 13px;
+    font-weight: 500;
+
+    &[aria-selected='true'] {
+      border-color: t.color('contrast');
+      background: t.color('contrast');
+      color: t.color('on-contrast');
+
+      .segmented__count {
+        color: inherit;
+      }
+    }
+  }
+}

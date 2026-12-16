@@ -6,78 +6,88 @@
   (ngSubmit)="create.emit()"
   novalidate
 >
-  <div class="panel__row">
-    <div class="field-group">
-      <label class="field-label" for="hero-name">Display name</label>
-      <input
-        id="hero-name"
-        class="field field--lg"
-        type="text"
-        placeholder="e.g. Alex"
-        formControlName="name"
-        autocomplete="nickname"
-        [attr.aria-invalid]="
-          forms().create.controls.name.invalid && forms().create.controls.name.touched
-        "
-        aria-describedby="hero-name-hint hero-name-error"
-      />
-      <span class="panel__hint" id="hero-name-hint">A nickname is fine. Your team sees it.</span>
-      @if (forms().create.controls.name.touched && forms().create.controls.name.errors) {
-        <span class="field-error" id="hero-name-error">
-          <app-icon [name]="alertIcon" [size]="16" />
-          @if (forms().create.controls.name.hasError('tooLong')) {
-            Use 40 characters or fewer.
-          } @else {
-            Enter a name so the team knows who you are.
-          }
-        </span>
-      }
+  <!-- Locked while the room is created; the steps below stay outside it so they're announced. -->
+  <div class="panel__fields" [inert]="state().creating">
+    <div class="panel__row">
+      <div class="field-group">
+        <label class="field-label" for="hero-name">Display name</label>
+        <input
+          id="hero-name"
+          class="field field--lg"
+          type="text"
+          placeholder="e.g. Alex"
+          formControlName="name"
+          autocomplete="nickname"
+          [attr.aria-invalid]="
+            forms().create.controls.name.invalid && forms().create.controls.name.touched
+          "
+          aria-describedby="hero-name-hint hero-name-error"
+        />
+        <span class="panel__hint" id="hero-name-hint">A nickname is fine. Your team sees it.</span>
+        @if (forms().create.controls.name.touched && forms().create.controls.name.errors) {
+          <span class="field-error" id="hero-name-error">
+            <app-icon [name]="alertIcon" [size]="16" />
+            @if (forms().create.controls.name.hasError('tooLong')) {
+              Use 40 characters or fewer.
+            } @else {
+              Enter a name so the team knows who you are.
+            }
+          </span>
+        }
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="hero-room"
+          >Room name <span class="panel__optional">(optional)</span></label
+        >
+        <input
+          id="hero-room"
+          class="field field--lg"
+          type="text"
+          placeholder="Sprint 42 planning"
+          formControlName="roomName"
+        />
+      </div>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="hero-room"
-        >Room name <span class="panel__optional">(optional)</span></label
+    <app-avatar-picker
+      idPrefix="hero-avatar"
+      [animal]="avatar()"
+      [colourIndex]="avatarColour()"
+      [name]="forms().create.controls.name.value"
+      (animalPick)="avatarPick.emit($event)"
+    />
+    <label class="check">
+      <input class="check__box" type="checkbox" formControlName="facilitate" />
+      <span class="check__copy"
+        ><strong>I'm facilitating and won't vote.</strong> Cards flip once the players have
+        voted.</span
       >
-      <input
-        id="hero-room"
-        class="field field--lg"
-        type="text"
-        placeholder="Sprint 42 planning"
-        formControlName="roomName"
-      />
+    </label>
+    <app-terms-check
+      idPrefix="hero-terms"
+      [control]="forms().create.controls.terms"
+      [showError]="forms().create.controls.terms.touched && forms().create.controls.terms.invalid"
+    />
+  </div>
+  @if (state().creating) {
+    <app-create-steps
+      [step]="state().createStep"
+      [roomName]="forms().create.controls.roomName.value"
+    />
+  } @else {
+    <div class="panel__row panel__row--center">
+      <button class="btn btn--primary btn--lg panel__cta" type="submit">
+        {{ createLabel() }}
+        <app-icon [name]="arrowIcon" />
+      </button>
+      <span class="panel__link">
+        <app-icon [name]="linkIcon" [size]="16" />
+        <span class="panel__link-text"
+          >{{ linkPrefix() }}<strong>{{ slug() }}</strong
+          >-…</span
+        >
+      </span>
     </div>
-  </div>
-  <app-avatar-picker
-    idPrefix="hero-avatar"
-    [animal]="avatar()"
-    [colourIndex]="avatarColour()"
-    [name]="forms().create.controls.name.value"
-    (animalPick)="avatarPick.emit($event)"
-  />
-  <label class="check">
-    <input class="check__box" type="checkbox" formControlName="facilitate" />
-    <span class="check__copy"
-      ><strong>I'm facilitating and won't vote.</strong> Cards flip once the players have
-      voted.</span
-    >
-  </label>
-  <app-terms-check
-    idPrefix="hero-terms"
-    [control]="forms().create.controls.terms"
-    [showError]="forms().create.controls.terms.touched && forms().create.controls.terms.invalid"
-  />
-  <div class="panel__row panel__row--center">
-    <button class="btn btn--primary btn--lg panel__cta" type="submit" [disabled]="state().creating">
-      {{ state().creating ? 'Creating your room…' : createLabel() }}
-      <app-icon [name]="arrowIcon" />
-    </button>
-    <span class="panel__link">
-      <app-icon [name]="linkIcon" [size]="16" />
-      <span class="panel__link-text"
-        >{{ linkPrefix() }}<strong>{{ slug() }}</strong
-        >-…</span
-      >
-    </span>
-  </div>
+  }
 </form>
 <form class="code" [formGroup]="forms().code" (ngSubmit)="joinCode.emit()" novalidate>
   <label class="field-label" for="hero-code">Got a code?</label>

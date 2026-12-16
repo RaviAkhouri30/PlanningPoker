@@ -1,0 +1,40 @@
+<div class="stories__head">
+  <app-segmented
+    [look]="pills"
+    [segments]="filters()"
+    [selected]="tab()"
+    [controls]="panelId"
+    label="Story filter"
+    (segmentPick)="onFilter($event)"
+  />
+  <button
+    class="btn btn--icon stories__csv"
+    type="button"
+    aria-label="Download the stories as CSV"
+    title="Download as CSV"
+    (click)="downloadCsv.emit()"
+  >
+    <app-icon [name]="downloadIcon" [size]="18" />
+  </button>
+</div>
+<div role="tabpanel" aria-label="Stories" [id]="panelId">
+  @if (rows().length > 0) {
+    <ul class="stories__list">
+      @for (row of rows(); track row.story.id) {
+        <li>
+          <app-story-row
+            [row]="row"
+            [revealed]="revealed()"
+            [isModerator]="isModerator()"
+            (storyPick)="storyPick.emit(row.story)"
+            (storyEdit)="storyEdit.emit(row.story)"
+            (storyDelete)="storyDelete.emit(row.story)"
+            (statusPick)="statusPick.emit({ story: row.story, status: $event })"
+          />
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="stories__empty">{{ emptyText() }}</p>
+  }
+</div>

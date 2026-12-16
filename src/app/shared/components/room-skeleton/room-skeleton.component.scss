@@ -1,0 +1,330 @@
+@use 'tokens' as t;
+
+// The real room's sizes, so the page doesn't move when the room arrives.
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: t.$room-header-height;
+  padding: 0 t.$gutter;
+  border-bottom: 1px solid t.color('line');
+
+  &__name {
+    width: 120px;
+  }
+
+  &__code {
+    width: 104px;
+    height: 32px;
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__pill {
+    width: 128px;
+    height: 40px;
+  }
+
+  &__button {
+    width: 96px;
+    height: 40px;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) t.$room-rail-width;
+  min-height: calc(100dvh - #{t.$room-header-height});
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: t.$room-gap;
+    min-width: 0;
+    padding: 16px t.$gutter 40px;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: t.$table-width;
+  height: 32px;
+
+  &__key {
+    width: 34px;
+    height: 24px;
+  }
+
+  &__title {
+    width: 320px;
+    height: 22px;
+  }
+}
+
+.table {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: t.$table-width;
+  height: t.$table-height;
+  padding: t.$table-padding 28px;
+  border: 1px solid t.color('table-edge');
+  background: t.color('table-top');
+
+  @include t.squircle(60px, 28px);
+}
+
+.row {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  height: t.$seat-row-height;
+
+  &--bottom {
+    align-items: flex-start;
+  }
+}
+
+.seat {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: t.$seat-width;
+
+  &__name {
+    width: 60px;
+  }
+
+  &__card {
+    width: 32px;
+    height: 44px;
+  }
+}
+
+.mat {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: t.$mat-width;
+  max-width: 100%;
+  height: t.$mat-height;
+  margin: 2px auto;
+  background: linear-gradient(180deg, t.color('mat-top') 0%, t.color('mat-bottom') 100%);
+
+  @include t.squircle(40px, 22px);
+
+  &__title {
+    margin: 0;
+    color: t.color('text');
+    font: 500 15px t.$font-body;
+  }
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: t.color('seat-empty');
+    animation: dot 1.2s infinite ease-in-out;
+
+    &:first-child {
+      background: t.color('accent');
+    }
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+.panel {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: t.$table-width;
+  padding: 20px;
+  border: 1px solid t.color('line');
+  background: t.color('surface');
+
+  @include t.squircle(t.$radius-xl, t.$radius-lg);
+
+  &__title {
+    width: 120px;
+  }
+
+  &__hint {
+    width: 220px;
+  }
+
+  &__cards {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__card {
+    flex: 1;
+    height: 82px;
+  }
+}
+
+.rail {
+  border-left: 1px solid t.color('line');
+  background: t.color('surface');
+
+  &__switch {
+    display: flex;
+    gap: 4px;
+    margin: 16px 20px 8px;
+    padding: 4px;
+    background: t.color('surface-muted');
+
+    @include t.squircle(t.$radius-lg, t.$radius-md);
+  }
+
+  &__tab {
+    flex: 1;
+    padding: 8px;
+    color: t.color('text-muted');
+    font: 600 14px t.$font-body;
+    text-align: center;
+
+    &--on {
+      background: t.color('surface');
+      color: t.color('ink');
+
+      @include t.squircle(t.$radius-md, t.$radius-sm);
+    }
+  }
+
+  &__row {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid t.color('line');
+  }
+
+  &__key {
+    width: 34px;
+    height: 24px;
+  }
+
+  &__lines {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+  }
+
+  &__title {
+    width: 70%;
+  }
+
+  &__meta {
+    width: 40%;
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: t.$room-stack-below) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    border-top: 1px solid t.color('line');
+    border-left: 0;
+  }
+}
+
+@media (max-width: t.$phone-below) {
+  .bar {
+    padding: 0 t.$gutter-mobile;
+
+    &__code,
+    &__button {
+      display: none;
+    }
+  }
+
+  .layout__main {
+    padding: 12px t.$gutter-mobile 24px;
+  }
+
+  .table {
+    height: t.$table-height-phone;
+    padding: t.$table-padding-phone;
+
+    @include t.squircle(44px, 22px);
+  }
+
+  .row {
+    height: t.$seat-row-height-phone;
+  }
+
+  .seat {
+    gap: 4px;
+    width: 104px;
+
+    &__ring {
+      width: 32px;
+      height: 32px;
+    }
+
+    &__card {
+      width: 26px;
+      height: 36px;
+    }
+  }
+
+  .mat {
+    width: 100%;
+    height: t.$mat-height-phone;
+  }
+
+  .panel__cards {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .panel__card {
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+  }
+}

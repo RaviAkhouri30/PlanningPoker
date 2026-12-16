@@ -1,107 +1,79 @@
 import { TestBed } from '@angular/core/testing';
-import { Deck } from '@shared/models/deck.model';
-import { DeckType } from '@shared/enums/deck-type.enum';
-import { VotingStats } from '@shared/models/voting-stats.model';
+import { type VotingStats } from '@shared/models/voting-stats.model';
+import { statsOf } from '../../testing/stats-fixtures';
 import { ResultsPanelComponent } from './results-panel.component';
 
 describe('ResultsPanelComponent', () => {
-  const deck = new Deck(DeckType.ModifiedFibonacci);
-
-  function render(
-    cards: string[],
-    isModerator: boolean,
-    noVoteCount = 0,
-  ): { element: HTMLElement; accept: ReturnType<typeof vi.fn>; again: ReturnType<typeof vi.fn> } {
+  function render(stats: VotingStats, inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(ResultsPanelComponent);
-    const ballots = cards.map((card, index) => ({
-      voterName: `P${String(index)}`,
-      isMine: index === 0,
-      card,
-    }));
-    fixture.componentRef.setInput('stats', new VotingStats(deck, ballots));
-    fixture.componentRef.setInput('isModerator', isModerator);
-    fixture.componentRef.setInput('noVoteCount', noVoteCount);
-    const accept = vi.fn();
-    const again = vi.fn();
-    fixture.componentInstance.accept.subscribe(accept);
-    fixture.componentInstance.voteAgain.subscribe(again);
+    fixture.componentRef.setInput('stats', stats);
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
     fixture.detectChanges();
-    return { element: fixture.nativeElement as HTMLElement, accept, again };
+    return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
-  it('should celebrate a consensus and let the moderator accept it', () => {
-    const { element, accept } = render(['5', '5'], true);
+  const text = (element: HTMLElement, selector: string): string[] =>
+    [...element.querySelectorAll(selector)].map((node) => node.textContent.trim());
 
-    element.querySelector<HTMLButtonElement>('.btn--primary')?.click();
+  it('should pile the votes by card with their tags and counts', () => {
+    const { element } = render(statsOf(['3', '5', '5', '8']));
 
+    expect(text(element, '.pile__card')).toEqual(['Card 3', 'Card 5', 'Card 8']);
+    expect(text(element, '.pile__tag')).toEqual(['Low', 'Median', 'High']);
+    expect(text(element, '.pile__count')).toEqual(['1 vote', '2 votes', '1 vote']);
+  });
+
+  it('should show the average, median, range and agreement around the piles', () => {
+    const { element } = render(statsOf(['3', '5', '5', '8']));
+
+    expect(text(element, '.stats dd')).toEqual(['5.3', '5', '3–8', '50%']);
+  });
+
+  it('should show the single card as the range when everyone agrees', () => {
+    const { element } = render(statsOf(['5', '5']));
+
+    expect(text(element, '.stats--end dd').at(0)).toBe('5');
     expect(element.querySelector('app-confetti-burst')).not.toBeNull();
-    expect(element.querySelector('svg')?.getAttribute('aria-label')).toBe('100 percent agreement');
-    expect(accept).toHaveBeenCalledWith('5');
   });
 
-  it('should count one vote in the singular and more in the plural', () => {
-    expect(render(['5'], false).element.querySelector('.average__note')?.textContent).toContain(
-      '1 vote',
-    );
-    expect(
-      render(['5', '8'], false).element.querySelector('.average__note')?.textContent,
-    ).toContain('2 votes');
-  });
+  it('should say the verdict in plain words with its tone', () => {
+    const { element } = render(statsOf(['5', '8']));
+    const verdict = element.querySelector('.verdict');
 
-  it('should offer alternatives, a hint and another vote on a split', () => {
-    const { element, accept, again } = render(['3', '13', '5'], true);
-
-    element.querySelector<HTMLButtonElement>('.chip-btn')?.click();
-    [...element.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent.includes('Vote again'))
-      ?.click();
-
+    expect(verdict?.getAttribute('data-tone')).toBe('talk');
+    expect(verdict?.textContent.trim()).toBe('Close: 5 and 8 are one step apart');
     expect(element.querySelector('app-confetti-burst')).toBeNull();
-    expect(element.querySelector('.hint')).not.toBeNull();
-    expect(accept).toHaveBeenCalled();
-    expect(again).toHaveBeenCalled();
   });
 
-  it('should accept an estimate the moderator types when the votes did not settle it', () => {
-    const { element, accept } = render(['3', '13'], true);
-    const field = element.querySelector<HTMLInputElement>('#custom-estimate');
+  it('should pass the moderator settle row its accept and vote-again choices', () => {
+    const { fixture, element } = render(statsOf(['3', '5', '5', '8']), { isModerator: true });
+    const accepted: string[] = [];
+    let again = 0;
+    fixture.componentInstance.accept.subscribe((value) => accepted.push(value));
+    fixture.componentInstance.voteAgain.subscribe(() => (again += 1));
 
-    if (field !== null) {
-      field.value = '6';
-      field.dispatchEvent(new Event('input'));
-    }
-    element.querySelector<HTMLFormElement>('app-custom-estimate form')?.requestSubmit();
+    element.querySelector<HTMLFormElement>('form.settle')!.dispatchEvent(new Event('submit'));
+    element.querySelector<HTMLButtonElement>('.settle__again')!.click();
 
-    expect(accept).toHaveBeenCalledWith('6');
+    expect(accepted).toEqual(['5']);
+    expect(again).toBe(1);
+    expect(element.querySelector('.settling')).toBeNull();
   });
 
-  it('should leave the decision to the moderator', () => {
-    const { element } = render(['5'], false);
+  it('should tell a player who is settling the estimate', () => {
+    const { element } = render(statsOf(['5', '8']), { moderatorName: 'Ravi' });
 
-    expect(element.textContent).toContain('The moderator settles the estimate.');
-    expect(element.querySelector('app-custom-estimate')).toBeNull();
+    expect(element.querySelector('app-settle-estimate')).toBeNull();
+    expect(element.querySelector('.settling')?.textContent).toBe('Ravi is settling the estimate.');
   });
 
-  it('should colour each card by its third of the deck when the cards are flipped', () => {
-    const rows = render(['1', '5', '20', '?'], false).element.querySelectorAll('.bars__row');
+  it('should say a card still counts when votes may change until the estimate is settled', () => {
+    const { element } = render(statsOf(['5', '8']), { changeAfterFlip: true });
 
-    expect([...rows].map((row) => row.getAttribute('data-band'))).toEqual([
-      'low',
-      'mid',
-      'high',
-      'none',
-    ]);
-  });
-
-  it('should add a grey bar, capped at the longest, for players without a card', () => {
-    const element = render(['5'], false, 3).element;
-    const row = element.querySelector('.bars__row[data-band="none"]');
-
-    expect(row?.textContent).toContain('No vote');
-    expect(row?.querySelector<HTMLElement>('.bars__fill')?.style.width).toBe('100%');
-  });
-
-  it('should leave the grey bar out when everyone voted', () => {
-    expect(render(['5'], false).element.querySelector('.bars__row[data-band="none"]')).toBeNull();
+    expect(element.querySelector('.settling')?.textContent).toBe(
+      'The moderator is settling the estimate. Your card counts until then.',
+    );
   });
 });

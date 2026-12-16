@@ -1,0 +1,38 @@
+<ul class="people">
+  @for (seat of seats(); track seat.uid) {
+    <li class="person" [class.person--away]="!seat.online">
+      <app-avatar
+        [name]="seat.fullName"
+        [colourIndex]="seat.colour"
+        [animal]="seat.avatar"
+        [isMe]="seat.isMe"
+      />
+      <span class="person__who">
+        <span class="person__name">{{ seat.fullName }}</span>
+        <span class="person__role"
+          >{{ seat.roleLabel }}
+          @if (!seat.online) {
+            <span>, away</span>
+          }
+        </span>
+      </span>
+      @if (seat.uid === moderatorUid()) {
+        <span class="person__tag">Moderator</span>
+      }
+      @if (seat.card !== null) {
+        <span
+          class="person__card"
+          [class.person__card--outlier]="seat.tone === tones.Low || seat.tone === tones.High"
+          ><span class="visually-hidden">Voted </span>{{ seat.card }}</span
+        >
+      } @else if (seat.isPlayer) {
+        <span class="person__status" [class.person__status--voted]="seat.slot === card">
+          @if (seat.slot === card) {
+            <app-icon [name]="checkIcon" [size]="14" [stroke]="2.6" />
+          }
+          {{ seat.status }}
+        </span>
+      }
+    </li>
+  }
+</ul>

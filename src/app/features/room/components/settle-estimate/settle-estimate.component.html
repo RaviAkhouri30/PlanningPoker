@@ -1,0 +1,46 @@
+<form class="settle" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="settle__field">
+    <label class="visually-hidden" for="settle-value">Other value</label>
+    <input
+      id="settle-value"
+      class="settle__input"
+      type="text"
+      placeholder="Other value, e.g. 6"
+      autocomplete="off"
+      formControlName="value"
+      [attr.maxlength]="limits.estimate"
+      [attr.aria-invalid]="showError()"
+      [attr.aria-describedby]="showError() ? 'settle-error' : null"
+      (input)="onInput()"
+    />
+    @if (picks().length > 0) {
+      <div class="settle__picks" role="group" aria-label="Quick pick">
+        @for (pick of picks(); track pick.value) {
+          <button
+            class="chip"
+            type="button"
+            [class.chip--on]="typed().trim() === pick.value"
+            (click)="usePick(pick.value)"
+          >
+            {{ pick.value }}
+            @if (pick.note) {
+              <span class="chip__note">{{ pick.note }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <button class="btn btn--primary settle__accept" type="submit">
+    <app-icon [name]="checkIcon" />Accept {{ value() }}
+  </button>
+  <button class="btn settle__again" type="button" (click)="voteAgain.emit()">
+    <app-icon [name]="refreshIcon" />Vote again
+  </button>
+  @if (showError()) {
+    <span class="settle__error" id="settle-error" role="alert">
+      <app-icon [name]="alertIcon" [size]="16" />Type the agreed estimate, up to
+      {{ limits.estimate }} characters.
+    </span>
+  }
+</form>

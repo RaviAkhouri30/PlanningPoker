@@ -4,6 +4,47 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] — 2026-12-16
+
+### Added
+
+- **Changing a vote after the flip** (ADR-0020), a new Room settings switch, off by default. When
+  it's on, players who voted can pick another card after the flip ("Changed your mind?") until the
+  estimate is settled. The seat cards, piles and figures update live, and the moderator gets a
+  toast such as "Leo changed 3 → 5". `firestore.rules` enforces it: no first vote and no taking a
+  card back after the flip, and every card locks once the estimate is settled.
+- **Loading you can see.** Creating a room shows its steps (signed in, set up, opened) and locks
+  the form. Opening a room draws the room's shape at once, with its saved name. The join page
+  shows its room preview and form while they load.
+- **Contents on the legal pages**, sticky beside the text on wide screens, with "Last updated"
+  under the title.
+
+### Changed
+
+- **The room is a table** (ADR-0019). Seats with each player's card sit around a white table whose
+  size never changes. The round, then the results and the settle row, sit on the table's mat.
+  The cards fit in one row on a desktop and a 5-column grid on a phone.
+- **One menu per story.** "⋮" opens a menu with Edit, the statuses and Delete, instead of a strip
+  that pushed the table down.
+- **A calmer room header.** Presence, the timer, Invite, a gear for Room settings and "⋯" for the
+  rest, on one row on a phone.
+- **Room settings in a sheet**: the deck, the countdown and its lock, auto-reveal, auto-start, the
+  join role and "I vote too". The moderator still doesn't vote by default.
+- **Stories and people in one rail**, beside the table on wide screens and below it on smaller ones.
+- **Hold to delete.** On My rooms, deleting a room for everyone (or leaving one) needs the button
+  held until it fills; a quick click only says "Hold until it fills". Screen readers can still
+  activate it directly.
+- **My rooms as cards**, with Open as the main action and Back up or Forget in a "⋮" menu, plus a
+  "Start a new room" tile.
+- **The landing page** shows a looping demo table (the cards wait, turn over and settle), "How it
+  works" told with hands of cards, and one smart-voting panel before the other features. The form
+  shows at once, with no fade-in.
+
+### Fixed
+
+- Under reduced motion, the landing demo no longer stacks its texts on top of each other.
+- On a phone, the landing and My rooms headers fit on one row.
+
 ## [1.15.0] — 2026-12-16
 
 ### Added

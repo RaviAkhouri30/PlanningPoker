@@ -1,19 +1,30 @@
 <header class="top">
-  <app-logo />
+  <!-- The mark alone on a phone: the name, the theme and New room don't fit in one row. -->
+  <app-logo [markOnPhone]="true" />
   <div class="top__end">
     <app-theme-toggle />
-    <a class="btn btn--dark" routerLink="/" fragment="start"
+    <a class="btn btn--primary" routerLink="/" fragment="start"
       ><app-icon [name]="plusIcon" [size]="18" />New room</a
     >
   </div>
 </header>
 <main class="page">
   <div class="page__head">
-    <span class="eyebrow">My rooms</span>
     <h1 class="page__title">{{ model.title() }}</h1>
-    <p class="page__lead">Pick up where you left off, or start a new room for the next session.</p>
+    <p class="page__lead">Pick up where you left off, or start a room for the next session.</p>
+    <app-browser-data-notice>
+      @if (model.cards().length > 0) {
+        <button
+          class="backup-all"
+          type="button"
+          [disabled]="model.backingUp()"
+          (click)="model.backUpAll()"
+        >
+          Back up all as CSV
+        </button>
+      }
+    </app-browser-data-notice>
   </div>
-  <app-browser-data-notice />
   <!-- Always in the page, so screen readers announce it when it fills. -->
   <div role="status">
     @if (model.notDeleted(); as name) {
@@ -26,12 +37,6 @@
     }
   </div>
   @if (model.cards().length > 0) {
-    <div class="list-head">
-      <h2 class="list-head__title">{{ model.cards().length }} {{ model.countLabel() }}</h2>
-      <button class="btn" type="button" [disabled]="model.backingUp()" (click)="model.backUpAll()">
-        <app-icon [name]="downloadIcon" [size]="18" />Back up all as CSV
-      </button>
-    </div>
     <app-saved-room-list
       [rooms]="model.cards()"
       [busy]="model.backingUp()"

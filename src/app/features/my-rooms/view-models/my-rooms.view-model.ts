@@ -77,11 +77,6 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
     return first ? MY_ROOMS_MESSAGES.welcomePrefix + first : MY_ROOMS_MESSAGES.title;
   });
 
-  /** "room" or "rooms", after the count above the list. */
-  public readonly countLabel = computed(() =>
-    this.cards().length === 1 ? MY_ROOMS_MESSAGES.oneRoom : MY_ROOMS_MESSAGES.manyRooms,
-  );
-
   /** A backup is being made. */
   public readonly backingUp = computed(() => this.data()?.backingUp === true);
 
@@ -118,6 +113,7 @@ export class MyRoomsViewModel extends ViewModel<IMyRoomsState> {
       id: room.id,
       name: room.name || MY_ROOMS_MESSAGES.untitled,
       code: room.code,
+      role: room.role,
       isModerator: room.role === RoomRole.Moderator,
       roleLabel: ROLE_LABELS.get(room.role) ?? '',
       visitLabel: retired

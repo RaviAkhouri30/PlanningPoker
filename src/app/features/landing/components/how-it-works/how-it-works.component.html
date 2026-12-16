@@ -1,13 +1,19 @@
 <section id="how" class="section section--band" aria-labelledby="how-title">
   <div class="section__inner">
     <div class="section__head">
-      <span class="section__kicker">How it works</span>
       <h2 class="section__title" id="how-title">From zero to first estimate in under a minute.</h2>
     </div>
     <ol class="steps">
       @for (step of steps; track step.title; let index = $index) {
         <li class="step">
-          <span class="step__number">{{ index + 1 }}</span>
+          <!-- The list numbers the steps for screen readers; the cards number them on screen. -->
+          <span class="step__cards" aria-hidden="true">
+            @for (card of cards; track card; let cardIndex = $index) {
+              <span class="step__card" [class.step__card--now]="cardIndex === index">{{
+                card
+              }}</span>
+            }
+          </span>
           <h3 class="step__title">{{ step.title }}</h3>
           <p class="step__text">{{ step.text }}</p>
         </li>

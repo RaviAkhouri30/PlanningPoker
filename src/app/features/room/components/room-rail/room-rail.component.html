@@ -1,0 +1,36 @@
+<aside class="rail" aria-label="Stories and people">
+  <app-segmented
+    class="rail__switch"
+    label="Stories or people"
+    [segments]="segments()"
+    [selected]="tab()"
+    [controls]="panelId"
+    (segmentPick)="onTab($event)"
+  />
+  <div
+    class="rail__panel"
+    role="tabpanel"
+    [id]="panelId"
+    [attr.aria-label]="tab() === tabs.Stories ? 'Stories' : 'People'"
+  >
+    <ng-content />
+  </div>
+  @if (tab() === tabs.People) {
+    <div class="rail__foot">
+      <button class="btn btn--primary btn--block" type="button" (click)="invite.emit()">
+        <app-icon [name]="linkIcon" [size]="18" />Invite your team
+      </button>
+    </div>
+  } @else if (isModerator()) {
+    <div class="rail__foot">
+      <button
+        class="btn btn--primary btn--block"
+        type="button"
+        [attr.data-tour]="addStoryTarget"
+        (click)="addStory.emit()"
+      >
+        <app-icon [name]="plusIcon" [size]="18" />Add story
+      </button>
+    </div>
+  }
+</aside>

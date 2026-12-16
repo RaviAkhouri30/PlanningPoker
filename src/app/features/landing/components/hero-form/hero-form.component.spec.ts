@@ -4,6 +4,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { mustBeAccepted } from '@shared/validators/accepted.validator';
 import { TextValidators } from '@shared/validators/text.validators';
+import { CreateStep } from '../../models/create-step.enum';
 import { IDLE_LANDING } from '../../models/i-landing-state';
 import { HeroFormComponent, type IHeroForms } from './hero-form.component';
 
@@ -65,11 +66,17 @@ describe('HeroFormComponent', () => {
   it('should show progress and the code error', () => {
     const { element } = render({
       creating: true,
+      createStep: CreateStep.Setup,
       joining: true,
       codeError: 'No room has that code.',
     });
 
-    expect(element.querySelector('.panel__cta')?.textContent).toContain('Creating your room');
+    // The steps take the create button's place, and the fields lock.
+    expect(element.querySelector('.panel__cta')).toBeNull();
+    expect(element.querySelector<HTMLElement>('.panel__fields')?.inert).toBe(true);
+    expect(element.querySelector('app-create-steps [role="status"]')?.textContent).toBe(
+      'Setting up your room…',
+    );
     expect(element.querySelector('#hero-code-error')?.textContent).toContain(
       'No room has that code.',
     );

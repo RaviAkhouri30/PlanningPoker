@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { NEVER } from 'rxjs';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { APP_ORIGIN } from '@core/tokens/app-origin.token';
 import {
@@ -84,6 +85,18 @@ describe('JoinPageComponent', () => {
     page.querySelector<HTMLButtonElement>('#pane-account button')?.click();
     fixture.detectChanges();
     expect(page.querySelector('#join-name')).not.toBeNull();
+  });
+
+  it('should draw the join skeleton when the room is still loading', () => {
+    acceptTerms();
+    fixture = TestBed.createComponent(JoinPageComponent);
+    // The room never arrives, so the page stays in its first, loading state.
+    vi.spyOn(fixture.componentRef.injector.get(JoinViewModel), 'init').mockReturnValue(NEVER);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('app-join-skeleton h1')?.textContent).toBe('Opening the room…');
   });
 
   it('should say when the room does not exist', async () => {

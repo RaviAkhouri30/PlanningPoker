@@ -9,6 +9,8 @@ import {
   TERMS_UPDATED,
 } from '@shared/constants/legal.constants';
 import { PRIVACY_COMMANDS } from '@shared/constants/routes.constants';
+import { LegalTocComponent } from './components/legal-toc/legal-toc.component';
+import { TERMS_SECTIONS } from './models/legal-sections.constants';
 
 /**
  * The terms of use: copyright, guest use without an account, where room data lives. A static
@@ -16,7 +18,7 @@ import { PRIVACY_COMMANDS } from '@shared/constants/routes.constants';
  */
 @Component({
   selector: 'app-terms-page',
-  imports: [RouterLink, LogoComponent, ThemeToggleComponent],
+  imports: [LegalTocComponent, RouterLink, LogoComponent, ThemeToggleComponent],
   templateUrl: './terms-page.component.html',
   styleUrl: './legal-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,7 @@ import { PRIVACY_COMMANDS } from '@shared/constants/routes.constants';
 export default class TermsPageComponent {
   protected readonly holder = COPYRIGHT_HOLDER;
   protected readonly notice = COPYRIGHT_NOTICE;
+  protected readonly sections = TERMS_SECTIONS;
   protected readonly updated = TERMS_UPDATED;
   protected readonly inactiveMonths = INACTIVE_MONTHS;
   protected readonly privacyLink = PRIVACY_COMMANDS;

@@ -20,9 +20,11 @@ test.describe('Round countdown', () => {
 
   test('should warn, close voting at zero and open it again on reset', async ({ page, axe }) => {
     const room = new RoomPage(page);
-    // The lock is off in a new room: the moderator turns it on.
+    // The lock is off in a new room: the moderator turns it on in the settings.
+    await room.openSettings();
     await room.lockSwitch.click();
     await expect(room.lockSwitch).toHaveAttribute('aria-checked', 'true');
+    await room.closeSettings();
     await expect(room.timer).toHaveText(/00:[56]\d|01:00/);
 
     await page.clock.fastForward('00:41');
@@ -33,7 +35,9 @@ test.describe('Round countdown', () => {
     await expect(room.toast).toContainText('Time’s up. Voting is closed');
     await expect(room.timer).toHaveText('00:00');
     await expect(room.card('5')).toBeDisabled();
-    await expect(page.getByText('Reset the timer to open voting again.')).toBeVisible();
+    await expect(
+      page.getByText('Voting is closed until the moderator resets the timer.', { exact: true }),
+    ).toBeVisible();
     expect((await axe().analyze()).violations).toEqual([]);
 
     await room.resetTimerButton.click();
@@ -47,6 +51,7 @@ test.describe('Round countdown', () => {
     axe,
   }) => {
     const room = new RoomPage(page);
+    await room.openSettings();
 
     await room.longerButton.click();
     await expect(room.countdownValue).toContainText('01:30');
@@ -57,6 +62,7 @@ test.describe('Round countdown', () => {
     // Off by default: votes still count at zero.
     await expect(room.lockSwitch).toHaveAttribute('aria-checked', 'false');
     expect((await axe().analyze()).violations).toEqual([]);
+    await room.closeSettings();
     await page.clock.runFor(1000);
 
     await page.clock.fastForward('00:30');

@@ -132,6 +132,40 @@ export class VotingStats {
     return this.agreementPercent === FULL_PERCENT && this.numeric.length > 1;
   }
 
+  /** The lowest numeric card when the votes differ, else `null`: an outlier to hear out. */
+  public get lowCard(): string | null {
+    return this.spread() ? (this.numeric.at(0)?.card ?? null) : null;
+  }
+
+  /** The highest numeric card when the votes differ, else `null`. */
+  public get highCard(): string | null {
+    return this.spread() ? (this.numeric.at(-1)?.card ?? null) : null;
+  }
+
+  /** The card nearest the median, or `null` when no vote is numeric: the settle default. */
+  public get medianCard(): string | null {
+    const median = this.median;
+    return median === null ? null : this.deck.nearest(median);
+  }
+
+  /** How many deck steps lie between the lowest and highest numeric votes (0 when they agree). */
+  public get spreadSteps(): number {
+    const low = this.numeric.at(0);
+    const high = this.numeric.at(-1);
+    return low === undefined || high === undefined
+      ? 0
+      : this.deck.rankOf(high.card) - this.deck.rankOf(low.card);
+  }
+
+  /** The deck's next number above the highest vote, or `null` at the top: a quick pick. */
+  public get nextUp(): string | null {
+    const high = this.numeric.at(-1);
+    if (high === undefined) {
+      return null;
+    }
+    return this.deck.numericCards.at(this.deck.rankOf(high.card) + 1) ?? null;
+  }
+
   /** Every voted card in deck order, with how many chose it. */
   public get distribution(): readonly IDistributionBar[] {
     const counts = countCards(this.ballots);
@@ -182,6 +216,11 @@ export class VotingStats {
     }
     const who = unsure === 1 ? '1 person is' : `${String(unsure)} people are`;
     return `${who} unsure. Clarify the story before accepting.`;
+  }
+
+  /** @returns Whether at least two numeric votes name different cards. */
+  private spread(): boolean {
+    return this.numeric.at(0)?.card !== this.numeric.at(-1)?.card;
   }
 
   /** @returns The numeric votes' values, lowest first. */

@@ -1,0 +1,64 @@
+<header class="bar">
+  <app-logo [markOnPhone]="true" />
+  <app-skeleton class="bar__name" />
+  <app-skeleton class="bar__code" [shape]="shapes.Block" />
+  <span class="bar__spacer"></span>
+  <app-skeleton class="bar__pill" [shape]="shapes.Block" />
+  <app-skeleton class="bar__button" [shape]="shapes.Block" />
+</header>
+<div class="layout">
+  <main class="layout__main">
+    <div class="heading" aria-hidden="true">
+      <app-skeleton class="heading__key" [shape]="shapes.Block" />
+      <app-skeleton class="heading__title" />
+    </div>
+    <div class="table">
+      <div class="row" aria-hidden="true">
+        @for (seat of seats; track seat) {
+          <span class="seat">
+            <app-skeleton class="seat__ring" [shape]="shapes.Circle" />
+            <app-skeleton class="seat__name" />
+            <app-skeleton class="seat__card" [shape]="shapes.Block" />
+          </span>
+        }
+      </div>
+      <div class="mat" role="status">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <!-- The page's heading while it loads: the room's name, when this browser knows it. -->
+        <h1 class="mat__title">{{ title() }}</h1>
+      </div>
+      <div class="row row--bottom" aria-hidden="true">
+        @for (seat of seats; track seat) {
+          <span class="seat">
+            <app-skeleton class="seat__card" [shape]="shapes.Block" />
+            <app-skeleton class="seat__ring" [shape]="shapes.Circle" />
+            <app-skeleton class="seat__name" />
+          </span>
+        }
+      </div>
+    </div>
+    <div class="panel" aria-hidden="true">
+      <app-skeleton class="panel__title" />
+      <app-skeleton class="panel__hint" />
+      <div class="panel__cards">
+        @for (card of cards; track card) {
+          <app-skeleton class="panel__card" [shape]="shapes.Block" />
+        }
+      </div>
+    </div>
+  </main>
+  <aside class="rail" aria-hidden="true">
+    <div class="rail__switch">
+      <span class="rail__tab rail__tab--on">Stories</span><span class="rail__tab">People</span>
+    </div>
+    @for (row of rows; track row) {
+      <div class="rail__row">
+        <app-skeleton class="rail__key" [shape]="shapes.Block" />
+        <span class="rail__lines">
+          <app-skeleton class="rail__title" />
+          <app-skeleton class="rail__meta" />
+        </span>
+      </div>
+    }
+  </aside>
+</div>

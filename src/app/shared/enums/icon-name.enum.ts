@@ -18,10 +18,14 @@ export enum IconName {
   Minus = 'minus',
   Monitor = 'monitor',
   Moon = 'moon',
+  /** Three dots in a column: a row's menu. */
   More = 'more',
+  /** Three dots in a line: the header's menu. */
+  MoreHorizontal = 'more-horizontal',
   Play = 'play',
   Plus = 'plus',
   Refresh = 'refresh',
+  Settings = 'settings',
   Skip = 'skip',
   Sparkle = 'sparkle',
   Stop = 'stop',

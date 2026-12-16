@@ -49,6 +49,7 @@ describe('MyRoomsViewModel', () => {
         id: 'room-aaaaaaaaaaaa',
         name: MY_ROOMS_MESSAGES.untitled,
         code: 'X7K2-92',
+        role: RoomRole.Moderator,
         isModerator: true,
         roleLabel: 'Moderator',
         visitLabel: 'Opened yesterday',
@@ -271,16 +272,6 @@ describe('MyRoomsViewModel', () => {
 
       expect(show).toHaveBeenCalledWith(BACKUP_MESSAGES.failed, expect.anything());
       expect(model.backingUp()).toBe(false);
-    });
-
-    it('should count the rooms in words when there is one or several', () => {
-      const model = start();
-      remember('room-aaaaaaaaaaaa');
-      expect(model.countLabel()).toBe(MY_ROOMS_MESSAGES.oneRoom);
-
-      remember('room-bbbbbbbbbbbb');
-
-      expect(model.countLabel()).toBe(MY_ROOMS_MESSAGES.manyRooms);
     });
   });
 });

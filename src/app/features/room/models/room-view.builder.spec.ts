@@ -2,7 +2,7 @@ import { TEST_NOW } from '@shared/testing/test-backend';
 import { aPerson, aRoom, aState, aStory } from '../testing/room-fixtures';
 import { LOADING_ROOM, StoryTab } from './i-room-state';
 import { SeatSlot } from './i-seat-view';
-import { ROOM_MESSAGES } from './room-messages.constants';
+import { FLIP_STAGGER_MS, ROOM_MESSAGES } from './room-messages.constants';
 import { RoomView } from './room-view.builder';
 
 describe('RoomView', () => {
@@ -37,7 +37,11 @@ describe('RoomView', () => {
       roleLabel: 'Moderator · player',
       online: true,
     });
-    expect(seats[1]).toMatchObject({ online: false, flipDelay: 110, roleLabel: 'Player' });
+    expect(seats[1]).toMatchObject({
+      online: false,
+      flipDelay: FLIP_STAGGER_MS,
+      roleLabel: 'Player',
+    });
     expect(seats[2]?.roleLabel).toBe('Spectator');
     expect(RoomView.seats(LOADING_ROOM, TEST_NOW)).toEqual([]);
   });
@@ -153,5 +157,29 @@ describe('RoomView', () => {
     const state = aState({ people: [aPerson('mod', { role: 'spectator' })] });
 
     expect(RoomView.seats(state, TEST_NOW)[0]?.roleLabel).toBe('Moderator · facilitator');
+  });
+
+  it('should let a voter change their card after the flip only when the room allows it', () => {
+    const open = aRoom({ revealed: true, changeAfterFlip: true });
+
+    expect(RoomView.changingAfterFlip(aState({ room: open, myCard: '5' }))).toBe(true);
+    expect(RoomView.changingAfterFlip(aState({ room: open, myCard: null }))).toBe(false);
+    expect(
+      RoomView.changingAfterFlip(aState({ room: aRoom({ revealed: true }), myCard: '5' })),
+    ).toBe(false);
+    expect(
+      RoomView.changingAfterFlip(
+        aState({ room: aRoom({ revealed: false, changeAfterFlip: true }), myCard: '5' }),
+      ),
+    ).toBe(false);
+    expect(
+      RoomView.changingAfterFlip(
+        aState({
+          room: aRoom({ revealed: true, changeAfterFlip: true, activeStoryId: null }),
+          myCard: '5',
+        }),
+      ),
+    ).toBe(false);
+    expect(RoomView.changingAfterFlip(aState({ room: null, myCard: '5' }))).toBe(false);
   });
 });

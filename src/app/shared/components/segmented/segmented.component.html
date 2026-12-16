@@ -1,0 +1,20 @@
+<div class="segmented" role="tablist" [attr.aria-label]="label()">
+  @for (segment of segments(); track segment.id; let index = $index) {
+    <button
+      #tab
+      class="segmented__tab"
+      type="button"
+      role="tab"
+      [attr.aria-selected]="segment.id === selected()"
+      [attr.aria-controls]="segment.id === selected() && controls() ? controls() : null"
+      [attr.tabindex]="segment.id === selected() ? 0 : -1"
+      (click)="choose(index)"
+      (keydown)="onKey($event)"
+    >
+      {{ segment.label }}
+      @if (segment.count !== undefined) {
+        <span class="segmented__count">{{ segment.count }}</span>
+      }
+    </button>
+  }
+</div>

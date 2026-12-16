@@ -37,9 +37,11 @@
     <div class="actions">
       <!-- Cancel takes the focus: the safe choice is the one Enter picks. -->
       <button class="btn" type="button" autofocus (click)="closed.emit()">Keep it</button>
-      <button class="btn btn--danger" type="button" (click)="confirmForget.emit()">
-        {{ current.isModerator ? 'Delete permanently' : 'Leave permanently' }}
-      </button>
+      <!-- Held, not clicked: nothing brings the room back once it is gone. -->
+      <app-hold-button
+        [label]="current.isModerator ? 'Hold to delete permanently' : 'Hold to leave permanently'"
+        (held)="confirmForget.emit()"
+      />
     </div>
   }
 </dialog>

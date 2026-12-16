@@ -12,4 +12,6 @@ import { RouterLink } from '@angular/router';
 export class LogoComponent {
   /** Smaller word mark, for dense headers. */
   public readonly compact = input(false);
+  /** Show only the two-card mark on a phone, where the bar is narrow. */
+  public readonly markOnPhone = input(false);
 }

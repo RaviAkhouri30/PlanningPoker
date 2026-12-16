@@ -69,6 +69,20 @@ export function isCurrentRoomId(roomId: string): boolean {
  * @param input What someone typed into "Got a code?".
  * @returns The code as stored (upper case, dash after four characters), or `null` when it can't be one.
  */
+/**
+ * A room's path: `/r/<id>` (`r` is `ROOM_ROUTE_SEGMENT`), with nothing after the id but a query
+ * or a fragment, so the join page (`/r/<id>/join`) doesn't match.
+ */
+const ROOM_PATH = /^\/r\/([^/?#]+)(?:[?#]|$)/;
+
+/**
+ * @param url A router URL, e.g. `/r/sprint-42-x7k2abcdefgh`.
+ * @returns The room id when the URL opens a room (not its join page), else `null`.
+ */
+export function roomIdInUrl(url: string): string | null {
+  return ROOM_PATH.exec(url)?.[1] ?? null;
+}
+
 export function normaliseRoomCode(input: string): string | null {
   const characters = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (characters.length !== CODE_HEAD_LENGTH + CODE_TAIL_LENGTH) {

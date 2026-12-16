@@ -1,27 +1,61 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { AvatarComponent } from '@shared/components/avatar/avatar.component';
-import { IconComponent } from '@shared/components/icon/icon.component';
-import { BREAK_CARD } from '@shared/constants/cards.constants';
-import { DelayDirective } from '@shared/directives/delay.directive';
-import { IconName } from '@shared/enums/icon-name.enum';
+import { CardTone } from '../../models/card-tone.enum';
 import { type ISeatView, SeatSlot } from '../../models/i-seat-view';
+import { SeatCardComponent } from '../seat-card/seat-card.component';
 
-/** One player on the stage: their card (face down until the flip, then coloured) and name. */
+/** What the line under a seat's name says, and how it's coloured. */
+interface ISeatState {
+  readonly text: string;
+  readonly tone: string;
+}
+
+const NO_STATE: ISeatState = { text: '', tone: '' };
+
+/**
+ * One place at the table: an avatar in a ring, the name, a state line that is always there (so
+ * every seat is the same height), and the card between the seat and the middle. The moderator who
+ * doesn't vote has the host marker instead of a card. In the bottom row the card sits above.
+ */
 @Component({
   selector: 'app-table-seat',
-  imports: [AvatarComponent, IconComponent, DelayDirective],
+  imports: [AvatarComponent, SeatCardComponent],
   templateUrl: './table-seat.component.html',
   styleUrl: './table-seat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // The card's colour band, read by the styles once the cards are flipped.
-  host: { '[attr.data-band]': 'seat().band' },
+  host: {
+    '[class.seat--away]': '!seat().online',
+    '[class.seat--bottom]': 'bottom()',
+    '[class.seat--voted]': 'seat().slot === voted && !revealed()',
+  },
 })
 export class TableSeatComponent {
+  /** The person in this seat. */
   public readonly seat = input.required<ISeatView>();
   /** Whether the cards are face up. */
   public readonly revealed = input(false);
+  /** In the bottom row: the card sits above the seat, towards the middle. */
+  public readonly bottom = input(false);
 
-  protected readonly slots = SeatSlot;
-  protected readonly breakCard = BREAK_CARD;
-  protected readonly coffeeIcon = IconName.Coffee;
+  protected readonly voted = SeatSlot.Card;
+  protected readonly state = computed((): ISeatState => {
+    const seat = this.seat();
+    if (seat.isHost) {
+      return { text: 'Hosting', tone: 'host' };
+    }
+    if (this.revealed()) {
+      return outlierState(seat.tone);
+    }
+    if (seat.slot === SeatSlot.Card) {
+      return { text: 'Voted', tone: 'voted' };
+    }
+    return seat.slot === SeatSlot.Thinking ? { text: 'Thinking', tone: '' } : NO_STATE;
+  });
+}
+
+function outlierState(tone: CardTone): ISeatState {
+  if (tone === CardTone.Low) {
+    return { text: 'Lowest', tone: 'outlier' };
+  }
+  return tone === CardTone.High ? { text: 'Highest', tone: 'outlier' } : NO_STATE;
 }

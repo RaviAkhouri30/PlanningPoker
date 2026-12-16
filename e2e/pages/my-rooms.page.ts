@@ -10,16 +10,21 @@ export class MyRoomsPage extends BasePage {
   public readonly backUpAllButton: Locator;
   /** The "Forget …?" warning. */
   public readonly forgetDialog: Locator;
+  /** The warning's "Hold to delete permanently" (or "… leave …") button. */
+  public readonly holdButton: Locator;
   protected readonly path = '/rooms';
 
   public constructor(page: Page) {
     super(page);
     this.heading = page.getByRole('heading', { level: 1 });
-    this.newRoomLink = page.getByRole('link', { name: 'New room' });
+    // Exact: the "Start a new room" tile at the end of the list says it too.
+    this.newRoomLink = page.getByRole('link', { name: 'New room', exact: true });
     this.notice = page.getByRole('complementary', { name: 'Your way back in' });
     this.emptyState = page.getByRole('heading', { name: 'No rooms yet' });
     this.backUpAllButton = page.getByRole('button', { name: 'Back up all as CSV' });
     this.forgetDialog = page.getByRole('alertdialog');
+    // Every name it takes: "Hold to …", "Keep holding…" and, after a short press, "Hold until it fills".
+    this.holdButton = this.forgetDialog.getByRole('button', { name: /^(Hold |Keep holding)/ });
   }
 
   /** The card of the room called `name`. */
@@ -29,14 +34,22 @@ export class MyRoomsPage extends BasePage {
       .filter({ has: this.page.getByRole('heading', { name }) });
   }
 
-  /** Presses Forget on the room called `name`, which opens the warning. */
+  /** Picks Forget from the ⋮ menu of the room called `name`, which opens the warning. */
   public async askToForget(name: string): Promise<void> {
-    await this.page.getByRole('button', { name: `Forget ${name}` }).click();
+    await this.page.getByRole('button', { name: `Room actions: ${name}` }).click();
+    await this.page
+      .getByRole('menu', { name: `Room actions: ${name}` })
+      .getByRole('menuitem', { name: 'Forget' })
+      .click();
   }
 
   /** Forgets the room called `name`, through the warning: deletes it, or leaves it. */
   public async forget(name: string): Promise<void> {
     await this.askToForget(name);
-    await this.forgetDialog.getByRole('button', { name: /permanently/ }).click();
+    // A click is not enough: the button fires only once it has been held until it fills.
+    await this.holdButton.hover();
+    await this.page.mouse.down();
+    await this.forgetDialog.waitFor({ state: 'hidden' });
+    await this.page.mouse.up();
   }
 }

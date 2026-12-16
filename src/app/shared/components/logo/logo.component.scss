@@ -28,4 +28,10 @@
   &--compact &__word {
     font-size: 20px;
   }
+
+  @media (max-width: t.$phone-below) {
+    &--mark-on-phone &__word {
+      display: none;
+    }
+  }
 }

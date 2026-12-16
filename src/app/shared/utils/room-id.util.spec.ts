@@ -3,6 +3,7 @@ import {
   createRoomId,
   isCurrentRoomId,
   normaliseRoomCode,
+  roomIdInUrl,
   randomCharacters,
   slugify,
 } from './room-id.util';
@@ -69,5 +70,17 @@ describe('room ids and codes', () => {
       ].map(isCurrentRoomId),
     ).toEqual([false, false, false, false, false, false, false]);
     expect(isCurrentRoomId('sprint-42-x7k2qpm4hd9w')).toBe(true);
+  });
+
+  it('should read the room id from a room URL but not from its join page or other pages', () => {
+    expect(
+      [
+        '/r/sprint-42-x7k2qpm4hd9w',
+        '/r/sprint-42-x7k2qpm4hd9w?x=1',
+        '/r/abc/join',
+        '/rooms',
+        '/',
+      ].map(roomIdInUrl),
+    ).toEqual(['sprint-42-x7k2qpm4hd9w', 'sprint-42-x7k2qpm4hd9w', null, null, null]);
   });
 });

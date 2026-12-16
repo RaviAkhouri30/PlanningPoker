@@ -1,0 +1,71 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid t.color('accent-tint');
+  background: t.color('accent-wash');
+
+  @include t.squircle(t.$radius-lg, t.$radius-md);
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: t.color('text-muted');
+    font-size: 15px;
+
+    &[data-state='now'] {
+      color: t.color('ink');
+      font-weight: 600;
+    }
+
+    &[data-state='done'] {
+      color: t.color('ink');
+    }
+  }
+
+  &__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    border: 2px solid t.color('seat-empty');
+    border-radius: 50%;
+    color: t.color('white');
+
+    [data-state='done'] & {
+      border-color: t.color('success');
+      background: t.color('success');
+    }
+
+    [data-state='now'] & {
+      border-color: t.color('accent-tint');
+      border-top-color: t.color('accent');
+      animation: spin 0.8s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // Same specificity as the spinning rule, and later: no spin, the ring alone shows the step.
+  [data-state='now'] .steps__mark {
+    animation: none;
+  }
+}

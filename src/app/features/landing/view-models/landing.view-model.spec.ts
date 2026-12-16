@@ -20,6 +20,7 @@ import {
 } from '@shared/testing/test-backend';
 import { USAGE_MESSAGES } from '@shared/constants/usage-messages.constants';
 import { LANDING_MESSAGES } from '../models/landing-messages.constants';
+import { CreateStep } from '../models/create-step.enum';
 import { LandingViewModel } from './landing.view-model';
 
 describe('LandingViewModel', () => {
@@ -127,6 +128,8 @@ describe('LandingViewModel', () => {
       colour: 1,
     });
     expect(model.view().creating).toBe(false);
+    // The last step reached before the room opened.
+    expect(model.view().createStep).toBe(CreateStep.Open);
     expect(TestBed.inject(LocalProfileService).profile()).toEqual({
       name: 'Alex Kim',
       avatar: Animal.Fox,

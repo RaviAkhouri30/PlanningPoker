@@ -1,0 +1,162 @@
+@use 'tokens' as t;
+
+// The two ghosts sit in the page's row themselves, sized and spaced like the panels they stand
+// for, so nothing moves when the room arrives. Sizes nest under their panel (`& &__x`): a lone
+// class ties with the skeleton's own shape sizes, and theirs load later.
+:host {
+  display: contents;
+}
+
+.preview {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 32px;
+  background: t.color('table');
+
+  // The usual grey and shine are for light surfaces: on the dark panel they'd flash white.
+  app-skeleton {
+    background-color: t.color('table-track');
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      t.color('table-hover') 50%,
+      transparent 70%
+    );
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  & &__live {
+    width: 100px;
+    height: 32px;
+    border-radius: t.$radius-pill;
+  }
+
+  & &__invite {
+    width: 184px;
+    height: 14px;
+  }
+
+  & &__title {
+    margin: 0;
+    font: 700 clamp(30px, 3.5vw, 44px) / 1.1 t.$font-display;
+    letter-spacing: -0.03em;
+    color: t.color('table-text');
+  }
+
+  & &__people {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  & &__face {
+    width: 36px;
+    height: 36px;
+  }
+
+  & &__count {
+    width: 140px;
+  }
+
+  // Wraps like the real seat: the text drops under the card on narrow screens.
+  & &__seat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+  }
+
+  & &__card {
+    flex: none;
+    width: 108px;
+    height: 152px;
+  }
+
+  & &__lines {
+    flex: 1 1 220px;
+    display: grid;
+    gap: 12px;
+    max-width: 320px;
+  }
+
+  & &__line--short {
+    width: 60%;
+  }
+}
+
+.form {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid t.color('line');
+  border-radius: 32px;
+  background: t.color('surface');
+
+  & &__tabs {
+    height: 52px;
+  }
+
+  & &__group {
+    display: grid;
+    gap: 12px;
+  }
+
+  // Rows wrap like the real form: swatches take two lines and the roles stack on a phone.
+  & &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  & &__heading {
+    width: 220px;
+    height: 24px;
+  }
+
+  & &__hint {
+    width: 280px;
+  }
+
+  & &__label {
+    width: 96px;
+  }
+
+  & &__avatar {
+    flex: none;
+    width: 52px;
+    height: 52px;
+  }
+
+  & &__change {
+    width: 88px;
+    margin-left: auto;
+  }
+
+  & &__swatch {
+    width: 46px;
+    height: 46px;
+  }
+
+  & &__role {
+    flex: 1 1 200px;
+    height: 68px;
+  }
+
+  & &__button {
+    height: 52px;
+  }
+}

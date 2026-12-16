@@ -22,6 +22,11 @@ export class Room {
    * waits for "Start voting".
    */
   public readonly autoStartNext: boolean;
+  /**
+   * Whether players may change their card after the flip, until the estimate is settled. Off
+   * unless the moderator turns it on (rooms start without it, ADR-0020); the rules enforce it.
+   */
+  public readonly changeAfterFlip: boolean;
   public readonly activeStoryId: string | null;
   /** Grows by one on every new round; votes are stored per round. */
   public readonly round: number;
@@ -52,6 +57,7 @@ export class Room {
     this.autoReveal = FieldReader.flag(fields, 'autoReveal', true);
     this.spectatorsByDefault = FieldReader.flag(fields, 'spectatorsByDefault');
     this.autoStartNext = FieldReader.flag(fields, 'autoStartNext');
+    this.changeAfterFlip = FieldReader.flag(fields, 'changeAfterFlip');
     this.activeStoryId = FieldReader.textOrNull(fields, 'activeStoryId');
     this.round = FieldReader.number(fields, 'round', 1);
     this.revealed = FieldReader.flag(fields, 'revealed');

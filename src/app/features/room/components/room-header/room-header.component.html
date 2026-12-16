@@ -1,64 +1,75 @@
 <header class="bar">
-  <div class="bar__inner">
-    <app-logo />
-    <span class="bar__rule" aria-hidden="true"></span>
-    <div class="bar__room">
-      <span class="bar__name">{{ room().name }}</span>
-      <span class="bar__meta"
-        ><span class="pulse"></span>{{ onlineCount() }} online · code
-        <strong>{{ room().code }}</strong></span
-      >
-    </div>
-    <span class="bar__spacer"></span>
-    <div
-      class="bar__timer"
-      role="timer"
-      aria-label="Time left"
-      [attr.data-phase]="timerPhase()"
-      [attr.data-tour]="targets.Timer"
-    >
-      <app-icon [name]="clockIcon" [size]="16" />{{ timer() }}
-    </div>
-    @if (canAddStory()) {
-      <button
-        class="btn bar__compact"
-        type="button"
-        title="Add story"
-        [attr.data-tour]="targets.AddStory"
-        (click)="addStory.emit()"
-      >
-        <app-icon [name]="plusIcon" [size]="16" /><span class="bar__label">Add story</span>
-      </button>
-    }
-    <button
-      class="btn btn--primary"
-      type="button"
-      [attr.data-tour]="targets.Invite"
-      (click)="invite.emit()"
-    >
-      <app-icon [name]="linkIcon" [size]="16" />Invite
-    </button>
-    <a class="btn btn--teal bar__compact" title="Switch to another room" [routerLink]="myRooms"
-      ><app-icon [name]="roomsIcon" [size]="16" /><span class="bar__label">My rooms</span></a
-    >
-    <app-theme-toggle />
-    <button
-      class="btn btn--icon"
-      type="button"
-      aria-label="Take the room tour"
-      title="Take the room tour"
-      [attr.data-tour]="targets.TourButton"
-      (click)="tourStart.emit()"
-    >
-      <app-icon [name]="helpIcon" [size]="18" />
-    </button>
-    @if (me(); as person) {
+  <app-logo class="bar__logo" [markOnPhone]="true" />
+  <span class="bar__rule" aria-hidden="true"></span>
+  <span class="bar__name">{{ room().name }}</span>
+  <button
+    class="bar__code"
+    type="button"
+    [attr.aria-label]="'Room code ' + room().code + '. Copy the link'"
+    (click)="copyLink.emit()"
+  >
+    {{ room().code }}<app-icon [name]="icons.Copy" [size]="14" />
+  </button>
+  <span class="bar__spacer"></span>
+  <span class="presence" [attr.aria-label]="online().length + ' here'" role="img">
+    @for (seat of faces(); track seat.uid) {
       <app-avatar
-        [name]="person.displayName"
-        [colourIndex]="person.colourIndex"
-        [animal]="person.avatar"
-        [isMe]="true"
+        class="presence__face"
+        size="sm"
+        [name]="seat.fullName"
+        [colourIndex]="seat.colour"
+        [animal]="seat.avatar"
       />
     }
-  </div>
+    @if (more() > 0) {
+      <span class="presence__more">+{{ more() }}</span>
+    }
+    <span class="presence__count" aria-hidden="true">{{ online().length }} here</span>
+  </span>
+  <span
+    class="bar__timer"
+    role="timer"
+    aria-label="Time left"
+    [attr.data-phase]="timerPhase()"
+    [attr.data-tour]="targets.Timer"
+  >
+    <svg class="bar__ring" viewBox="0 0 24 24" aria-hidden="true">
+      <circle class="bar__ring-track" cx="12" cy="12" r="9" />
+      <circle
+        class="bar__ring-fill"
+        cx="12"
+        cy="12"
+        r="9"
+        [attr.stroke-dasharray]="ringLength"
+        [attr.stroke-dashoffset]="ringOffset()"
+      />
+    </svg>
+    {{ timer() }}
+  </span>
+  @if (isModerator()) {
+    <button
+      class="btn btn--icon bar__settings"
+      type="button"
+      aria-label="Room settings"
+      title="Room settings"
+      (click)="settings.emit()"
+    >
+      <app-icon [name]="icons.Settings" [size]="18" />
+    </button>
+  }
+  <button
+    class="btn btn--primary bar__invite"
+    type="button"
+    [attr.data-tour]="targets.Invite"
+    (click)="invite.emit()"
+  >
+    <app-icon [name]="icons.Link" [size]="16" /><span class="bar__label">Invite</span>
+  </button>
+  <app-menu
+    [attr.data-tour]="targets.TourButton"
+    label="More"
+    [icon]="icons.MoreHorizontal"
+    [entries]="menu()"
+    (itemPick)="onMenu($event)"
+  />
 </header>

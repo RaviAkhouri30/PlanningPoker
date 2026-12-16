@@ -1,0 +1,43 @@
+<div class="table">
+  <div class="row" role="list" aria-label="Seats across the table">
+    @for (seat of rows().top; track seat.uid) {
+      <app-table-seat role="listitem" [seat]="seat" [revealed]="revealed()" />
+    }
+    @for (chair of topChairs(); track chair) {
+      <ng-container [ngTemplateOutlet]="chairTpl" />
+    }
+    @if (rows().overflow > 0) {
+      <span class="more" role="listitem">
+        <span class="more__ring">+{{ rows().overflow }}</span>
+        <span class="more__label">more</span>
+      </span>
+    }
+  </div>
+  <div class="mat">
+    <ng-content />
+  </div>
+  <div class="row row--bottom" role="list" aria-label="Seats on your side">
+    @for (chair of sideChairs(); track chair) {
+      <ng-container [ngTemplateOutlet]="chairTpl" />
+    }
+    @for (seat of rows().bottom; track seat.uid) {
+      <app-table-seat role="listitem" [seat]="seat" [revealed]="revealed()" [bottom]="true" />
+    }
+    @for (chair of sideChairs(); track chair) {
+      <ng-container [ngTemplateOutlet]="chairTpl" />
+    }
+  </div>
+</div>
+<ng-template #chairTpl>
+  <span class="chair" role="listitem">
+    <button
+      class="chair__button"
+      type="button"
+      aria-label="Invite a teammate"
+      (click)="invite.emit()"
+    >
+      <span class="chair__ring"><app-icon [name]="plusIcon" [size]="16" /></span>
+      <span class="chair__label" aria-hidden="true">Invite</span>
+    </button>
+  </span>
+</ng-template>

@@ -1,0 +1,129 @@
+<app-sheet
+  heading="Room settings"
+  text="Only you can change these. They carry over to your next room."
+  [open]="open()"
+  (closed)="closed.emit()"
+>
+  <section class="group" aria-labelledby="deck-label">
+    <h3 class="group__title" id="deck-label">Card deck</h3>
+    <div class="decks" role="group" aria-labelledby="deck-label">
+      @for (deck of decks; track deck.type) {
+        <button
+          class="deck"
+          type="button"
+          [class.deck--on]="room().deckType === deck.type"
+          [attr.aria-pressed]="room().deckType === deck.type"
+          (click)="deckPick.emit(deck.type)"
+        >
+          <span class="deck__name">{{ deck.label }}</span>
+          <span class="deck__sample">{{ deck.sample }}</span>
+        </button>
+      }
+    </div>
+  </section>
+  <section class="group" aria-labelledby="voting-label">
+    <h3 class="group__title" id="voting-label">Voting</h3>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label">I vote too</span>
+        <span class="toggle__note">Off: you facilitate, and only the players vote</span>
+      </span>
+      <button
+        class="switch"
+        type="button"
+        role="switch"
+        aria-label="I vote too"
+        [attr.aria-checked]="voting()"
+        (click)="votingToggle.emit()"
+      ></button>
+    </div>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label">Flip when everyone has voted</span>
+        <span class="toggle__note">Off: you press Reveal cards</span>
+      </span>
+      <button
+        class="switch"
+        type="button"
+        role="switch"
+        aria-label="Flip when everyone has voted"
+        [attr.aria-checked]="room().autoReveal"
+        (click)="autoRevealToggle.emit()"
+      ></button>
+    </div>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label">Start the next story by itself</span>
+        <span class="toggle__note">Off: press Start voting for each story</span>
+      </span>
+      <button
+        class="switch"
+        type="button"
+        role="switch"
+        aria-label="Start the next story by itself"
+        [attr.aria-checked]="room().autoStartNext"
+        (click)="autoStartToggle.emit()"
+      ></button>
+    </div>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label">Allow changing votes after the flip</span>
+        <span class="toggle__note"
+          >This room only, until you settle. Off: cards lock at the flip</span
+        >
+      </span>
+      <button
+        class="switch"
+        type="button"
+        role="switch"
+        aria-label="Allow changing votes after the flip"
+        [attr.aria-checked]="room().changeAfterFlip"
+        (click)="changeAfterFlipToggle.emit()"
+      ></button>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="timer-label">
+    <h3 class="group__title" id="timer-label">Timer</h3>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label" id="countdown-label">Time per round</span>
+        <span class="toggle__note">Each round counts down from this</span>
+      </span>
+      <div class="stepper" role="group" aria-labelledby="countdown-label">
+        <button
+          class="stepper__button"
+          type="button"
+          [attr.aria-label]="shorterLabel"
+          [disabled]="shorter() < limits.minSeconds"
+          (click)="timerChange.emit(shorter())"
+        >
+          <app-icon [name]="icons.Minus" [size]="16" />
+        </button>
+        <span class="stepper__value" aria-live="polite">{{ duration() }}</span>
+        <button
+          class="stepper__button"
+          type="button"
+          [attr.aria-label]="longerLabel"
+          [disabled]="longer() > limits.maxSeconds"
+          (click)="timerChange.emit(longer())"
+        >
+          <app-icon [name]="icons.Plus" [size]="16" />
+        </button>
+      </div>
+    </div>
+    <div class="toggle">
+      <span class="toggle__copy">
+        <span class="toggle__label">Lock voting at time up</span>
+        <span class="toggle__note">Votes stop at 00:00 until you reset the timer</span>
+      </span>
+      <button
+        class="switch"
+        type="button"
+        role="switch"
+        aria-label="Lock voting at time up"
+        [attr.aria-checked]="room().lockOnTimeUp"
+        (click)="lockToggle.emit()"
+      ></button>
+    </div>
+  </section>
+</app-sheet>

@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { WidthPercentDirective } from '@shared/directives/width-percent.directive';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { FEATURES, SMART_VOTING } from '../../models/landing-content.constants';
 
-/** "Features": smart voting on the dark table colour, then one card per feature. */
+/**
+ * "Features": one wide smart-voting panel with an example result (its vote bars and figures), then
+ * the other features as plain rows.
+ */
 @Component({
   selector: 'app-feature-grid',
-  imports: [IconComponent],
+  imports: [IconComponent, WidthPercentDirective],
   templateUrl: './feature-grid.component.html',
   styleUrl: './feature-grid.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

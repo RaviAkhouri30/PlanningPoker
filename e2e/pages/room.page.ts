@@ -1,7 +1,10 @@
 import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 
-/** The planning room: stories, the table, the deck, results and the invite dialog. */
+/**
+ * The planning room: the header and its menu, the table, your controls (the cards or the round
+ * tools), the rail of stories and people, the settings sheet and the dialogs.
+ */
 export class RoomPage extends BasePage {
   public readonly storyTitle: Locator;
   public readonly storyDialog: Locator;
@@ -9,16 +12,17 @@ export class RoomPage extends BasePage {
   public readonly addStoryButton: Locator;
   public readonly addAnotherButton: Locator;
   public readonly closeStoryDialogButton: Locator;
-  public readonly storiesTable: Locator;
-  public readonly headerAddStoryButton: Locator;
+  public readonly rail: Locator;
+  public readonly railAddStoryButton: Locator;
   public readonly tableAddStoryButton: Locator;
-  public readonly deckDisclosure: Locator;
+  public readonly moreButton: Locator;
+  public readonly settingsButton: Locator;
+  public readonly settings: Locator;
   public readonly tour: Locator;
-  public readonly tourButton: Locator;
   public readonly revealButton: Locator;
   public readonly results: Locator;
   public readonly inviteButton: Locator;
-  public readonly myRoomsLink: Locator;
+  public readonly inviteChair: Locator;
   public readonly inviteDialog: Locator;
   public readonly votingSwitch: Locator;
   public readonly downloadCsvButton: Locator;
@@ -30,12 +34,13 @@ export class RoomPage extends BasePage {
   public readonly countdownValue: Locator;
   public readonly lockSwitch: Locator;
   public readonly autoStartSwitch: Locator;
+  public readonly changeAfterFlipSwitch: Locator;
   public readonly startVotingButton: Locator;
   public readonly stopVotingButton: Locator;
   public readonly editDialog: Locator;
   public readonly deleteDialog: Locator;
-  public readonly customEstimateField: Locator;
-  public readonly setEstimateButton: Locator;
+  public readonly otherValueField: Locator;
+  public readonly settleAcceptButton: Locator;
   protected readonly path: string;
 
   /** @param roomPath The room's path, e.g. `/r/sprint-42-x7k2ab`. */
@@ -45,40 +50,46 @@ export class RoomPage extends BasePage {
     this.storyTitle = page.locator('#story-title');
     this.storyDialog = page.getByRole('dialog', { name: 'Add a story' });
     this.newStoryField = this.storyDialog.getByLabel('Story', { exact: true });
-    // Scoped: the header has an "Add story" button too, which opens this dialog.
+    // Scoped: the rail and the header's menu have an "Add story" too, which open this dialog.
     this.addStoryButton = this.storyDialog.getByRole('button', { name: 'Add story' });
     this.addAnotherButton = this.storyDialog.getByRole('button', { name: 'Add another' });
     // The red button in the actions row; the corner "×" is labelled "Close" too.
     this.closeStoryDialogButton = this.storyDialog
       .getByRole('button', { name: 'Close', exact: true })
       .last();
-    this.storiesTable = page.getByRole('region', { name: /^Stories/ });
-    this.headerAddStoryButton = page.getByRole('banner').getByRole('button', { name: 'Add story' });
+    this.rail = page.getByRole('complementary', { name: 'Stories and people' });
+    this.railAddStoryButton = this.rail.getByRole('button', { name: 'Add story', exact: true });
     this.tableAddStoryButton = page.getByRole('button', { name: 'Add a story' });
-    this.deckDisclosure = page.getByText('Card deck');
+    this.moreButton = page.getByRole('banner').getByRole('button', { name: 'More' });
+    this.settingsButton = page.getByRole('banner').getByRole('button', { name: 'Room settings' });
+    this.settings = page.getByRole('dialog', { name: 'Room settings' });
     this.tour = page.getByRole('dialog', { name: /./ }).filter({ hasText: /Step \d+ of \d+/ });
-    this.tourButton = page.getByRole('button', { name: 'Take the room tour' });
     this.revealButton = page.getByRole('button', { name: 'Reveal cards' });
     this.results = page.getByRole('region', { name: 'Results' });
     this.inviteButton = page.getByRole('banner').getByRole('button', { name: /Invite/ });
+    this.inviteChair = page.getByRole('button', { name: 'Invite a teammate' }).first();
     this.inviteDialog = page.getByRole('dialog', { name: 'Invite your team' });
-    this.myRoomsLink = page.getByRole('banner').getByRole('link', { name: 'My rooms' });
-    this.votingSwitch = page.getByRole('switch', { name: 'I vote too' });
+    this.votingSwitch = this.settings.getByRole('switch', { name: 'I vote too' });
     this.downloadCsvButton = page.getByRole('button', { name: 'Download the stories as CSV' });
     this.timer = page.getByRole('timer', { name: 'Time left' });
     this.toast = page.locator('.toast-region');
     this.resetTimerButton = page.getByRole('button', { name: 'Reset timer' });
-    this.longerButton = page.getByRole('button', { name: '30 seconds longer' });
-    this.shorterButton = page.getByRole('button', { name: '30 seconds shorter' });
-    this.countdownValue = page.getByRole('group', { name: 'Countdown' });
-    this.lockSwitch = page.getByRole('switch', { name: 'Lock voting at time up' });
-    this.autoStartSwitch = page.getByRole('switch', { name: 'Auto-start next story' });
+    this.longerButton = this.settings.getByRole('button', { name: '30 seconds longer' });
+    this.shorterButton = this.settings.getByRole('button', { name: '30 seconds shorter' });
+    this.countdownValue = this.settings.getByRole('group', { name: 'Time per round' });
+    this.lockSwitch = this.settings.getByRole('switch', { name: 'Lock voting at time up' });
+    this.autoStartSwitch = this.settings.getByRole('switch', {
+      name: 'Start the next story by itself',
+    });
+    this.changeAfterFlipSwitch = this.settings.getByRole('switch', {
+      name: 'Allow changing votes after the flip',
+    });
     this.startVotingButton = page.getByRole('button', { name: 'Start voting' });
     this.stopVotingButton = page.getByRole('button', { name: 'Stop voting' });
     this.editDialog = page.getByRole('dialog', { name: 'Edit story' });
     this.deleteDialog = page.getByRole('alertdialog', { name: /^Delete / });
-    this.customEstimateField = this.results.getByLabel('Or settle on another value');
-    this.setEstimateButton = this.results.getByRole('button', { name: 'Set estimate' });
+    this.otherValueField = this.results.getByLabel('Other value');
+    this.settleAcceptButton = this.results.getByRole('button', { name: /^Accept/ });
   }
 
   /** Closes the guided tour, which opens for the moderator on the first visit. */
@@ -87,12 +98,35 @@ export class RoomPage extends BasePage {
     await this.tour.waitFor({ state: 'hidden' });
   }
 
-  /** Adds a story through the header's "Add story" dialog, e.g. `PAY-214 Save cards`. */
+  /** Adds a story through the rail's "Add story" dialog, e.g. `PAY-214 Save cards`. */
   public async addStory(text: string): Promise<void> {
-    await this.headerAddStoryButton.click();
+    await this.railAddStoryButton.click();
     await this.newStoryField.fill(text);
     await this.addStoryButton.click();
     await this.storyDialog.waitFor({ state: 'hidden' });
+  }
+
+  /** Picks `item` (e.g. "My rooms", "Take the tour", "Dark") from the header's ⋯ menu. */
+  public async pickFromMenu(item: string): Promise<void> {
+    await this.moreButton.click();
+    await this.page
+      .getByRole('menu', { name: 'More' })
+      .getByRole(/^(Dark|Light|System)$/.test(item) ? 'menuitemradio' : 'menuitem', {
+        name: item,
+      })
+      .click();
+  }
+
+  /** Opens the Room settings sheet. */
+  public async openSettings(): Promise<void> {
+    await this.settingsButton.click();
+    await this.settings.waitFor();
+  }
+
+  /** Closes the Room settings sheet. */
+  public async closeSettings(): Promise<void> {
+    await this.settings.getByRole('button', { name: 'Close' }).click();
+    await this.settings.waitFor({ state: 'hidden' });
   }
 
   /** "Start voting" on the story up next, and waits for the round to open. */
@@ -101,21 +135,25 @@ export class RoomPage extends BasePage {
     await this.stopVotingButton.waitFor();
   }
 
-  /** The stories table's row for the story titled `title`. */
-  public storyRow(title: string): Locator {
-    // A string name matches part of the row's text: the key, status and estimate are in it too.
-    // The story's status menu is a row of its own (a group of buttons), so it is left out.
-    return this.storiesTable
-      .getByRole('row', { name: title })
-      .filter({ hasNot: this.page.getByRole('group') });
+  /** Shows the rail's stories filtered by `filter`: "To do", "Done" or "All". */
+  public async showStories(filter: string): Promise<void> {
+    // A plain name matches part of the tab's: "Done" finds "Done 2" (the count follows).
+    await this.rail.getByRole('tab', { name: filter }).click();
   }
 
-  /** Sets a story's status from its ⋮ menu. */
-  public async setStatus(title: string, status: string): Promise<void> {
-    await this.storiesTable.getByRole('button', { name: `Change status: ${title}` }).click();
-    await this.storiesTable
-      .getByRole('group', { name: `Status of ${title}` })
-      .getByRole('button', { name: status, exact: true })
+  /** The rail's row for the story titled `title`. */
+  public storyRow(title: string): Locator {
+    return this.rail.getByRole('listitem').filter({ hasText: title });
+  }
+
+  /** Picks `item` (e.g. "Edit story", "Blocked") from a story's ⋮ menu. */
+  public async storyAction(title: string, item: string): Promise<void> {
+    await this.rail.getByRole('button', { name: `Story actions: ${title}` }).click();
+    const menu = this.page.getByRole('menu', { name: `Story actions: ${title}` });
+    // Actions are menu items; the statuses are a group of radio items.
+    await menu
+      .getByRole('menuitem', { name: item, exact: true })
+      .or(menu.getByRole('menuitemradio', { name: item, exact: true }))
       .click();
   }
 

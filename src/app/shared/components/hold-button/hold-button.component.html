@@ -1,0 +1,23 @@
+<button
+  class="btn hold"
+  type="button"
+  [class.hold--on]="holding()"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="release()"
+  (pointerleave)="release()"
+  (pointercancel)="release()"
+  (keydown)="onKeyDown($event)"
+  (keyup)="onKeyUp($event)"
+  (blur)="release()"
+  (click)="onClick()"
+  (contextmenu)="$event.preventDefault()"
+>
+  <!-- Every text in one cell, the others hidden, so the button keeps its width as they change. -->
+  <span class="hold__label">
+    @for (option of texts(); track $index) {
+      <span class="hold__text" [class.hold__text--shown]="option === text()">{{ option }}</span>
+    }
+  </span>
+  <!-- The same words in white on red, uncovered from the start edge as the hold goes on. -->
+  <span class="hold__fill" aria-hidden="true">{{ text() }}</span>
+</button>

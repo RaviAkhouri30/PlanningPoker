@@ -43,11 +43,15 @@ import { isRefused } from '@shared/utils/store-error.util';
 import { RoomsService } from '@shared/services/rooms.service';
 import { ToastService } from '@shared/services/toast.service';
 import { type IRoomState, LOADING_ROOM, NO_VOTES, RoomStatus } from '../models/i-room-state';
+import { SeatSlot } from '../models/i-seat-view';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { RoomView } from '../models/room-view.builder';
+import { seatRows } from '../models/seat-layout';
+import { waitingText } from '../models/waiting-text';
 import { StoriesService } from '../services/stories.service';
 import { type RoundVotes, VotesService } from '../services/votes.service';
 import { JoinNotices } from './join-notices';
+import { VoteChangeNotices } from './vote-change-notices';
 import { RoomCommands } from './room-commands';
 import { RoomTour } from './room-tour';
 import { RoundCountdown } from './round-countdown';
@@ -77,6 +81,11 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   /** The page's state, never undefined. */
   public readonly view = computed(() => this.data() ?? LOADING_ROOM);
 
+  /** The room's name as this browser saved it, for the loading skeleton; `null` for a new room. */
+  public readonly savedName = computed(
+    () => this.myRooms.rooms().find((room) => room.id === this.roomId)?.name ?? null,
+  );
+
   /** The server's time, ticking once a second for the timer and presence. */
   public readonly now = signal(inject(CLOCK).now());
 
@@ -88,19 +97,35 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   );
   public readonly activeStory = computed(() => RoomView.activeStory(this.view()));
   public readonly seats = computed(() => RoomView.seats(this.view(), this.now()));
-  public readonly tableSeats = computed(() => this.seats().filter((seat) => seat.isPlayer));
+  /** Who sits at the table: the players, and the moderator as host when they don't vote. */
+  public readonly tableSeats = computed(() =>
+    this.seats().filter((seat) => seat.isPlayer || seat.isHost),
+  );
+  /** The table's two rows of seats. */
+  public readonly seatRows = computed(() => seatRows(this.tableSeats()));
+  /** What the middle of the table shows. */
+  public readonly tablePhase = computed(() => RoomView.phase(this.view()));
+  /** "Waiting for Sam and Jonah": the players who haven't voted yet. */
+  public readonly waitingFor = computed(() =>
+    waitingText(
+      this.tableSeats()
+        .filter((seat) => seat.isPlayer && seat.slot === SeatSlot.Thinking)
+        .map((seat) => seat.shortName),
+    ),
+  );
   public readonly stats = computed(() => RoomView.stats(this.view()));
   public readonly votedCount = computed(() => RoomView.votedCount(this.view()));
   public readonly playerCount = computed(() => RoomView.players(this.view()).length);
   public readonly onlineCount = computed(() => RoomView.onlineCount(this.view(), this.now()));
   /** The round countdown: its label, phase, toasts and the lock at zero. */
   public readonly countdown: RoundCountdown = new RoundCountdown(this);
+  /** Cards can be played: the round is open and the timer allows it, or a change after the flip. */
   public readonly canVote = computed(
     () =>
       (this.me()?.isPlayer ?? false) &&
       this.activeStory() !== null &&
-      this.view().room?.revealed === false &&
-      !this.countdown.locked(),
+      (RoomView.changingAfterFlip(this.view()) ||
+        (this.view().room?.revealed === false && !this.countdown.locked())),
   );
 
   /** Every write the page offers, bound to this view model's state. */
@@ -126,6 +151,7 @@ export class RoomViewModel extends ViewModel<IRoomState> {
   private readonly actions = new Subject<IRoomAction>();
   private readonly changes = new Subject<IRoomState>();
   private readonly joins = new JoinNotices();
+  private readonly voteChanges = new VoteChangeNotices();
   private readonly myRooms = inject(MyRoomsService);
   /** My rooms is updated once per visit, not on every change in the room. */
   private remembered = false;
@@ -242,6 +268,7 @@ export class RoomViewModel extends ViewModel<IRoomState> {
     this.patch({ ...change, room, status: room === null ? RoomStatus.Missing : RoomStatus.Ready });
     this.tour.offer();
     this.joins.see(change.people ?? [], this.view().uid);
+    this.voteChanges.see(room, this.view().roundVotes, this.view().people, this.view().uid);
     this.remember(room, this.me());
     this.changes.next(this.view());
   }

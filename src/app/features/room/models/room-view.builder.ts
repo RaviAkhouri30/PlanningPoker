@@ -9,6 +9,8 @@ import { firstNameOf } from '@shared/utils/display.util';
 import { type IRoomState, StoryTab } from './i-room-state';
 import { type ISeatView, SeatSlot } from './i-seat-view';
 import { FLIP_STAGGER_MS, ROOM_MESSAGES } from './room-messages.constants';
+import { TablePhase } from './table-phase.enum';
+import { toneOf } from './vote-piles';
 
 /** Pure derivations of the room page's view from its state; the view model only wires them. */
 export const RoomView = {
@@ -35,11 +37,14 @@ export const RoomView = {
       return [];
     }
     const hasStory = RoomView.activeStory(state) !== null;
+    const stats = RoomView.stats(state);
     const ordered = [
       ...RoomView.players(state),
       ...state.people.filter((person) => !person.isPlayer),
     ];
-    return ordered.map((person, index) => seatOf(person, { state, room, hasStory, now, index }));
+    return ordered.map((person, index) =>
+      seatOf(person, { state, room, stats, hasStory, now, index }),
+    );
   },
 
   /** @returns The smart-voting stats once the round is revealed, else `null`. */
@@ -55,6 +60,33 @@ export const RoomView = {
         : [{ voterName: firstNameOf(person.displayName), isMine: person.uid === state.uid, card }];
     });
     return new VotingStats(room.deck, ballots);
+  },
+
+  /** @returns What the middle of the table shows. */
+  phase(state: IRoomState): TablePhase {
+    if (state.room?.revealed === true) {
+      return TablePhase.Revealed;
+    }
+    if (RoomView.players(state).length === 0) {
+      return TablePhase.Empty;
+    }
+    return RoomView.activeStory(state) === null ? TablePhase.Idle : TablePhase.Voting;
+  },
+
+  /**
+   * @returns Whether this person may still change their card after the flip: the room allows it,
+   *   the cards are up with the story still on the table, and they voted before the flip (the
+   *   rules refuse a first vote after it, ADR-0020).
+   */
+  changingAfterFlip(state: IRoomState): boolean {
+    const room = state.room;
+    return (
+      room !== null &&
+      room.revealed &&
+      room.changeAfterFlip &&
+      room.activeStoryId !== null &&
+      state.myCard !== null
+    );
   },
 
   /** @returns How many players have voted in the current round. */
@@ -118,6 +150,7 @@ export const RoomView = {
 interface ISeatContext {
   readonly state: IRoomState;
   readonly room: Room;
+  readonly stats: VotingStats | null;
   readonly hasStory: boolean;
   readonly now: number;
   readonly index: number;
@@ -131,6 +164,7 @@ function seatOf(person: Participant, context: ISeatContext): ISeatView {
   return {
     uid: person.uid,
     shortName: isMe ? SELF_NAME : firstNameOf(person.displayName),
+    seatName: isMe ? `${firstNameOf(person.displayName)} (you)` : firstNameOf(person.displayName),
     fullName: isMe ? `${person.displayName} (you)` : person.displayName,
     colour: person.colourIndex,
     avatar: person.avatar,
@@ -141,6 +175,9 @@ function seatOf(person: Participant, context: ISeatContext): ISeatView {
     slot: slotOf(voted, room.revealed, context.hasStory),
     card,
     band: room.deck.bandOf(card),
+    tone: toneOf(context.stats, card),
+    isHost: room.isModeratedBy(person.uid) && !person.isPlayer,
+    ownCard: isMe && voted && !room.revealed ? state.myCard : null,
     status: statusOf(person, { voted, card, revealed: room.revealed, hasStory: context.hasStory }),
     flipDelay: context.index * FLIP_STAGGER_MS,
   };

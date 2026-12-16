@@ -103,6 +103,7 @@ describe('ModerationService', () => {
     await run(moderation.setAutoReveal(room, false));
     await run(moderation.setSpectatorsByDefault(room, true));
     await run(moderation.setAutoStartNext(room, true));
+    await run(moderation.setChangeAfterFlip(room, true));
     await run(moderation.resetTimer(room));
 
     await expect(stored('rooms/room-aaaaaaaaaaaa')).resolves.toMatchObject({
@@ -111,6 +112,7 @@ describe('ModerationService', () => {
       autoReveal: false,
       spectatorsByDefault: true,
       autoStartNext: true,
+      changeAfterFlip: true,
       roundStartedAt: TEST_NOW,
     });
   });

@@ -1,16 +1,22 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AvatarComponent } from '@shared/components/avatar/avatar.component';
-import { DelayDirective } from '@shared/directives/delay.directive';
-import { FAN, STAGE_BOTTOM, STAGE_TOP } from '../../models/hero-stage.constants';
+import {
+  STAGE_BOTTOM,
+  STAGE_FIGURES_END,
+  STAGE_FIGURES_START,
+  STAGE_PILES,
+  STAGE_TOP,
+} from '../../models/hero-stage.constants';
 import { HeroFloatsComponent } from '../hero-floats/hero-floats.component';
+import { HeroSeatComponent } from '../hero-seat/hero-seat.component';
 
 /**
- * The hero's decorative table: six cards flip on a loop and a hand of cards bobs below, with
- * floating notes around it (`app-hero-floats`).
+ * The hero's demo: the room's own white table on a loop. The cards wait face down, turn over one
+ * after another, then the mat shows the piles, the figures and who to hear from first. Without
+ * motion it shows that result and stays still. Decorative, so hidden from screen readers.
  */
 @Component({
   selector: 'app-hero-stage',
-  imports: [AvatarComponent, DelayDirective, HeroFloatsComponent],
+  imports: [HeroSeatComponent, HeroFloatsComponent],
   templateUrl: './hero-stage.component.html',
   styleUrl: './hero-stage.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,5 +25,7 @@ import { HeroFloatsComponent } from '../hero-floats/hero-floats.component';
 export class HeroStageComponent {
   protected readonly top = STAGE_TOP;
   protected readonly bottom = STAGE_BOTTOM;
-  protected readonly fan = FAN;
+  protected readonly piles = STAGE_PILES;
+  protected readonly figuresStart = STAGE_FIGURES_START;
+  protected readonly figuresEnd = STAGE_FIGURES_END;
 }
