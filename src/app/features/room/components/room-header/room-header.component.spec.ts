@@ -102,6 +102,15 @@ describe('RoomHeaderComponent', () => {
     expect(cycle).toHaveBeenCalledOnce();
   });
 
+  it('should switch the theme from the menu, which a phone uses instead of the button', async () => {
+    render();
+    const cycle = vi.spyOn(TestBed.inject(ThemeService), 'cycle');
+
+    await pick('Theme: System');
+
+    expect(cycle).toHaveBeenCalledOnce();
+  });
+
   it('should hide Room settings and Add story from someone who does not moderate', async () => {
     render(false);
 

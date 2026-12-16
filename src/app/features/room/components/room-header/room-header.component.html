@@ -1,15 +1,18 @@
 <header class="bar">
   <app-logo class="bar__logo" [markOnPhone]="true" />
   <span class="bar__rule" aria-hidden="true"></span>
-  <span class="bar__name">{{ room().name }}</span>
-  <button
-    class="bar__code"
-    type="button"
-    [attr.aria-label]="'Room code ' + room().code + '. Copy the link'"
-    (click)="copyLink.emit()"
-  >
-    {{ room().code }}<app-icon [name]="icons.Copy" [size]="14" />
-  </button>
+  <!-- Side by side on wide screens; on a phone the code goes under the name, so it stays in view. -->
+  <span class="bar__room">
+    <span class="bar__name" [attr.title]="room().name">{{ room().name }}</span>
+    <button
+      class="bar__code"
+      type="button"
+      [attr.aria-label]="'Room code ' + room().code + '. Copy the link'"
+      (click)="copyLink.emit()"
+    >
+      {{ room().code }}<app-icon [name]="icons.Copy" [size]="14" />
+    </button>
+  </span>
   <span class="bar__spacer"></span>
   <span class="presence" [attr.aria-label]="online().length + ' here'" role="img">
     @for (seat of faces(); track seat.uid) {

@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { SettleBurstComponent } from './settle-burst.component';
 
 describe('SettleBurstComponent', () => {
-  function render(): HTMLElement {
+  function render(estimate = '5'): HTMLElement {
     const fixture = TestBed.createComponent(SettleBurstComponent);
-    fixture.componentRef.setInput('estimate', '5');
+    fixture.componentRef.setInput('estimate', estimate);
     fixture.componentRef.setInput('title', 'Save cards for later');
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -23,5 +23,15 @@ describe('SettleBurstComponent', () => {
 
     expect(card?.getAttribute('aria-hidden')).toBe('true');
     expect(card?.querySelectorAll('app-sparkles .spark')).toHaveLength(24);
+  });
+
+  it.each([
+    ['13', 'short'],
+    ['12345', 'medium'],
+    ['12345678', 'long'],
+  ])('should size the card for %s as %s so it never overflows', (estimate, size) => {
+    const card = render(estimate).querySelector('.burst__card');
+
+    expect(card?.getAttribute('data-size')).toBe(size);
   });
 });

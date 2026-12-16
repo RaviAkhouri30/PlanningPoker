@@ -292,7 +292,10 @@ service cloud.firestore {
           // the moderator may also set by hand.
           && data.status in ['pending', 'done', 'skipped', 'needs-info', 'blocked', 'deferred',
             'split', 'dropped']
-          && (data.estimate == null || isText(data.estimate, 1, 8))
+          // Free text (a card, 'XL', '?') but never a negative number: no leading minus, ASCII or
+          // U+2212, as TextValidators.notNegative checks on the client.
+          && (data.estimate == null
+            || (isText(data.estimate, 1, 8) && !data.estimate.matches('^\\s*[-−].*$')))
           && data.rounds is int && data.rounds >= 0;
       }
 

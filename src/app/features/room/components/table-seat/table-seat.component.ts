@@ -4,6 +4,9 @@ import { CardTone } from '../../models/card-tone.enum';
 import { type ISeatView, SeatSlot } from '../../models/i-seat-view';
 import { SeatCardComponent } from '../seat-card/seat-card.component';
 
+/** The host's line under their seat, and the role a screen reader hears. */
+const HOSTING = 'Hosting';
+
 /** What the line under a seat's name says, and how it's coloured. */
 interface ISeatState {
   readonly text: string;
@@ -38,10 +41,18 @@ export class TableSeatComponent {
   public readonly bottom = input(false);
 
   protected readonly voted = SeatSlot.Card;
+  /**
+   * What a screen reader hears after the name, e.g. "Hosting, Watching". The visible state line is
+   * hidden from them (it repeats or shortens this), so the host's role is said here.
+   */
+  protected readonly spoken = computed(() => {
+    const seat = this.seat();
+    return seat.isHost ? `${HOSTING}, ${seat.status}` : seat.status;
+  });
   protected readonly state = computed((): ISeatState => {
     const seat = this.seat();
     if (seat.isHost) {
-      return { text: 'Hosting', tone: 'host' };
+      return { text: HOSTING, tone: 'host' };
     }
     if (this.revealed()) {
       return outlierState(seat.tone);

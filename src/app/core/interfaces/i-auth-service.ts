@@ -41,4 +41,11 @@ export abstract class IAuthService {
    * @returns The person, once; completes.
    */
   public abstract signInAsGuest(displayName: string): Observable<IAuthUser>;
+
+  /**
+   * Gets sign-in ready ahead of time (loads the SDK and starts its checks), so a sign-in soon
+   * after is quicker. Optional to wait for: it completes either way and never errors.
+   * @returns Completes once ready, or once getting ready failed.
+   */
+  public abstract prepare(): Observable<void>;
 }

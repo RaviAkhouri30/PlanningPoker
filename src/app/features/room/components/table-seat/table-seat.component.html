@@ -11,7 +11,7 @@
 <span class="seat__state" aria-hidden="true" [attr.data-tone]="state().tone">{{
   state().text || '&nbsp;'
 }}</span>
-<span class="visually-hidden">: {{ seat().status }}</span>
+<span class="visually-hidden">, {{ spoken() }}</span>
 @if (seat().isHost) {
   <span class="seat__puck" aria-hidden="true"><i></i></span>
 } @else {

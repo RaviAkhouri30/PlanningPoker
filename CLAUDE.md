@@ -101,7 +101,7 @@ serves as the DI token. A **factory** (`core/factories`) picks the adapter from
 | Port                | Adapters                                         | Contract                                                                |
 | ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
 | `IRealtimeStore`    | `FirebaseRealtimeStore`, `FakeRealtimeStore`     | `watchDocument`, `watchCollection(path, orderBy?)` (live), `commit(writes)` (one atomic batch) |
-| `IAuthService`      | `FirebaseAuthService`, `FakeAuthService`         | `user$` (waits for the saved session), `signInAsGuest(name)`            |
+| `IAuthService`      | `FirebaseAuthService`, `FakeAuthService`         | `user$` (waits for the saved session), `signInAsGuest(name)`, `prepare()` (warm-up, never errors) |
 | `IClipboardService` | `BrowserClipboardService`, `FakeClipboardService`| `copy(text)`                                                            |
 | `IPreferenceStore`  | `BrowserPreferenceStore`, `FakePreferenceStore`  | `read(key)`, `write(key, value)`: per-browser settings, never throw     |
 | `IFileSaver`        | `BrowserFileSaver`, `FakeFileSaver`              | `save(file)`: hands a generated file (a CSV backup) to the browser      |

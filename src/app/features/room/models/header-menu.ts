@@ -1,5 +1,7 @@
+import { THEME_LABELS } from '@shared/constants/theme.constants';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { MenuEntryKind } from '@shared/enums/menu-entry-kind.enum';
+import { ThemeMode } from '@shared/enums/theme-mode.enum';
 import { type MenuEntry } from '@shared/interfaces/i-menu-entry';
 
 /** The header menu's commands. */
@@ -7,6 +9,7 @@ export enum HeaderMenuAction {
   AddStory = 'add-story',
   MyRooms = 'my-rooms',
   Tour = 'tour',
+  Theme = 'theme',
 }
 
 const ACTIONS: ReadonlyMap<string, HeaderMenuAction> = new Map(
@@ -32,13 +35,27 @@ const TOUR: MenuEntry = {
   icon: IconName.Help,
 };
 
+/** The theme's icon in the menu, as on the header's theme button. */
+const THEME_ICONS: ReadonlyMap<ThemeMode, IconName> = new Map([
+  [ThemeMode.System, IconName.Monitor],
+  [ThemeMode.Light, IconName.Sun],
+  [ThemeMode.Dark, IconName.Moon],
+]);
+
 /**
  * @param canAddStory Whether to offer Add story (the moderator only).
- * @returns The header's "⋯" menu: Add story, My rooms, Take the tour. The theme has its own
- * button beside it.
+ * @param theme The theme now, which the last entry names and steps on from.
+ * @returns The header's "⋯" menu: Add story, My rooms, Take the tour, and the theme. Wide screens
+ * also have a theme button; a phone hides it to keep room for the room's name and code.
  */
-export function headerMenu(canAddStory: boolean): readonly MenuEntry[] {
-  return [...(canAddStory ? [ADD_STORY] : []), MY_ROOMS, TOUR];
+export function headerMenu(canAddStory: boolean, theme: ThemeMode): readonly MenuEntry[] {
+  const themeEntry: MenuEntry = {
+    kind: MenuEntryKind.Action,
+    id: HeaderMenuAction.Theme,
+    label: `Theme: ${THEME_LABELS.get(theme) ?? ''}`,
+    icon: THEME_ICONS.get(theme) ?? IconName.Monitor,
+  };
+  return [...(canAddStory ? [ADD_STORY] : []), MY_ROOMS, TOUR, themeEntry];
 }
 
 /** @returns The command a menu id names, or `null`. */

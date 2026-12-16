@@ -10,6 +10,7 @@ flowchart TB
   app --> terms["/terms TermsPage"]
   app --> privacy["/privacy PrivacyPage"]
   terms & privacy --> ltoc["legal-toc: sticky contents (desktop)"]
+  app --> nf["any other address: NotFoundPage (noindex; the server answers 404)"]
   app --> mine["/rooms MyRoomsPage (returningGuestGuard on /)"]
   mine --> bdn["browser-data-notice: one line + Back up all as CSV"] & srl["saved-room-list: cards, Open + ⋮ app-menu (CSV, Forget), Start a new room"]
   srl -. "Forget: asks first" .-> frd["forget-room-dialog: delete for everyone, or leave"]

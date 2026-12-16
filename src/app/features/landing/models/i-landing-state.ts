@@ -6,6 +6,8 @@ export interface ILandingState {
   readonly creating: boolean;
   /** How far creating has got, while `creating`. */
   readonly createStep: CreateStep;
+  /** Why the last try to create a room failed, shown by the button until the next try, or `null`. */
+  readonly createError: string | null;
   /** A code is being looked up. */
   readonly joining: boolean;
   /** Why the code can't be used, or `null`. */
@@ -16,6 +18,7 @@ export interface ILandingState {
 export const IDLE_LANDING: ILandingState = {
   creating: false,
   createStep: CreateStep.SignIn,
+  createError: null,
   joining: false,
   codeError: null,
 };

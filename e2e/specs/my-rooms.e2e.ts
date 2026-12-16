@@ -144,7 +144,9 @@ test.describe('Room limits', () => {
     await landing.termsBox.check();
     await landing.createButton.click();
 
-    await expect(page.locator('.toast-region')).toContainText('Wait half a minute');
+    // The reason stays by the button, which now offers to try again.
+    await expect(landing.createError).toContainText('Wait half a minute');
+    await expect(landing.retryButton).toBeVisible();
     await expect(page).not.toHaveURL(/\/r\//);
   });
 });

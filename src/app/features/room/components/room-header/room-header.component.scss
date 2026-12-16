@@ -21,6 +21,11 @@
     background: t.color('line-strong');
   }
 
+  // Only groups the name and the code for the phone layout below: wide screens lay them out as before.
+  &__room {
+    display: contents;
+  }
+
   &__name {
     min-width: 0;
     overflow: hidden;
@@ -146,7 +151,8 @@
   }
 }
 
-// A phone: about 90 px are left for the room name beside the timer and three 40 px buttons.
+// A phone: about 90 px are left for the room name (with the code under it) beside the timer and
+// the buttons.
 @media (max-width: t.$phone-below) {
   // Seven controls share 358 px with the room's name: the gaps tighten and the timer drops its ring
   // (the digits and their warning colours stay), so the name keeps a few letters more.
@@ -154,15 +160,39 @@
     gap: 4px;
     padding: 0 t.$gutter-mobile;
 
+    // The theme moves into the ⋯ menu, so the room's name and code get its room.
     &__rule,
-    &__code,
-    &__spacer {
+    &__spacer,
+    &__theme {
       display: none;
     }
 
-    &__name {
+    // The name over the code: the name keeps the row's width, and the code stays one tap away.
+    &__room {
+      display: flex;
       flex: 1;
-      font-size: 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    &__name {
+      max-width: 100%;
+      font-size: 15px;
+    }
+
+    &__code {
+      height: 20px;
+      padding: 0 5px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+
+      // The chip itself says "copy": the icon would cost the name its last letters.
+      app-icon {
+        display: none;
+      }
     }
 
     &__timer {
@@ -192,5 +222,17 @@
 
   .presence {
     display: none;
+  }
+}
+
+// The narrowest phones (320 px): a tighter timer, so the room code still shows in full.
+@media (max-width: 359px) {
+  .bar__timer {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+
+  .bar__code {
+    letter-spacing: 0;
   }
 }

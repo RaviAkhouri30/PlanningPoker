@@ -18,4 +18,17 @@ describe('TextValidators', () => {
     expect(max3(new FormControl('abcd'))).toEqual({ tooLong: { max: 3 } });
     expect(max3(new FormControl(null))).toBeNull();
   });
+
+  it.each([
+    ['-1', { negative: true }],
+    ['  -9999999', { negative: true }],
+    ['\u22125', { negative: true }],
+    ['0', null],
+    ['13', null],
+    ['XL', null],
+    ['?', null],
+    [null, null],
+  ])('should judge %o as %o for notNegative', (value, result) => {
+    expect(TextValidators.notNegative(new FormControl(value))).toEqual(result);
+  });
 });

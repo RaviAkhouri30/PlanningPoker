@@ -12,6 +12,10 @@ export class LandingPage extends BasePage {
   public readonly termsBox: Locator;
   /** The toast region: a missed terms box is announced there too. */
   public readonly toast: Locator;
+  /** Why the last try to create a room failed, shown by the hero's button. */
+  public readonly createError: Locator;
+  /** The hero's button after a failed try. */
+  public readonly retryButton: Locator;
   protected readonly path = '/';
 
   public constructor(page: Page) {
@@ -24,6 +28,8 @@ export class LandingPage extends BasePage {
     this.facilitateBox = page.getByRole('checkbox', { name: /facilitating/ });
     this.termsBox = page.getByRole('checkbox', { name: /accept the Terms/ }).first();
     this.toast = page.locator('.toast-region');
+    this.createError = page.locator('#start').getByRole('alert');
+    this.retryButton = page.locator('#start').getByRole('button', { name: 'Try again' });
   }
 
   /** Creates a room as `name` and waits for the room page; `facilitate` skips voting. */

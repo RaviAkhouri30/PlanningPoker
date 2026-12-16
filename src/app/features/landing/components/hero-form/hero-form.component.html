@@ -74,9 +74,14 @@
       [roomName]="forms().create.controls.roomName.value"
     />
   } @else {
+    @if (state().createError; as error) {
+      <p class="field-error panel__create-error" role="alert">
+        <app-icon [name]="alertIcon" [size]="16" />{{ error }}
+      </p>
+    }
     <div class="panel__row panel__row--center">
       <button class="btn btn--primary btn--lg panel__cta" type="submit">
-        {{ createLabel() }}
+        <span class="panel__cta-text">{{ createLabel() }}</span>
         <app-icon [name]="arrowIcon" />
       </button>
       <span class="panel__link">

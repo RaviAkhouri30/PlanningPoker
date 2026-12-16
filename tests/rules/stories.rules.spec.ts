@@ -117,6 +117,16 @@ describe('firestore.rules · stories and rounds', () => {
     await expect(updateDoc(ref(maya), { status: 'blocked' })).rejects.toMatchObject(DENIED);
   });
 
+  it('should refuse a negative estimate, with either minus sign, and keep free-text ones', async () => {
+    const ref = doc(mod, STORE_PATHS.story(ROOM, 's1'));
+    for (const estimate of ['-5', '\u22125', ' -1']) {
+      await expect(updateDoc(ref, { status: 'done', estimate })).rejects.toMatchObject(DENIED);
+    }
+    for (const estimate of ['0', '13', 'XL', '?']) {
+      await expect(updateDoc(ref, { status: 'done', estimate })).resolves.not.toEqual(DENIED);
+    }
+  });
+
   it('should let the moderator edit and delete a story, ending its round, and no one else', async () => {
     const ref = (db: Firestore): ReturnType<typeof doc> => doc(db, STORE_PATHS.story(ROOM, 's1'));
     await expect(

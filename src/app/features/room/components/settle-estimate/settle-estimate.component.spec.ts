@@ -79,6 +79,16 @@ describe('SettleEstimateComponent', () => {
     expect(accepted).toEqual([]);
   });
 
+  it('should refuse a negative value and say why when one is typed', () => {
+    const { accepted, type, submit, element } = render();
+
+    type('-9999999');
+    submit();
+
+    expect(accepted).toEqual([]);
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('0 or more');
+  });
+
   it('should ask to vote again', () => {
     const { fixture, element } = render();
     let again = 0;

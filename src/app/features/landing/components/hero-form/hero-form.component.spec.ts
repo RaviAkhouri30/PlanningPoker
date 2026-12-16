@@ -67,6 +67,7 @@ describe('HeroFormComponent', () => {
     const { element } = render({
       creating: true,
       createStep: CreateStep.Setup,
+      createError: null,
       joining: true,
       codeError: 'No room has that code.',
     });
@@ -104,5 +105,14 @@ describe('HeroFormComponent', () => {
     element.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
 
     expect(forms.create.controls.facilitate.value).toBe(true);
+  });
+
+  it('should show why creating failed by the button when the last try failed', () => {
+    const { element } = render({ ...IDLE_LANDING, createError: 'Could not create the room.' });
+
+    expect(element.querySelector('.panel__create-error')?.getAttribute('role')).toBe('alert');
+    expect(element.querySelector('.panel__create-error')?.textContent).toContain(
+      'Could not create the room.',
+    );
   });
 });

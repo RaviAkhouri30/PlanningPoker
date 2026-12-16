@@ -272,4 +272,15 @@ describe('StoryCommands', () => {
     });
     expect(show).not.toHaveBeenCalled();
   });
+
+  it('should switch the list to To do when a story is added on the Done filter', async () => {
+    await start();
+    model.storyCommands.showTab(StoryTab.Done);
+
+    model.storyCommands.addStory({ text: 'PAY-300 Refunds', description: '' });
+
+    await vi.waitFor(() => {
+      expect(model.view().storyTab).toBe(StoryTab.Active);
+    });
+  });
 });

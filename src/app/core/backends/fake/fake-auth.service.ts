@@ -1,4 +1,4 @@
-import { BehaviorSubject, type Observable, defer, of, tap } from 'rxjs';
+import { BehaviorSubject, EMPTY, type Observable, defer, of, tap } from 'rxjs';
 import { IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
 
 /** The uid the fake signs every guest in with; e2e and specs refer to it. */
@@ -26,5 +26,10 @@ export class FakeAuthService extends IAuthService {
         this.user.next(user);
       }),
     );
+  }
+
+  public prepare(): Observable<void> {
+    // Nothing to load: the fake is ready at once.
+    return EMPTY;
   }
 }

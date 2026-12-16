@@ -10,6 +10,8 @@ export function createFailure(error: unknown): string {
       ? USAGE_MESSAGES.roomTooSoon
       : USAGE_MESSAGES.roomsToday;
   }
-  // Refused after passing the limits checked here: the daily pause, or a clock far off.
-  return isRefused(error) ? USAGE_MESSAGES.pausedShort : LANDING_MESSAGES.createFailed;
+  // Refused after passing the limits checked here. The store gives one answer for every refusal,
+  // so the message names the likely causes: App Check rejecting the browser (a low reCAPTCHA
+  // score behind a VPN or a blocker) or the daily pause.
+  return isRefused(error) ? LANDING_MESSAGES.createRefused : LANDING_MESSAGES.createFailed;
 }

@@ -7,7 +7,7 @@ import { ToastTone } from '@shared/enums/toast-tone.enum';
 import { type Room } from '@shared/models/room.model';
 import { type Story } from '@shared/models/story.model';
 import { ToastService } from '@shared/services/toast.service';
-import { type IRoomState, type StoryTab } from '../models/i-room-state';
+import { type IRoomState, StoryTab } from '../models/i-room-state';
 import { type RailTab } from '../models/rail-tab.enum';
 import { ROOM_MESSAGES } from '../models/room-messages.constants';
 import { RoomView } from '../models/room-view.builder';
@@ -83,6 +83,10 @@ export class StoryCommands {
       const order = Math.max(0, ...state.stories.map((item) => item.order)) + 1;
       return this.stories.add(room.id, draft, order).pipe(
         tap(() => {
+          // A new story is to do: on the Done filter it would seem to vanish, so show it.
+          if (this.host.view().storyTab === StoryTab.Done) {
+            this.host.patch({ storyTab: StoryTab.Active });
+          }
           // The open dialog lists what was added; a toast would sit behind its backdrop.
           if (!this.host.view().addStoryOpen) {
             this.toast.show(ROOM_MESSAGES.storyAddedPrefix + draft.title, ToastTone.Success);
