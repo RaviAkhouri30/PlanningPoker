@@ -47,6 +47,8 @@ export class HeroFormComponent {
   public readonly slug = input.required<string>();
   /** The create button's words. */
   public readonly createLabel = input.required<string>();
+  /** Why this form's last try to create a room failed, shown by its button, or `null`. */
+  public readonly createError = input<string | null>(null);
   /** The organiser's animal. */
   public readonly avatar = input.required<Animal>();
   /** The seat colour behind the animal. */

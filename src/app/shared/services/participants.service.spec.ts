@@ -128,6 +128,26 @@ describe('ParticipantsService', () => {
     expect(seat).not.toHaveProperty('changedAt', TEST_NOW);
   });
 
+  it('should stamp the seat gone when someone leaves the page', async () => {
+    await seed({ 'rooms/r1/participants/u1': participantFields() });
+
+    await firstValueFrom(TestBed.inject(ParticipantsService).markLeft('r1', 'u1'), {
+      defaultValue: undefined,
+    });
+
+    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({ leftAt: TEST_NOW });
+  });
+
+  it('should clear the gone stamp when someone is back', async () => {
+    await seed({ 'rooms/r1/participants/u1': participantFields({ leftAt: 1 }) });
+
+    await firstValueFrom(TestBed.inject(ParticipantsService).markBack('r1', 'u1'), {
+      defaultValue: undefined,
+    });
+
+    await expect(stored('rooms/r1/participants/u1')).resolves.toMatchObject({ leftAt: null });
+  });
+
   it('should change the role on the seat when someone switches to facilitating', async () => {
     await seed({ 'rooms/r1/participants/u1': participantFields({ role: 'player' }) });
 

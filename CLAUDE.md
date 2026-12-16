@@ -14,19 +14,19 @@ recorded as ADRs (real-time Firestore, anonymous guests).
 
 ## 1. Tech Stack (exact versions pinned in `package.json`)
 
-| Concern           | Choice                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| Framework         | Angular 22: standalone, zoneless, **signals** for state                                       |
+| Concern           | Choice                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Framework         | Angular 22: standalone, zoneless, **signals** for state                                        |
 | UI / Layout       | Bootstrap **5.3.8** grid + utilities only (SCSS, imported selectively), tokens in `src/styles` |
-| Async / Data flow | RxJS 7 for **all** asynchronous work                                                          |
-| Database          | Firestore 13 **with real-time listeners**, behind the `IRealtimeStore` port (ADR-0006)        |
-| Authentication    | Firebase Auth, anonymous guests for now, behind the `IAuthService` port (ADR-0007)            |
-| Hosting           | Azure Static Web Apps + managed Azure Functions in `api/` (ADR-0009)                          |
-| Data clean-up     | Firebase functions in `functions/`: cascading deletes, daily retention (ADR-0014)             |
-| Unit tests        | Vitest 4 (`@angular/build:unit-test`) + `@vitest/coverage-v8`                                 |
-| Rules tests       | `@firebase/rules-unit-testing` on the Firestore emulator (`tests/rules`)                      |
-| E2E tests         | Playwright 1.64 + `@axe-core/playwright`                                                      |
-| Static analysis   | ESLint 10 (`angular-eslint`, `typescript-eslint`, `sonarjs`, `security`), SonarQube, Prettier |
+| Async / Data flow | RxJS 7 for **all** asynchronous work                                                           |
+| Database          | Firestore 13 **with real-time listeners**, behind the `IRealtimeStore` port (ADR-0006)         |
+| Authentication    | Firebase Auth, anonymous guests for now, behind the `IAuthService` port (ADR-0007)             |
+| Hosting           | Azure Static Web Apps + managed Azure Functions in `api/` (ADR-0009)                           |
+| Data clean-up     | Firebase functions in `functions/`: cascading deletes, daily retention (ADR-0014)              |
+| Unit tests        | Vitest 4 (`@angular/build:unit-test`) + `@vitest/coverage-v8`                                  |
+| Rules tests       | `@firebase/rules-unit-testing` on the Firestore emulator (`tests/rules`)                       |
+| E2E tests         | Playwright 1.64 + `@axe-core/playwright`                                                       |
+| Static analysis   | ESLint 10 (`angular-eslint`, `typescript-eslint`, `sonarjs`, `security`), SonarQube, Prettier  |
 
 - **Bootstrap 6** is still in alpha. Upgrading to it requires a stable release and an ADR.
 - **TSLint** is deprecated. `typescript-eslint` covers its rules. Never install `tslint` or `codelyzer`.
@@ -74,13 +74,13 @@ Component ──► ViewModel ──────────► Service ──�
               signals + RxJS
 ```
 
-| Layer         | Does                                                                    | Never does                                  |
-| ------------- | ----------------------------------------------------------------------- | ------------------------------------------- |
-| **Component** | Renders VM signals, forwards user events to the VM                      | Business logic, data access, mapping        |
-| **ViewModel** | Composes RxJS streams, maps documents to models, owns state as signals  | Touch the DOM, know about Firebase          |
-| **Service**   | Knows document paths, builds batched writes, returns `Observable<T>`    | Hold UI state, know about components        |
-| **Backend**   | Implements one port for one technology, wraps SDK Promises with `defer` | Leak SDK types outside `core/backends`      |
-| **Model**     | Pure functions and typed models (decks, voting stats)                   | Depend on Angular                           |
+| Layer         | Does                                                                    | Never does                             |
+| ------------- | ----------------------------------------------------------------------- | -------------------------------------- |
+| **Component** | Renders VM signals, forwards user events to the VM                      | Business logic, data access, mapping   |
+| **ViewModel** | Composes RxJS streams, maps documents to models, owns state as signals  | Touch the DOM, know about Firebase     |
+| **Service**   | Knows document paths, builds batched writes, returns `Observable<T>`    | Hold UI state, know about components   |
+| **Backend**   | Implements one port for one technology, wraps SDK Promises with `defer` | Leak SDK types outside `core/backends` |
+| **Model**     | Pure functions and typed models (decks, voting stats)                   | Depend on Angular                      |
 
 ### Base classes (`shared/base`)
 
@@ -98,14 +98,14 @@ Feature code depends only on **ports** (`core/interfaces`). A port is an abstrac
 serves as the DI token. A **factory** (`core/factories`) picks the adapter from
 `APP_ENVIRONMENT.backend`. Only `core/backends` may import `firebase/*`.
 
-| Port                | Adapters                                         | Contract                                                                |
-| ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `IRealtimeStore`    | `FirebaseRealtimeStore`, `FakeRealtimeStore`     | `watchDocument`, `watchCollection(path, orderBy?)` (live), `commit(writes)` (one atomic batch) |
-| `IAuthService`      | `FirebaseAuthService`, `FakeAuthService`         | `user$` (waits for the saved session), `signInAsGuest(name)`, `prepare()` (warm-up, never errors) |
-| `IClipboardService` | `BrowserClipboardService`, `FakeClipboardService`| `copy(text)`                                                            |
-| `IPreferenceStore`  | `BrowserPreferenceStore`, `FakePreferenceStore`  | `read(key)`, `write(key, value)`: per-browser settings, never throw     |
-| `IFileSaver`        | `BrowserFileSaver`, `FakeFileSaver`              | `save(file)`: hands a generated file (a CSV backup) to the browser      |
-| `IServerClock`      | `BrowserServerClock`, `FakeServerClock`          | `offset()`: server clock minus device clock, once (`/api/health`), never errors |
+| Port                | Adapters                                          | Contract                                                                                          |
+| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `IRealtimeStore`    | `FirebaseRealtimeStore`, `FakeRealtimeStore`      | `watchDocument`, `watchCollection(path, orderBy?)` (live), `commit(writes)` (one atomic batch)    |
+| `IAuthService`      | `FirebaseAuthService`, `FakeAuthService`          | `user$` (waits for the saved session), `signInAsGuest(name)`, `prepare()` (warm-up, never errors) |
+| `IClipboardService` | `BrowserClipboardService`, `FakeClipboardService` | `copy(text)`                                                                                      |
+| `IPreferenceStore`  | `BrowserPreferenceStore`, `FakePreferenceStore`   | `read(key)`, `write(key, value)`: per-browser settings, never throw                               |
+| `IFileSaver`        | `BrowserFileSaver`, `FakeFileSaver`               | `save(file)`: hands a generated file (a CSV backup) to the browser                                |
+| `IServerClock`      | `BrowserServerClock`, `FakeServerClock`           | `offset()`: server clock minus device clock, once (`/api/health`), never errors                   |
 
 - The Firebase SDK is loaded lazily through the `*_GATEWAY_LOADER` tokens, so the landing page
   never downloads it.
@@ -187,7 +187,7 @@ docs/              architecture, ADRs, AIDLC records
 - **Segregate the UI**: a smart page plus small presentational children. A component that grows
   past one responsibility, or past the 4 kB style budget, gets split.
 - **Injection tokens** (`core/tokens`) for every non-class dependency: `APP_ENVIRONMENT`,
-  `FIREBASE_CONFIG`, `APP_ORIGIN` (room links), `CLOCK`, `RANDOM`, and the lazy `*_LOADER` tokens.
+  `FIREBASE_CONFIG`, `APP_ORIGIN` (room links), `CLOCK`, `RANDOM`, `PAGE_VISIBLE`, `PAGE_HIDDEN`, and the lazy `*_LOADER` tokens.
 
 ---
 

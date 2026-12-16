@@ -33,7 +33,7 @@ of search results, but their links must still unfurl.
 
 ## Consequences
 
-- Unknown addresses answer 404 with a helpful page; unknown *rooms* still answer 200 and show "This
+- Unknown addresses answer 404 with a helpful page; unknown _rooms_ still answer 200 and show "This
   room doesn't exist", because the server can't know which room ids exist.
 - **A new top-level route needs a matching rewrite** in `staticwebapp.config.json`. If one is
   missed, the page still works (the 404 override serves the same `index.html`) but answers 404, so

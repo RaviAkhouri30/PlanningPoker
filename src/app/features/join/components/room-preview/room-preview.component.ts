@@ -17,7 +17,7 @@ import { JOIN_MESSAGES, PREVIEW_FACES } from '../../models/join-messages.constan
 export class RoomPreviewComponent {
   /** The room being joined. */
   public readonly room = input.required<Room>();
-  /** Everyone already in it. */
+  /** Everyone in it now (online). */
   public readonly people = input.required<readonly Participant[]>();
   /** The seat as chosen so far. */
   public readonly seat = input.required<ISeatProfile>();

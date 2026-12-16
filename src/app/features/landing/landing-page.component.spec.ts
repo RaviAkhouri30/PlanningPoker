@@ -26,6 +26,7 @@ describe('LandingPageComponent', () => {
 
     expect(page.querySelector('h1')?.textContent).toContain('Estimate the sprint');
     expect([...page.querySelectorAll('section[id]')].map((section) => section.id)).toEqual([
+      'watch',
       'how',
       'features',
       'guest',

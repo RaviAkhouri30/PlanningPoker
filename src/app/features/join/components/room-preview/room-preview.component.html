@@ -1,6 +1,9 @@
 <section class="preview rise" aria-label="Room you are joining">
   <div class="preview__top">
-    <span class="preview__live"><span class="pulse"></span>Live now</span>
+    <!-- Only when someone is in it now: an empty room isn't "live". -->
+    @if (people().length > 0) {
+      <span class="preview__live"><span class="pulse"></span>Live now</span>
+    }
     <span class="preview__invite">{{ room().moderatorName }} invited you to</span>
     <h1 class="preview__title">{{ room().name }}</h1>
     @if (people().length > 0) {

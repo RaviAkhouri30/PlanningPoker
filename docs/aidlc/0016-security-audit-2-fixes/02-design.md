@@ -108,6 +108,7 @@ refused. Profile and role edits are paced by people; a refusal shows the existin
 ## 4. Accepted: the shared usage pause (F-05abfea6df)
 
 No code. ADR-0017 records that:
+
 - Rules can't count reads per user, so every request counts toward the one daily or monthly pause.
 - App Check and the per-guest write limits (ADR-0015 and this release) bound it.
 - The monthly cap knowingly trades availability for the budget.
@@ -181,13 +182,13 @@ sequenceDiagram
 
 ## Data model and rules (summary)
 
-| Path | Change |
-| ---- | ------ |
-| `rooms/{roomId}` | get and create need `currentRoomId(roomId)` |
-| `rooms/{roomId}/participants/{uid}` | new `changedAt`; read and create need `currentRoomId`; edits limited to 1/s; empty updates refused |
-| `rooms/{roomId}/rounds/{round}/votes/{uid}` | new `uid`, `roomId`; every write and delete needs a seat edit in the same batch |
-| `roomCodes/{code}` | get only for `XXXX-XXXX` |
-| index | collection group `votes` (`roomId`, `uid`) |
+| Path                                        | Change                                                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `rooms/{roomId}`                            | get and create need `currentRoomId(roomId)`                                                        |
+| `rooms/{roomId}/participants/{uid}`         | new `changedAt`; read and create need `currentRoomId`; edits limited to 1/s; empty updates refused |
+| `rooms/{roomId}/rounds/{round}/votes/{uid}` | new `uid`, `roomId`; every write and delete needs a seat edit in the same batch                    |
+| `roomCodes/{code}`                          | get only for `XXXX-XXXX`                                                                           |
+| index                                       | collection group `votes` (`roomId`, `uid`)                                                         |
 
 Docs updated in construction: `data-model.md`, `sequence-diagrams.md` (leave, vote), ADR-0017,
 `THREAT-MODEL.md` (I6, I7, I13), CHANGELOG.

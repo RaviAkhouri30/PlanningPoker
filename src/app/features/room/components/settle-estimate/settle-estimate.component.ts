@@ -45,10 +45,10 @@ export class SettleEstimateComponent {
   protected readonly refreshIcon = IconName.Refresh;
   protected readonly alertIcon = IconName.Alert;
 
-  /** Keeps the button's name in step with the field. */
+  /** Keeps the button's name in step with the field; a minus sign is flagged as it's typed. */
   protected onInput(): void {
     this.typed.set(this.field.value);
-    this.showError.set(false);
+    this.showError.set(this.field.hasError('negative'));
   }
 
   /** Puts a quick pick in the field. */

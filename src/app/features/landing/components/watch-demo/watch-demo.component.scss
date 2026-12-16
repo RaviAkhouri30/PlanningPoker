@@ -1,0 +1,47 @@
+@use 'tokens' as t;
+
+// The wide screen takes the room; the phone stands beside it, as tall as the screen allows.
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 40px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+  }
+
+  // The phone leans a little, like one held up to show the room.
+  &__item--tall app-video-embed {
+    transform: rotate(2deg);
+  }
+
+  &__caption {
+    color: t.color('text-muted');
+    font-size: 15px;
+    text-align: center;
+  }
+
+  &__chip {
+    align-self: flex-start;
+    background: t.color('accent');
+    color: t.color('white');
+  }
+
+  // Stacked on smaller screens: the screen first, then the phone, centred and narrower.
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+
+    &__item--tall {
+      justify-self: center;
+      width: min(260px, 80%);
+    }
+
+    &__item--tall app-video-embed {
+      transform: none;
+    }
+  }
+}

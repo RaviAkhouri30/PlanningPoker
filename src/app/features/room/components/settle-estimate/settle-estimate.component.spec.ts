@@ -89,6 +89,14 @@ describe('SettleEstimateComponent', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('0 or more');
   });
 
+  it('should flag a minus sign as soon as it is typed', () => {
+    const { type, element } = render();
+
+    type('-');
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('0 or more');
+  });
+
   it('should ask to vote again', () => {
     const { fixture, element } = render();
     let again = 0;

@@ -12,7 +12,7 @@ describe('LandingHeaderComponent', () => {
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')].map(
       (link) => link.getAttribute('href'),
     );
-    expect(links).toEqual(['/', '#how', '#features', '#guest', '#faq', '#start']);
+    expect(links).toEqual(['/', '#watch', '#how', '#features', '#guest', '#faq', '#start']);
   });
 
   it('should link to My rooms when this browser has rooms', () => {

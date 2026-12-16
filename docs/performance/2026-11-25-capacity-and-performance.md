@@ -19,11 +19,11 @@ Spark), where it breaks, how fast it is, and what Google AdSense would need.
 
 ## Free-tier limits that apply
 
-| Service                          | Free limit                                                         | What happens past it                     |
-| -------------------------------- | ------------------------------------------------------------------ | ---------------------------------------- |
-| Azure Static Web Apps (Free)     | 100 GB bandwidth a month (per subscription), 250 MB per app, no SLA | No overage on Free: upgrade to Standard  |
-| Cloud Firestore (Spark)          | 50,000 reads, 20,000 writes, 20,000 deletes a day; 1 GiB stored     | Reads or writes refused until the reset  |
-| Firebase Auth (anonymous)        | 100 new accounts an hour **per IP address**                         | Sign-in refused from that IP for the hour |
+| Service                      | Free limit                                                          | What happens past it                      |
+| ---------------------------- | ------------------------------------------------------------------- | ----------------------------------------- |
+| Azure Static Web Apps (Free) | 100 GB bandwidth a month (per subscription), 250 MB per app, no SLA | No overage on Free: upgrade to Standard   |
+| Cloud Firestore (Spark)      | 50,000 reads, 20,000 writes, 20,000 deletes a day; 1 GiB stored     | Reads or writes refused until the reset   |
+| Firebase Auth (anonymous)    | 100 new accounts an hour **per IP address**                         | Sign-in refused from that IP for the hour |
 
 Blaze (pay as you go) keeps the same free quota each day and then charges about $0.03 per
 100,000 reads and $0.09 per 100,000 writes (us-central1; other regions differ a little).
@@ -33,11 +33,11 @@ Blaze (pay as you go) keeps the same free quota each day and then charges about 
 From the code and measured on the emulators (simulated guests with the real SDK, counting the
 documents each listener receives). N is everyone with the room open.
 
-| Event                      | Writes      | Reads (billed)  | Measured (guests only)                    |
-| -------------------------- | ----------- | --------------- | ----------------------------------------- |
-| N people join              | N           | ≈ N²            | 10 → 140, 25 → 725, 50 → 2,700            |
-| One heartbeat (every 30 s) | N           | ≈ N²            | 10 → 110, 25 → 650, 50 → 2,448            |
-| One round (vote and flip)  | 2N + 3      | ≈ 2N²           | 10 → 220, 25 → 1,300, 50 → 4,949          |
+| Event                      | Writes | Reads (billed) | Measured (guests only)           |
+| -------------------------- | ------ | -------------- | -------------------------------- |
+| N people join              | N      | ≈ N²           | 10 → 140, 25 → 725, 50 → 2,700   |
+| One heartbeat (every 30 s) | N      | ≈ N²           | 10 → 110, 25 → 650, 50 → 2,448   |
+| One round (vote and flip)  | 2N + 3 | ≈ 2N²          | 10 → 220, 25 → 1,300, 50 → 4,949 |
 
 An hour-long session with 15 rounds: **reads ≈ 150 N², writes ≈ 150 N**. Heartbeats are about
 80 % of the reads.
@@ -48,8 +48,8 @@ An hour-long session with 15 rounds: **reads ≈ 150 N², writes ≈ 150 N**. He
 |                  8 |          9,600 |                  19 % |                       5 |                  ≈ $0.004 |
 |                 10 |         15,000 |                  30 % |                       3 |                  ≈ $0.006 |
 |                 15 |         33,750 |                  68 % |                       1 |                  ≈ $0.012 |
-|                 20 |         60,000 |                 120 % |   0 (runs out in ~50 min) |                  ≈ $0.021 |
-|                 50 |        375,000 |                 750 % |   0 (runs out in ~8 min) |                   ≈ $0.12 |
+|                 20 |         60,000 |                 120 % | 0 (runs out in ~50 min) |                  ≈ $0.021 |
+|                 50 |        375,000 |                 750 % |  0 (runs out in ~8 min) |                   ≈ $0.12 |
 
 Writes are not the limit: a 10-person session writes about 1,500 an hour (13 hours of the free
 20,000).
@@ -61,11 +61,11 @@ sending a heartbeat, then all voting at once with auto-reveal on.
 
 | Guests | All seated on the moderator's screen | Votes committed | Flip shown after the last vote | Main-thread long tasks | JS heap |
 | -----: | -----------------------------------: | --------------: | -----------------------------: | ---------------------: | ------: |
-|      5 |                               0.2 s  |          0.1 s  |                          0.8 s |                   0 ms |   35 MB |
-|     10 |                               0.2 s  |          0.1 s  |                          0.8 s |                   0 ms |   37 MB |
-|     25 |                               0.4 s  |          0.3 s  |                          1.0 s |                   0 ms |   37 MB |
-|     50 |                               1.7 s  |          0.9 s  |                          0.7 s |                   0 ms |   45 MB |
-|    100 |                               7.7 s  |          4.8 s  |                          0.7 s |                 121 ms |   42 MB |
+|      5 |                                0.2 s |           0.1 s |                          0.8 s |                   0 ms |   35 MB |
+|     10 |                                0.2 s |           0.1 s |                          0.8 s |                   0 ms |   37 MB |
+|     25 |                                0.4 s |           0.3 s |                          1.0 s |                   0 ms |   37 MB |
+|     50 |                                1.7 s |           0.9 s |                          0.7 s |                   0 ms |   45 MB |
+|    100 |                                7.7 s |           4.8 s |                          0.7 s |                 121 ms |   42 MB |
 
 The flip includes the deliberate 0.7 s auto-reveal pause. The slower joins and commits at 100
 come from running 100 SDK clients and the emulator on one laptop; the moderator's page stayed
@@ -76,12 +76,12 @@ missed some deliveries, so its read counts are left out of the table above.
 
 ApacheBench against `https://www.planningpoker.in/` (Brotli), 2,000 to 4,000 requests per step:
 
-| Concurrent | Requests/s | Median | 99th percentile | Failed |
-| ---------: | ---------: | -----: | --------------: | -----: |
-|         10 |         24 | 401 ms |          466 ms |      0 |
-|         50 |         97 | 487 ms |          651 ms |      0 |
-|        100 |        122 | 760 ms |        1,152 ms |      0 |
-|        200 |        139 | 1,291 ms |      2,311 ms |      0 |
+| Concurrent | Requests/s |   Median | 99th percentile | Failed |
+| ---------: | ---------: | -------: | --------------: | -----: |
+|         10 |         24 |   401 ms |          466 ms |      0 |
+|         50 |         97 |   487 ms |          651 ms |      0 |
+|        100 |        122 |   760 ms |        1,152 ms |      0 |
+|        200 |        139 | 1,291 ms |        2,311 ms |      0 |
 
 Throughput levelled off because of the test client (one machine, a new TLS connection per request
 at about 0.4 s each from India), not the server. Nothing failed. The real hosting limit is the
@@ -91,10 +91,10 @@ a month; returning visitors cost far less.
 
 ## Lighthouse (live site)
 
-| Page          | Performance | Accessibility | Best practices | SEO | FCP   | LCP   | TBT    | CLS   |
-| ------------- | ----------: | ------------: | -------------: | --: | ----- | ----- | ------ | ----- |
-| Landing, mobile  |       72 |           100 |            100 | 100 | 2.2 s | 3.4 s | 100 ms | 0.346 |
-| Landing, desktop |       97 |           100 |            100 | 100 | 0.7 s | 1.0 s | 0 ms   | 0.069 |
+| Page             | Performance | Accessibility | Best practices | SEO | FCP   | LCP   | TBT    | CLS   |
+| ---------------- | ----------: | ------------: | -------------: | --: | ----- | ----- | ------ | ----- |
+| Landing, mobile  |          72 |           100 |            100 | 100 | 2.2 s | 3.4 s | 100 ms | 0.346 |
+| Landing, desktop |          97 |           100 |            100 | 100 | 0.7 s | 1.0 s | 0 ms   | 0.069 |
 
 Causes on mobile and fixes, by impact (1 and 3 are **done** in the 1.9.0 change,
 AIDLC 0010; measured layout shift is now 0):

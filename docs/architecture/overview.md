@@ -57,13 +57,13 @@ flowchart TB
 
 ## Features
 
-| Feature    | Route             | What it does                                                                       |
-| ---------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `landing`  | `/`               | Marketing page; create a room as a guest, or join by code                          |
-| `my-rooms` | `/rooms`          | The rooms this browser has been in: open, back up as CSV, forget: delete the room (its moderator) or leave it |
-| `join`     | `/r/:roomId/join` | Terms, then name, colour and role for someone opening a room link                  |
-| `room`     | `/r/:roomId`      | The table: stories, votes, the flip, results, moderator controls                   |
-| `legal`    | `/terms`, `/privacy` | Terms of use, and the privacy policy                                             |
+| Feature    | Route                | What it does                                                                                                  |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `landing`  | `/`                  | Marketing page; create a room as a guest, or join by code                                                     |
+| `my-rooms` | `/rooms`             | The rooms this browser has been in: open, back up as CSV, forget: delete the room (its moderator) or leave it |
+| `join`     | `/r/:roomId/join`    | Terms, then name, colour and role for someone opening a room link                                             |
+| `room`     | `/r/:roomId`         | The table: stories, votes, the flip, results, moderator controls                                              |
+| `legal`    | `/terms`, `/privacy` | Terms of use, and the privacy policy                                                                          |
 
 `roomMemberGuard` sends anyone who is not yet in the room from `/r/:roomId` to the join form, so
 the one link works for everybody. `returningGuestGuard` sends a guest who arrives at `/` with rooms
@@ -95,4 +95,5 @@ saves that room; My rooms saves one room or all of them in one file. Nothing is 
   closed, the round waits until the moderator returns or flips by hand.
 - Presence is a heartbeat (`lastSeenAt` every 60 s while the tab is on screen, online within 150 s),
   not a live connection. A hidden tab stops beating, so a room left open in the background is free.
+  A closing tab also marks its seat `leftAt` (best effort, ADR-0023), so it shows as away at once.
 - Discussion threads, the session summary and accounts are later features.

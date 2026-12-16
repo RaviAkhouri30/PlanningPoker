@@ -23,12 +23,12 @@ whole project's daily use, which is the only thing that bounds the bill.
 
 **1. Limits in `firestore.rules`** (numbers in `usage-limits.constants.ts`, the same in the rules):
 
-| What                   | Limit                       | Stored in                                                |
-| ---------------------- | --------------------------- | -------------------------------------------------------- |
-| New rooms per guest    | 1 every 30 s, 20 a day      | `guests/{uid}`: `rooms`, `windowStartedAt`, `lastRoomAt`, `lastRoomId` |
-| People in a room       | 50                          | `rooms/{id}/counters/people`                             |
-| Stories in a room      | 200                         | `rooms/{id}/counters/stories`                            |
-| Presence per seat      | 1 update every 20 s         | the seat's `lastSeenAt` (the app sends one a minute)     |
+| What                | Limit                  | Stored in                                                              |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| New rooms per guest | 1 every 30 s, 20 a day | `guests/{uid}`: `rooms`, `windowStartedAt`, `lastRoomAt`, `lastRoomId` |
+| People in a room    | 50                     | `rooms/{id}/counters/people`                                           |
+| Stories in a room   | 200                    | `rooms/{id}/counters/stories`                                          |
+| Presence per seat   | 1 update every 20 s    | the seat's `lastSeenAt` (the app sends one a minute)                   |
 
 A counter changes by exactly ±1 in the **same batch** as the seat or story it counts. The batch
 also writes `last` (that seat's or story's id) and `at` (the request time). The seat or story rule

@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] — 2026-12-17
+
+### Added
+
+- **Watch the demo on the landing page.** A new "Watch" section has the full tour (16:9) and the
+  60-second Short (in a phone frame), and plays them in the page. Until you press play it shows
+  only our own poster, so nothing is sent to YouTube; then the privacy-enhanced
+  `youtube-nocookie.com` player loads, already playing (ADR-0023). "Watch" is in the header.
+- **Seats show as away as soon as a tab closes** or leaves the room (a best-effort `leftAt` mark),
+  instead of after 150 s. The join page counts only people who are online, and says "Live now"
+  only when someone is.
+
+### Fixed
+
+- A code no room could have (such as `ZZZZ-0000`) says "No room has that code" instead of the
+  usage limit. A real refusal names the likely causes.
+- A failed "Create room" is shown and announced once, by the form that was used.
+- The estimate field flags a minus sign as soon as it's typed.
+- Screen readers hear "Mira, Ready" without a stray space.
+- The To do list says "All stories estimated." once every story is settled.
+- The served HTML has a canonical link.
+
 ## [1.16.2] — 2026-12-17
 
 ### Fixed

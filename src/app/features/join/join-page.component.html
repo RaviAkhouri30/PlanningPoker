@@ -7,7 +7,7 @@
   @switch (model.view().status) {
     @case (statuses.Ready) {
       @if (model.view().room; as room) {
-        <app-room-preview [room]="room" [people]="model.view().people" [seat]="model.seat()" />
+        <app-room-preview [room]="room" [people]="model.online()" [seat]="model.seat()" />
       }
       <app-guest-join-form
         [form]="model.form"

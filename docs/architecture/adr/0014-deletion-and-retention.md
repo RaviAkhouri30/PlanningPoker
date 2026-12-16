@@ -24,11 +24,11 @@ team's room.
 **The client deletes one document; a function does the rest.** Three Firebase functions, in
 `functions/`, region `asia-south1` (Mumbai):
 
-| Function             | Runs when                          | Does                                                             |
-| -------------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `eraseDeletedRoom`   | `rooms/{id}` is deleted            | Erases everything under it, and its join code                    |
-| `eraseLeaversVotes`  | `participants/{uid}` is deleted    | Erases that person's votes in every round                        |
-| `deleteInactiveData` | Every day at 03:00, India time     | Deletes rooms and guest accounts unused for 12 months            |
+| Function             | Runs when                       | Does                                                  |
+| -------------------- | ------------------------------- | ----------------------------------------------------- |
+| `eraseDeletedRoom`   | `rooms/{id}` is deleted         | Erases everything under it, and its join code         |
+| `eraseLeaversVotes`  | `participants/{uid}` is deleted | Erases that person's votes in every round             |
+| `deleteInactiveData` | Every day at 03:00, India time  | Deletes rooms and guest accounts unused for 12 months |
 
 A room is in use when a round starts or someone is present in it (`roundStartedAt`, `lastSeenAt`), so
 no new field or migration is needed. The two triggers retry on failure and are safe to run twice.

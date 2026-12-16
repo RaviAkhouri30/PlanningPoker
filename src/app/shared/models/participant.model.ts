@@ -24,6 +24,8 @@ export class Participant {
   public readonly votedRound: number | null;
   public readonly joinedAt: number | null;
   public readonly lastSeenAt: number | null;
+  /** When their tab closed or left the room, until they're back; `null` while they're here. */
+  public readonly leftAt: number | null;
 
   /**
    * @param uid The person's account id (also the document id).
@@ -40,6 +42,7 @@ export class Participant {
     this.votedRound = FieldReader.numberOrNull(fields, 'votedRound');
     this.joinedAt = FieldReader.numberOrNull(fields, 'joinedAt');
     this.lastSeenAt = FieldReader.numberOrNull(fields, 'lastSeenAt');
+    this.leftAt = FieldReader.numberOrNull(fields, 'leftAt');
   }
 
   /** The avatar's colours (the first swatch when the stored index is out of range). */
@@ -62,8 +65,8 @@ export class Participant {
     return this.votedRound === round;
   }
 
-  /** @returns Whether this person was seen within `windowMs` of `now`. */
+  /** @returns Whether this person was seen within `windowMs` of `now` and hasn't left since. */
   public isOnline(now: number, windowMs: number): boolean {
-    return this.lastSeenAt !== null && now - this.lastSeenAt <= windowMs;
+    return this.leftAt === null && this.lastSeenAt !== null && now - this.lastSeenAt <= windowMs;
   }
 }

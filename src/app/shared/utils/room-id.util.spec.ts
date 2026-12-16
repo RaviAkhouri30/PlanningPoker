@@ -6,6 +6,7 @@ import {
   roomIdInUrl,
   randomCharacters,
   slugify,
+  isIssuableRoomCode,
 } from './room-id.util';
 
 describe('room ids and codes', () => {
@@ -82,5 +83,14 @@ describe('room ids and codes', () => {
         '/',
       ].map(roomIdInUrl),
     ).toEqual(['sprint-42-x7k2qpm4hd9w', 'sprint-42-x7k2qpm4hd9w', null, null, null]);
+  });
+
+  it.each([
+    ['X7K2-92QP', true],
+    ['ZZZZ-0000', false],
+    ['QQQQ-1111', false],
+    ['OIIO-ABCD', false],
+  ])('should say whether %s could belong to a room', (code, issuable) => {
+    expect(isIssuableRoomCode(code)).toBe(issuable);
   });
 });

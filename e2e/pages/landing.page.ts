@@ -16,6 +16,14 @@ export class LandingPage extends BasePage {
   public readonly createError: Locator;
   /** The hero's button after a failed try. */
   public readonly retryButton: Locator;
+  /** The "Watch" section with the tour and the Short. */
+  public readonly watchSection: Locator;
+  /** The tour's play button (only our poster until pressed). */
+  public readonly playTour: Locator;
+  /** The "Got a code?" field, its button and its error. */
+  public readonly codeField: Locator;
+  public readonly joinButton: Locator;
+  public readonly codeError: Locator;
   protected readonly path = '/';
 
   public constructor(page: Page) {
@@ -30,6 +38,11 @@ export class LandingPage extends BasePage {
     this.toast = page.locator('.toast-region');
     this.createError = page.locator('#start').getByRole('alert');
     this.retryButton = page.locator('#start').getByRole('button', { name: 'Try again' });
+    this.watchSection = page.locator('#watch');
+    this.playTour = page.getByRole('button', { name: /^Watch the tour/ });
+    this.codeField = page.getByLabel('Got a code?');
+    this.joinButton = page.getByRole('button', { name: 'Join room' });
+    this.codeError = page.locator('#hero-code-error');
   }
 
   /** Creates a room as `name` and waits for the room page; `facilitate` skips voting. */

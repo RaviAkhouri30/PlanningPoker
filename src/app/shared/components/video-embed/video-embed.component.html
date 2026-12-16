@@ -1,0 +1,38 @@
+<div class="video__frame">
+  @if (showPlayer()) {
+    <!-- The player takes focus once loaded, so a keyboard user lands on its controls. -->
+    <iframe
+      #player
+      class="video__player"
+      [appYoutubeVideo]="videoId()"
+      [title]="title()"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"
+      (load)="player.focus()"
+    ></iframe>
+  } @else {
+    <button
+      class="video__poster"
+      type="button"
+      (click)="play()"
+      (pointerenter)="sparkle(true)"
+      (pointerleave)="sparkle(false)"
+      (focus)="sparkle(true)"
+      (blur)="sparkle(false)"
+    >
+      <img class="video__image" [ngSrc]="poster()" alt="" [width]="width()" [height]="height()" />
+      <span class="video__cta">
+        <span class="video__play" aria-hidden="true">
+          <app-icon [name]="playIcon" [size]="24" />
+          @if (sparkling()) {
+            <app-sparkles [count]="sparkCount" [spread]="sparkSpread" />
+          }
+        </span>
+        <span class="video__label"
+          >{{ label() }}<span class="visually-hidden">: {{ title() }}</span></span
+        >
+      </span>
+    </button>
+  }
+</div>

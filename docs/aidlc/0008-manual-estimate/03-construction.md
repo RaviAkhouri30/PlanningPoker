@@ -9,8 +9,8 @@
 
 ## Decision log
 
-| Date       | Decision                                         | Why                                                                         |
-| ---------- | ------------------------------------------------ | --------------------------------------------------------------------------- |
-| 2026-11-25 | Free text up to 8 characters, not only deck cards | Teams agree on values outside the deck ("6", "XL+"); the rules already allow it |
-| 2026-11-25 | Always shown under the choices, not behind a toggle | One step fewer, and it's clearly the fallback under the suggested card     |
-| 2026-11-25 | Its own component                                | The results panel's styles are at the 4 kB budget                           |
+| Date       | Decision                                            | Why                                                                             |
+| ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 2026-11-25 | Free text up to 8 characters, not only deck cards   | Teams agree on values outside the deck ("6", "XL+"); the rules already allow it |
+| 2026-11-25 | Always shown under the choices, not behind a toggle | One step fewer, and it's clearly the fallback under the suggested card          |
+| 2026-11-25 | Its own component                                   | The results panel's styles are at the 4 kB budget                               |

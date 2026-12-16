@@ -7,11 +7,12 @@
     [isMe]="seat().isMe"
   />
 </span>
-<span class="seat__name">{{ seat().seatName }}</span>
+<!-- Screen readers get one line (name and status) below: two spans would be read with a gap. -->
+<span class="seat__name" aria-hidden="true">{{ seat().seatName }}</span>
 <span class="seat__state" aria-hidden="true" [attr.data-tone]="state().tone">{{
   state().text || '&nbsp;'
 }}</span>
-<span class="visually-hidden">, {{ spoken() }}</span>
+<span class="visually-hidden">{{ spoken() }}</span>
 @if (seat().isHost) {
   <span class="seat__puck" aria-hidden="true"><i></i></span>
 } @else {

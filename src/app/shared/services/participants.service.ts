@@ -92,6 +92,24 @@ export class ParticipantsService {
   }
 
   /**
+   * Tells the room this person has gone (their tab closed or left the room), so the seat shows as
+   * away at once instead of after the missed heartbeats. Best effort: a closing tab may not get
+   * the write out, and the heartbeat window still covers that.
+   * @returns Completes once stored.
+   */
+  public markLeft(roomId: string, uid: string): Observable<void> {
+    return this.setLeftAt(roomId, uid, SERVER_TIME);
+  }
+
+  /**
+   * Clears the "gone" mark: this person has the room open again (a reload, or another tab).
+   * @returns Completes once stored.
+   */
+  public markBack(roomId: string, uid: string): Observable<void> {
+    return this.setLeftAt(roomId, uid, null);
+  }
+
+  /**
    * Tells the room this person is still there.
    * @returns Completes once stored.
    */
@@ -101,6 +119,20 @@ export class ParticipantsService {
         kind: StoreWriteKind.Update,
         path: STORE_PATHS.participant(roomId, uid),
         fields: { lastSeenAt: SERVER_TIME },
+      },
+    ]);
+  }
+
+  private setLeftAt(
+    roomId: string,
+    uid: string,
+    leftAt: typeof SERVER_TIME | null,
+  ): Observable<void> {
+    return this.store.commit([
+      {
+        kind: StoreWriteKind.Update,
+        path: STORE_PATHS.participant(roomId, uid),
+        fields: { leftAt },
       },
     ]);
   }

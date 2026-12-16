@@ -16,12 +16,12 @@
 
 ## Decision log
 
-| Date       | Decision                                                                 | Why                                                                                                |
-| ---------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| 2026-11-25 | The deadline is `roundStartedAt + timerSeconds`, not a stored end time    | "Reset timer" already restarts `roundStartedAt`; lengthening the countdown then needs one field    |
-| 2026-11-25 | The rules enforce the lock, with 2 seconds of grace                       | Secrecy and fairness can't rely on the client (CLAUDE.md §3); the grace absorbs clock skew          |
-| 2026-11-25 | Toasts only on a crossing seen between two ticks                          | Opening or reloading a room after time ran out shouldn't toast                                      |
-| 2026-11-25 | A new length doesn't restart the toasts                                   | Lengthened past the warning it warns again on the way down; shortened into it, it warns at once     |
-| 2026-11-25 | Seconds left never exceed the length                                      | The server stamps the round a moment after the tab's last tick, which showed 00:31 for 30 seconds    |
-| 2026-11-25 | The flip stays allowed at zero                                            | The moderator can always reveal what was cast in time                                              |
-| 2026-11-25 | Rules tests split into `rooms` and `countdown` files with shared fixtures | The single file went over the 300-line limit                                                       |
+| Date       | Decision                                                                  | Why                                                                                               |
+| ---------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | The deadline is `roundStartedAt + timerSeconds`, not a stored end time    | "Reset timer" already restarts `roundStartedAt`; lengthening the countdown then needs one field   |
+| 2026-11-25 | The rules enforce the lock, with 2 seconds of grace                       | Secrecy and fairness can't rely on the client (CLAUDE.md §3); the grace absorbs clock skew        |
+| 2026-11-25 | Toasts only on a crossing seen between two ticks                          | Opening or reloading a room after time ran out shouldn't toast                                    |
+| 2026-11-25 | A new length doesn't restart the toasts                                   | Lengthened past the warning it warns again on the way down; shortened into it, it warns at once   |
+| 2026-11-25 | Seconds left never exceed the length                                      | The server stamps the round a moment after the tab's last tick, which showed 00:31 for 30 seconds |
+| 2026-11-25 | The flip stays allowed at zero                                            | The moderator can always reveal what was cast in time                                             |
+| 2026-11-25 | Rules tests split into `rooms` and `countdown` files with shared fixtures | The single file went over the 300-line limit                                                      |

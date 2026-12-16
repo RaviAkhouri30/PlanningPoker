@@ -90,3 +90,13 @@ export function normaliseRoomCode(input: string): string | null {
   }
   return `${characters.slice(0, CODE_HEAD_LENGTH)}-${characters.slice(CODE_HEAD_LENGTH)}`;
 }
+
+/**
+ * @param code A normalised code, e.g. `X7K2-92QP`.
+ * @returns Whether a room could have it: every character from the code alphabet, which leaves out
+ *   look-alikes such as `0`, `1`, `O` and `I`. No room has any other code, so it needn't be looked
+ *   up (and the rules would refuse the look-up).
+ */
+export function isIssuableRoomCode(code: string): boolean {
+  return Array.from(code.replace('-', '')).every((character) => CODE_ALPHABET.includes(character));
+}

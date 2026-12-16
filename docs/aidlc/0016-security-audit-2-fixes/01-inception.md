@@ -7,12 +7,12 @@ units, second checks, cross-unit pass, dependency, history and variant passes, p
 the 1.14.1 change. The report is kept outside the repository
 (`~/security-audit-skill/PlanITPoker/run-2/FINAL-REPORT.md`, `diff-1/`). It left four findings open:
 
-| Id | Severity | Finding | Owner's decision |
-| -- | -------- | ------- | ---------------- |
-| F-2e0727ecb2 | medium | Each seat deletion makes `eraseLeaversVotes` read every round of the room, and nothing caps the rounds, so a moderator can make the owner pay about 2N reads per join-and-leave and reach the shared pause cheaply. | Fix (new; in scope by default) |
-| F-dc0e22dec9 / X-85a27877d5 | low | Rooms from before 1.14.1 keep 6-character codes and ids, about 30 bits, which can still be guessed. | **Wipe**: delete every legacy room, with no migration and no redirect. |
-| F-c4ec1d9ac0 | low | Only `lastSeenAt` is rate-limited on a seat: other seat edits, and changing a vote, are unlimited. | Limit to **one per second** per guest. |
-| F-05abfea6df | medium | Any visitor's traffic counts toward the one project-wide daily (and, since 1.14.1, monthly) pause. Rules can't count reads per user. | **Accept** and document as a residual risk. |
+| Id                          | Severity | Finding                                                                                                                                                                                                             | Owner's decision                                                       |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| F-2e0727ecb2                | medium   | Each seat deletion makes `eraseLeaversVotes` read every round of the room, and nothing caps the rounds, so a moderator can make the owner pay about 2N reads per join-and-leave and reach the shared pause cheaply. | Fix (new; in scope by default)                                         |
+| F-dc0e22dec9 / X-85a27877d5 | low      | Rooms from before 1.14.1 keep 6-character codes and ids, about 30 bits, which can still be guessed.                                                                                                                 | **Wipe**: delete every legacy room, with no migration and no redirect. |
+| F-c4ec1d9ac0                | low      | Only `lastSeenAt` is rate-limited on a seat: other seat edits, and changing a vote, are unlimited.                                                                                                                  | Limit to **one per second** per guest.                                 |
+| F-05abfea6df                | medium   | Any visitor's traffic counts toward the one project-wide daily (and, since 1.14.1, monthly) pause. Rules can't count reads per user.                                                                                | **Accept** and document as a residual risk.                            |
 
 ## User stories
 

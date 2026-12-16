@@ -84,4 +84,12 @@ describe('StoriesListComponent', () => {
 
     expect(host.querySelector('.stories__empty')?.textContent).toBe(text);
   });
+
+  it('should say every story is estimated when the To do list is empty and all are done', () => {
+    render([], 3);
+    fixture.componentRef.setInput('counts', { active: 0, done: 3, all: 3 });
+    fixture.detectChanges();
+
+    expect(host.querySelector('.stories__empty')?.textContent).toBe(ROOM_MESSAGES.allStoriesDone);
+  });
 });
