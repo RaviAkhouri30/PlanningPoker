@@ -42,9 +42,9 @@ export const TOUR_STEPS: readonly ITourStep[] = [
     moderatorOnly: false,
   },
   {
-    target: TourTarget.Deck,
+    target: TourTarget.Table,
     title: 'Your cards',
-    text: 'Pick a card to vote, or the cup for a break. Pick it again to take it back before the flip.',
+    text: 'When a round starts, your cards fill the middle of the table. Pick one to vote, or the cup for a break. The arrows and dots under them switch between your cards and the round.',
     moderatorOnly: false,
     votersOnly: true,
   },
@@ -57,7 +57,7 @@ export const TOUR_STEPS: readonly ITourStep[] = [
   {
     target: TourTarget.Moderator,
     title: 'Run the round',
-    text: 'Clear votes, reset the timer or skip a story from here. The deck, auto-reveal, the countdown and its lock live in Room settings, and carry over to your next room.',
+    text: 'Reset the timer, clear votes, skip a story or stop voting from here, beside the round’s steps. The deck, auto-reveal, the countdown and changing votes after the flip live in Room settings, and carry over to your next room.',
     moderatorOnly: true,
   },
   {
@@ -77,7 +77,7 @@ export const TOUR_STEPS: readonly ITourStep[] = [
   {
     target: TourTarget.TourButton,
     title: 'That’s it',
-    text: 'Replay this tour any time from this menu, where you can also switch the theme. In the tour, the arrow keys move between steps and Escape closes it.',
+    text: 'Replay this tour any time from this menu. In the tour, the arrow keys move between steps and Escape closes it.',
     moderatorOnly: false,
   },
 ];

@@ -31,11 +31,12 @@ describe('RoundToolsComponent', () => {
     expect(sent).toEqual(['again', 'timer', 'skip', 'stop']);
   });
 
-  it('should disable the story tools and hide Stop voting without a story', () => {
+  it('should offer only Reset timer, named for a tooltip too, without a story', () => {
     const { named } = render(false);
 
-    expect(named('Clear votes')?.disabled).toBe(true);
-    expect(named('Skip story')?.disabled).toBe(true);
+    expect(named('Reset timer')?.title).toBe('Reset timer');
+    expect(named('Clear votes')).toBeUndefined();
+    expect(named('Skip story')).toBeUndefined();
     expect(named('Stop voting')).toBeUndefined();
   });
 

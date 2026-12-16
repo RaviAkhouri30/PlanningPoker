@@ -31,6 +31,8 @@ export class RoundStatusComponent {
   public readonly autoReveal = input(true);
   /** Whether Reveal shows. */
   public readonly isModerator = input(false);
+  /** This person doesn't vote (a spectator): the round says they are watching. */
+  public readonly watching = input(false);
 
   /** Asked to flip the cards. */
   public readonly reveal = output();
@@ -50,10 +52,10 @@ export class RoundStatusComponent {
     this.everyone() ? ROOM_MESSAGES.everyone : this.waitingFor(),
   );
   protected readonly hint = computed(() => {
-    if (!this.isModerator()) {
-      return '';
+    if (this.isModerator()) {
+      return this.autoReveal() ? ROOM_MESSAGES.autoOn : ROOM_MESSAGES.autoOff;
     }
-    return this.autoReveal() ? ROOM_MESSAGES.autoOn : ROOM_MESSAGES.autoOff;
+    return this.watching() ? ROOM_MESSAGES.spectating : '';
   });
   protected readonly eyeIcon = IconName.Eye;
 }

@@ -22,10 +22,19 @@
               [story]="story"
               [stories]="model.view().stories"
               [phase]="model.tablePhase()"
-            />
+            >
+              @if (model.isModerator()) {
+                <ng-container [ngTemplateOutlet]="tools" />
+              }
+            </app-round-bar>
           } @else {
             <!-- No story yet: the room's name holds the story bar's place, so the table never moves. -->
-            <h1 class="layout__heading">{{ room.name }}</h1>
+            <div class="layout__top">
+              <h1 class="layout__heading">{{ room.name }}</h1>
+              @if (model.isModerator()) {
+                <ng-container [ngTemplateOutlet]="tools" />
+              }
+            </div>
           }
           <app-room-table
             [attr.data-tour]="targets.Table"
@@ -33,80 +42,93 @@
             [phase]="model.tablePhase()"
             (invite)="model.commands.setInviteOpen(true)"
           >
-            @switch (model.tablePhase()) {
-              @case (phases.Voting) {
-                <app-round-status
-                  [votedCount]="model.votedCount()"
-                  [playerCount]="model.playerCount()"
-                  [waitingFor]="model.waitingFor()"
-                  [autoReveal]="room.autoReveal"
-                  [isModerator]="model.isModerator()"
-                  (reveal)="model.commands.reveal()"
+            @if (model.mat.page() === matPages.Cards) {
+              <div
+                class="mat-page mat-page--cards mat-page--paged"
+                role="tabpanel"
+                [id]="panelId"
+                aria-labelledby="mat-tab-cards"
+              >
+                <app-card-picker
+                  [cards]="room.deck.cards"
+                  [picked]="model.view().myCard"
+                  [enabled]="model.canVote()"
+                  [title]="picker().title"
+                  [hint]="picker().hint"
+                  (pick)="model.commands.pick($event)"
                 />
-              }
-              @case (phases.Revealed) {
-                @if (model.stats(); as stats) {
-                  <app-results-panel
-                    [stats]="stats"
-                    [isModerator]="model.isModerator()"
-                    [moderatorName]="moderatorName()"
-                    (accept)="model.commands.accept($event)"
-                    (voteAgain)="model.commands.voteAgain()"
-                  />
+              </div>
+            } @else {
+              <div
+                class="mat-page"
+                [class.mat-page--round]="paged()"
+                [class.mat-page--paged]="paged()"
+                [attr.id]="paged() ? panelId : null"
+                [attr.role]="paged() ? 'tabpanel' : null"
+                [attr.aria-labelledby]="paged() ? 'mat-tab-round' : null"
+              >
+                @switch (model.tablePhase()) {
+                  @case (phases.Voting) {
+                    <app-round-status
+                      [votedCount]="model.votedCount()"
+                      [playerCount]="model.playerCount()"
+                      [waitingFor]="model.waitingFor()"
+                      [autoReveal]="room.autoReveal"
+                      [isModerator]="model.isModerator()"
+                      [watching]="!model.isVoting()"
+                      (reveal)="model.commands.reveal()"
+                    />
+                  }
+                  @case (phases.Revealed) {
+                    @if (model.stats(); as stats) {
+                      <app-results-panel
+                        [stats]="stats"
+                        [isModerator]="model.isModerator()"
+                        [moderatorName]="moderatorName()"
+                        (accept)="model.commands.accept($event)"
+                        (voteAgain)="model.commands.voteAgain()"
+                      />
+                    }
+                  }
+                  @default {
+                    <app-table-welcome
+                      [waitingForTeam]="model.tablePhase() === phases.Empty"
+                      [hasUpNext]="model.upNext() !== null && model.activeStory() === null"
+                      [settledCount]="counts().done"
+                      [isModerator]="model.isModerator()"
+                      [link]="model.link"
+                      (startVoting)="model.storyCommands.startVoting()"
+                      (addStory)="model.storyCommands.setAddStoryOpen(true)"
+                      (copyLink)="model.commands.copyLink()"
+                    />
+                  }
                 }
-              }
-              @default {
-                <app-table-welcome
-                  [waitingForTeam]="model.tablePhase() === phases.Empty"
-                  [hasUpNext]="model.upNext() !== null && model.activeStory() === null"
-                  [settledCount]="counts().done"
-                  [isModerator]="model.isModerator()"
-                  [link]="model.link"
-                  (startVoting)="model.storyCommands.startVoting()"
-                  (addStory)="model.storyCommands.setAddStoryOpen(true)"
-                  (copyLink)="model.commands.copyLink()"
-                />
-              }
+              </div>
+            }
+            @if (paged()) {
+              <app-mat-pager
+                [pages]="model.mat.pages()"
+                [page]="model.mat.page()"
+                [labels]="matLabels()"
+                (pagePick)="model.mat.show($event)"
+              />
+            }
+            @if (model.celebration.settled(); as settled) {
+              <app-settle-burst [estimate]="settled.estimate" [title]="settled.title" />
             }
           </app-room-table>
-          <app-control-panel
-            [attr.data-tour]="model.isModerator() ? targets.Moderator : null"
-            [row]="!model.isVoting()"
-          >
-            @if (model.isVoting()) {
-              <app-card-picker
-                [attr.data-tour]="targets.Deck"
-                [cards]="room.deck.cards"
-                [picked]="model.view().myCard"
-                [enabled]="model.canVote()"
-                [title]="picker().title"
-                [hint]="picker().hint"
-                (pick)="model.commands.pick($event)"
-              />
-            } @else if (model.isModerator()) {
-              <app-facilitator-note
-                [me]="model.me()"
-                (voteToo)="model.commands.setSettingsOpen(true)"
-              />
-            } @else {
-              <p class="layout__note">{{ watching }}</p>
-            }
-            @if (model.isModerator()) {
-              @if (model.playerCount() > 0) {
-                <app-round-tools
-                  [hasStory]="model.activeStory() !== null"
-                  [timeUp]="model.countdown.locked()"
-                  (voteAgain)="model.commands.voteAgain()"
-                  (resetTimer)="model.commands.resetTimer()"
-                  (skip)="model.commands.skip()"
-                  (stopVoting)="model.storyCommands.stopVoting()"
-                />
-              } @else {
-                <p class="layout__note">{{ toolsLater }}</p>
-              }
-            }
-          </app-control-panel>
         </main>
+        <ng-template #tools>
+          <app-round-tools
+            [attr.data-tour]="targets.Moderator"
+            [hasStory]="model.activeStory() !== null"
+            [timeUp]="model.countdown.locked()"
+            (voteAgain)="model.commands.voteAgain()"
+            (resetTimer)="model.commands.resetTimer()"
+            (skip)="model.commands.skip()"
+            (stopVoting)="model.storyCommands.stopVoting()"
+          />
+        </ng-template>
         <app-room-rail
           class="layout__rail"
           [attr.data-tour]="railTarget()"

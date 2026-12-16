@@ -1,7 +1,12 @@
 import { Service, inject } from '@angular/core';
 import { type Observable, defer, map, retry, switchMap, take, throwError } from 'rxjs';
 import { StoreWriteKind } from '@core/enums/store-write-kind.enum';
-import { IRealtimeStore, SERVER_TIME, type StoreWrite } from '@core/interfaces/i-realtime-store';
+import {
+  IRealtimeStore,
+  SERVER_TIME,
+  type StoreFields,
+  type StoreWrite,
+} from '@core/interfaces/i-realtime-store';
 import { CLOCK } from '@core/tokens/clock.token';
 import { RANDOM } from '@core/tokens/random.token';
 import { DEFAULT_ROOM_NAME, ROOM_CREATE_ATTEMPTS } from '@shared/constants/room.constants';
@@ -130,8 +135,8 @@ export class RoomsService {
           code,
           moderatorUid: room.moderatorUid,
           moderatorName: room.moderator.displayName,
-          // The settings this browser's moderator last chose; IRoomDefaults uses the room's names.
-          ...this.defaults.read(),
+          // The settings this browser's moderator last chose.
+          ...this.settingFields(),
           activeStoryId: null,
           round: 1,
           revealed: false,
@@ -147,5 +152,19 @@ export class RoomsService {
       },
       countIn(roomId, RoomCounter.People, room.moderatorUid),
     ];
+  }
+
+  /** The room fields among the saved settings ("I vote too" belongs to the seat, not the room). */
+  private settingFields(): StoreFields {
+    const saved = this.defaults.read();
+    return {
+      deck: saved.deck,
+      autoReveal: saved.autoReveal,
+      autoStartNext: saved.autoStartNext,
+      spectatorsByDefault: saved.spectatorsByDefault,
+      timerSeconds: saved.timerSeconds,
+      lockOnTimeUp: saved.lockOnTimeUp,
+      changeAfterFlip: saved.changeAfterFlip,
+    };
   }
 }

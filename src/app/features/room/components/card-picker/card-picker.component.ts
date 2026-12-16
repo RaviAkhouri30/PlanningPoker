@@ -9,6 +9,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { SparklesComponent } from '@shared/components/sparkles/sparkles.component';
 import { BREAK_CARD } from '@shared/constants/cards.constants';
 import { IconName } from '@shared/enums/icon-name.enum';
 
@@ -20,15 +21,25 @@ const MOVES = new Map<string, number>([
   ['ArrowUp', -1],
 ]);
 
+/** Cards per row at most, on a desktop mat: a 13-card deck lies in rows of 7 and 6. */
+const MAX_PER_ROW = 7;
+/** Cards per row at least, so a short deck still makes two even rows. */
+const MIN_PER_ROW = 4;
+/** The deck lies in two rows on the mat. */
+const ROWS = 2;
+/** Sparks thrown off by a picked card, and how far they fly (just past its edges), in px. */
+const SPARK_COUNT = 12;
+const SPARK_SPREAD = 62;
+
 /**
- * Your cards, in the panel under the table: the whole deck on one row (a grid on a phone), each
+ * Your cards, on the table's mat: the whole deck in two rows (five to a row on a phone), each
  * with its value in the corners. One Tab stop (a toolbar): the arrow keys, Home and End move,
  * Enter or Space plays. The played card rises and fills with the accent; playing it again takes
  * it back.
  */
 @Component({
   selector: 'app-card-picker',
-  imports: [IconComponent],
+  imports: [IconComponent, SparklesComponent],
   templateUrl: './card-picker.component.html',
   styleUrl: './card-picker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,11 +65,17 @@ export class CardPickerComponent {
     const picked = this.cards().indexOf(this.picked() ?? '');
     return picked >= 0 ? picked : Math.min(this.focusIndex(), this.cards().length - 1);
   });
+  /** How many cards a row holds: half the deck, rounded up, within limits. */
+  protected readonly perRow = computed(() =>
+    Math.min(MAX_PER_ROW, Math.max(MIN_PER_ROW, Math.ceil(this.cards().length / ROWS))),
+  );
   protected readonly breakCard = BREAK_CARD;
   /** The break card shows only an icon, so it is named here. */
   protected readonly breakLabel = 'I need a break';
   protected readonly coffeeIcon = IconName.Coffee;
   protected readonly checkIcon = IconName.Check;
+  protected readonly sparkCount = SPARK_COUNT;
+  protected readonly sparkSpread = SPARK_SPREAD;
 
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('card');
 

@@ -35,7 +35,11 @@ describe('RoomsService', () => {
     );
 
     expect(roomId).toBe('sprint-42-aaaaaaaaaaaa');
-    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa')).resolves.toEqual(roomFields());
+    // A first room lets votes change after the flip (FIRST_ROOM_DEFAULTS).
+    await expect(stored('rooms/sprint-42-aaaaaaaaaaaa')).resolves.toEqual({
+      ...roomFields(),
+      changeAfterFlip: true,
+    });
     await expect(stored('roomCodes/AAAA-AAAA')).resolves.toEqual({ roomId });
     await expect(stored('rooms/sprint-42-aaaaaaaaaaaa/participants/mod')).resolves.toMatchObject({
       displayName: 'Alex Kim',

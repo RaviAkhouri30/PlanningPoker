@@ -1,0 +1,66 @@
+@use 'sass:list';
+@use 'tokens' as t;
+
+// One colour per hue the component hands out (HUES).
+$hues: (
+  t.color('accent-light'),
+  t.color('consensus'),
+  t.color('warning'),
+  t.color('coral'),
+  t.color('accent')
+);
+
+// A point at the middle of the parent: the sparks fly out from it.
+:host {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  top: calc(var(--spark-size) / -2);
+  left: calc(var(--spark-size) / -2);
+  width: var(--spark-size);
+  height: var(--spark-size);
+  border-radius: 50%;
+  background: currentcolor;
+  box-shadow: 0 0 6px currentcolor;
+  // Hidden at rest: with reduced motion the burst simply doesn't happen.
+  opacity: 0;
+  animation: spark-fly 0.8s var(--delay) cubic-bezier(0.2, 0.8, 0.3, 1) both;
+
+  &--star {
+    border-radius: 0;
+    box-shadow: none;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    scale: 1.7;
+  }
+
+  @for $i from 1 through list.length($hues) {
+    &[data-hue='#{$i - 1}'] {
+      color: list.nth($hues, $i);
+    }
+  }
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.2) rotate(0);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate(var(--spark-x), var(--spark-y)) scale(1) rotate(110deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), calc(var(--spark-y) + 10px)) scale(0.3) rotate(200deg);
+  }
+}

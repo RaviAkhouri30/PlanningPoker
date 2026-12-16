@@ -13,7 +13,7 @@ import {
   testClock,
 } from '@shared/testing/test-backend';
 import RoomPageComponent from './room-page.component';
-import { ROOM_MESSAGES } from './models/room-messages.constants';
+import { CARD_LANDING_MS, ROOM_MESSAGES } from './models/room-messages.constants';
 import { cardNamed, storyFields } from './testing/room-fixtures';
 
 describe('RoomPageComponent', () => {
@@ -67,6 +67,20 @@ describe('RoomPageComponent', () => {
     );
   }
 
+  /** Waits for a first card to land, when the mat moves on to the round. */
+  async function land(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, CARD_LANDING_MS));
+    fixture.detectChanges();
+  }
+
+  /** Votes `card`, and waits for it to land. */
+  async function vote(page: HTMLElement, card: string): Promise<void> {
+    cardNamed(page, `Vote ${card}`)?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await land();
+  }
+
   async function seedRoom(fields: Record<string, unknown>): Promise<void> {
     await seed({
       'rooms/room-aaaaaaaaaaaa': roomFields({ moderatorUid: FAKE_GUEST_UID, ...fields }),
@@ -74,37 +88,73 @@ describe('RoomPageComponent', () => {
     fixture.detectChanges();
   }
 
-  it('should show the moderator who votes the story bar, the table, the cards and the round tools', async () => {
+  it('should show the moderator who votes the story bar with its tools, and the cards on the mat', async () => {
     const page = await render();
 
     expect(page.querySelector('h1')?.textContent).toContain('Save cards');
     expect(page.querySelectorAll('app-table-seat')).toHaveLength(1);
-    expect(page.querySelectorAll('app-card-picker .card')).toHaveLength(13);
-    expect(page.querySelector('app-round-tools')).not.toBeNull();
+    expect(page.querySelectorAll('app-room-table app-card-picker .card')).toHaveLength(13);
+    expect(page.querySelector('app-round-bar app-round-tools')).not.toBeNull();
+    expect(page.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
+      ROOM_MESSAGES.matCards,
+    );
     expect(page.textContent).toContain(ROOM_MESSAGES.pickCard);
   });
 
-  it('should vote, reveal and show the results on the mat with the cards locked', async () => {
+  it('should move the mat to the round after the first vote, and back to the cards on request', async () => {
     const page = await render();
+    await seedRoom({ activeStoryId: 's1', autoReveal: false });
 
     cardNamed(page, 'Vote 5')?.click();
+    await fixture.whenStable();
     fixture.detectChanges();
+    // The card lands (and sparkles) on the mat first.
+    expect(page.querySelector('app-card-picker app-sparkles')).not.toBeNull();
+    await land();
+    expect(page.querySelector('app-card-picker')).toBeNull();
+    expect(button(page, 'Reveal cards')).toBeDefined();
+    button(page, 'Show Your cards')?.click();
+    fixture.detectChanges();
+
+    expect(cardNamed(page, 'Vote 5')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('should vote, reveal and show the results with the cards gone when they lock at the flip', async () => {
+    const page = await render();
+
+    await vote(page, '5');
     button(page, 'Reveal cards')?.click();
     fixture.detectChanges();
 
     expect(page.querySelector('app-results-panel')).not.toBeNull();
-    expect(page.textContent).toContain(ROOM_MESSAGES.cardsLocked);
-    expect(cardNamed(page, 'Vote 5')?.disabled).toBe(true);
+    expect(page.querySelector('app-card-picker')).toBeNull();
+    expect(page.querySelector('app-mat-pager')).toBeNull();
+  });
+
+  it('should celebrate the estimate on the mat when the moderator accepts it', async () => {
+    const page = await render();
+    await vote(page, '5');
+    button(page, 'Reveal cards')?.click();
+    fixture.detectChanges();
+
+    button(page, 'Accept 5')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.querySelector('app-room-table app-settle-burst')?.textContent).toContain(
+      'Settled at 5',
+    );
   });
 
   it('should ask for a change of mind after the flip when the room allows it', async () => {
     const page = await render();
-    cardNamed(page, 'Vote 5')?.click();
-    fixture.detectChanges();
+    await vote(page, '5');
     button(page, 'Reveal cards')?.click();
     fixture.detectChanges();
 
     button(page, 'Allow changing votes after the flip')?.click();
+    fixture.detectChanges();
+    button(page, 'Show Your cards')?.click();
     fixture.detectChanges();
 
     expect(page.textContent).toContain(ROOM_MESSAGES.changedMind);
@@ -207,25 +257,37 @@ describe('RoomPageComponent', () => {
     expect(page.querySelector('app-table-welcome')?.textContent).toContain(
       ROOM_MESSAGES.waitingToStart,
     );
-    expect(page.querySelector('app-card-picker')?.textContent).toContain(
-      ROOM_MESSAGES.cardsWaiting,
-    );
+    expect(page.querySelector('app-card-picker')).toBeNull();
   });
 
-  it('should show a facilitating moderator the note, and Vote too opens Room settings', async () => {
+  it('should give a facilitating moderator the round and its tools, but no cards', async () => {
     const page = await render(FAKE_GUEST_UID, 'spectator');
 
     expect(page.querySelector('app-card-picker')).toBeNull();
-    button(page, 'Vote too')?.click();
-    fixture.detectChanges();
+    expect(page.querySelector('app-mat-pager')).toBeNull();
+    expect(button(page, 'Reset timer')).toBeDefined();
+    expect(button(page, 'Skip story')).toBeDefined();
+  });
 
-    expect(page.querySelector('app-facilitator-note')).not.toBeNull();
-    expect(page.textContent).toContain(ROOM_MESSAGES.toolsLater);
-    expect(page.querySelector('app-room-settings dialog')?.hasAttribute('open')).toBe(true);
+  it('should offer Reset timer beside the room name before any story', async () => {
+    const page = await render();
+
+    await seed({
+      'rooms/room-aaaaaaaaaaaa/stories/s1': storyFields({ status: 'done', estimate: '5' }),
+    });
+    await seedRoom({ activeStoryId: null });
+
+    expect(page.querySelector('.layout__top app-round-tools')?.textContent).toContain(
+      'Reset timer',
+    );
+    expect(button(page, 'Skip story')).toBeUndefined();
   });
 
   it('should hide moderator tools from others and tell spectators they are watching', async () => {
     const page = await render('someone-else', 'spectator');
+    // A player at the table, so the round shows on the mat.
+    await seed({ 'rooms/room-aaaaaaaaaaaa/participants/leo': participantFields() });
+    fixture.detectChanges();
 
     expect(page.querySelector('app-round-tools')).toBeNull();
     expect(button(page, 'Room settings')).toBeUndefined();

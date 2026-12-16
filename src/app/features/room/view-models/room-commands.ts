@@ -128,9 +128,10 @@ export class RoomCommands {
 
   /** Lets players change their card after the flip, until the estimate is settled, or not. */
   public toggleChangeAfterFlip(): void {
-    this.moderate('Changing whether votes can change after the flip', (room) =>
-      this.moderation.setChangeAfterFlip(room, !room.changeAfterFlip),
-    );
+    this.moderate('Changing whether votes can change after the flip', (room) => {
+      this.remember({ changeAfterFlip: !room.changeAfterFlip });
+      return this.moderation.setChangeAfterFlip(room, !room.changeAfterFlip);
+    });
   }
 
   /**
@@ -144,6 +145,7 @@ export class RoomCommands {
         return EMPTY;
       }
       const role = me.isPlayer ? ParticipantRole.Spectator : ParticipantRole.Player;
+      this.remember({ moderatorVotes: !me.isPlayer });
       return this.participants.setRole(room.id, me.uid, role);
     });
   }

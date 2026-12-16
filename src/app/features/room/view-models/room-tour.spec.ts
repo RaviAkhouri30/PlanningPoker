@@ -93,7 +93,7 @@ describe('RoomTour', () => {
   it('should skip the cards for a moderator who only facilitates', () => {
     const tour = create(true, aState(), false);
 
-    expect(tour.steps().map((step) => step.target)).not.toContain(TourTarget.Deck);
+    expect(tour.steps().map((step) => step.title)).not.toContain('Your cards');
     expect(tour.steps()).toHaveLength(TOUR_STEPS.length - 1);
   });
 

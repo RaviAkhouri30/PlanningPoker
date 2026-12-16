@@ -1,0 +1,38 @@
+<button
+  class="pager__arrow"
+  type="button"
+  [disabled]="atStart()"
+  [attr.aria-label]="previousName()"
+  (click)="move(-1)"
+>
+  <app-icon [name]="icons.ChevronLeft" [size]="16" [stroke]="2.5" />
+</button>
+<div class="pager__tabs" role="tablist" aria-label="On the table">
+  @for (tab of tabs(); track tab.page) {
+    <button
+      #tab
+      class="pager__tab"
+      type="button"
+      role="tab"
+      [id]="'mat-tab-' + tab.page"
+      [class.pager__tab--on]="tab.current"
+      [attr.aria-selected]="tab.current"
+      [attr.aria-controls]="panelId"
+      [attr.tabindex]="tab.current ? 0 : -1"
+      (click)="pagePick.emit(tab.page)"
+      (keydown)="onKey($event)"
+    >
+      <span class="pager__dot" aria-hidden="true"></span>
+      <span class="pager__label">{{ tab.label }}</span>
+    </button>
+  }
+</div>
+<button
+  class="pager__arrow"
+  type="button"
+  [disabled]="atEnd()"
+  [attr.aria-label]="nextName()"
+  (click)="move(1)"
+>
+  <app-icon [name]="icons.ChevronRight" [size]="16" [stroke]="2.5" />
+</button>

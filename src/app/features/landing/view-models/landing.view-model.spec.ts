@@ -1,6 +1,7 @@
 import { RoomRole } from '@shared/enums/room-role.enum';
 import { LocalProfileService } from '@shared/services/local-profile.service';
 import { MyRoomsService } from '@shared/services/my-rooms.service';
+import { RoomDefaultsService } from '@shared/services/room-defaults.service';
 import { Animal } from '@shared/enums/animal.enum';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -92,6 +93,14 @@ describe('LandingViewModel', () => {
     expect(model.createForm.controls.facilitate.value).toBe(true);
   });
 
+  it('should start with the organiser voting when this browser chose that last', () => {
+    TestBed.inject(RoomDefaultsService).remember({ moderatorVotes: true });
+
+    const next = TestBed.runInInjectionContext(() => new LandingViewModel());
+
+    expect(next.createForm.controls.facilitate.value).toBe(false);
+  });
+
   it('should seat the organiser on the colour their animal suits when they pick one', () => {
     model.pickAvatar(Animal.Penguin);
 
@@ -134,6 +143,7 @@ describe('LandingViewModel', () => {
       name: 'Alex Kim',
       avatar: Animal.Fox,
     });
+    expect(TestBed.inject(RoomDefaultsService).read().moderatorVotes).toBe(true);
   });
 
   it('should seat the organiser as a non-voting facilitator when they choose to', async () => {

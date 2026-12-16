@@ -27,16 +27,19 @@ flowchart TB
   room --> tud["terms-update-dialog: returning guest, terms changed (ADR-0018)"]
   tud --> tc
 
-  room --> rh["room-header: code, presence, timer ring, Room settings, Invite, ⋯ menu"]
+  room --> rh["room-header: code, presence, timer ring, theme, Room settings, Invite, ⋯ menu"]
   room --> rb["round-bar: story, Story n of m · Round r, Vote / Reveal / Settle"]
+  rb --> rtl["round-tools (moderator): Reset timer, Clear votes, Skip story, Stop voting"]
   room --> rt["room-table: fixed white table, two rows of seats, the mat (ADR-0019)"]
   rt --> ts["table-seat: avatar ring, name, state"] --> sc["seat-card: thinking, back, face"]
   rt -. "projects into the mat, by phase" .-> tw["table-welcome: link to share, Start voting, Add a story"]
   rt -.-> rs["round-status: pot, progress ring, Reveal cards"]
-  rt -.-> res["results-panel: stats, piles, verdict"]
+  rt -.-> res["results-panel: stats, piles that pop in, verdict, sparkles"]
   res --> se["settle-estimate: Other value, Accept, Vote again, quick picks"] & cb[confetti-burst]
-  room --> cp["control-panel: your controls"]
-  cp --> pick["card-picker: toolbar of cards"] & fn["facilitator-note: Vote too"] & rtl["round-tools: Clear votes, Reset timer, Skip, Stop"]
+  rt -. "a voter's other page" .-> pick["card-picker: pearl cards, wobble and sparkles on a pick"]
+  rt -.-> mp["mat-pager: arrows and dots between the round and your cards"]
+  rt -. "for a moment, to everyone" .-> sb["settle-burst: Settled at n, stamped in sparkles"]
+  pick & res & sb --> spk["sparkles (shared): a random burst of stars and glints"]
   room --> rail["room-rail: Stories | People, Add story or Invite"]
   rail --> sl["stories-list: To do / Done / All, CSV"] --> sr["story-row: Vote + ⋮ app-menu (edit, status, delete)"]
   rail --> pl["people-list: roles, votes after the flip"]
@@ -50,10 +53,12 @@ flowchart TB
 
 Shared building blocks: `logo`, `icon`, `avatar` (an animal face, or initials for older seats),
 `avatar-picker` (on the create and join forms), `toast`, `site-footer` (copyright, terms and privacy links),
-`theme-toggle` (system, light, dark; the room picks the theme from its ⋯ menu instead), `menu` (a
+`theme-toggle` (system, light, dark; in the landing, My rooms and room headers), `menu` (a
 WAI-ARIA menu button: actions, radio groups and separators as data, fixed to the viewport so a
 scrolling rail can't clip it), `segmented` (tabs as a track or as pills), `sheet` (a side panel
 dialog), `skeleton` (loading placeholders), `appModal` (opens a native `<dialog>` from state),
-`appFocusInvalid` (on submit, focuses a form's first invalid control), `terms-update-dialog` (with
-its own view model), and the style directives `appDelay`, `appWidthPercent`, `appBackground`,
-`appRect` and `appPlace` (templates never bind styles directly).
+`appFocusInvalid` (on submit, focuses a form's first invalid control), `appLightDismiss` (closes a
+modal sheet when its backdrop is clicked), `terms-update-dialog` (with its own view model),
+`sparkles` (a burst in random colours, played once when it appears), and the style directives
+`appDelay`, `appWidthPercent`, `appBackground`, `appRect`, `appPlace` and `appSpark` (templates
+never bind styles directly).

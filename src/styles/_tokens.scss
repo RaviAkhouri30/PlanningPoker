@@ -66,6 +66,24 @@ $palette: (
   'outlier': #e0a72b,
   // Card faces: the numbers read the same in both themes.
   'stock': #ffffff,
+  // Your cards on the mat: pearl in both themes. A clean white face with the faintest cool fade, a
+  // rose-sky-mint sheen that drifts across it, an inner frame, indigo numbers and pips.
+  'card-face-top': #ffffff,
+  'card-face-bottom': #f5f5ff,
+  'card-face-edge': #dcd6ef,
+  'card-face-frame': #ecebf4,
+  'card-face-ink': #1d1a4d,
+  'card-pip': #4b3cf7,
+  'card-sheen-rose': #e3dee0,
+  'card-sheen-sky': #c9d5ff,
+  'card-sheen-mint': #f0fbf6,
+  // The moderator's round tools: their text, and each icon on its own colour badge, under a
+  // white glyph.
+  'tool-text': #4b3cf7,
+  'tool-reset': #e5484d,
+  'tool-clear': #f08c00,
+  'tool-skip': #0f9f8f,
+  'tool-stop': #d6409f,
   // The loading skeleton's block and its moving shine.
   'skeleton': #e6e8ee,
   'skeleton-shine': #f2f3f7,
@@ -165,6 +183,22 @@ $palette-dark: (
   'mat-bottom': #13151b,
   'seat-empty': #4b5162,
   'stock': #f3f1e8,
+  // Pearl on the dark table too, a shade softer so it doesn't glare.
+  'card-face-top': #ffffff,
+  'card-face-bottom': #f5f5ff,
+  'card-face-edge': #b2abe6,
+  'card-face-frame': #e8e7f1,
+  'card-face-ink': #1d1a4d,
+  'card-pip': #4b3cf7,
+  'card-sheen-rose': #e3dee0,
+  'card-sheen-sky': #c9d5ff,
+  'card-sheen-mint': #ebf8f1,
+  // White on the deep purple pill in dark mode.
+  'tool-text': #ffffff,
+  'tool-reset': #f2555a,
+  'tool-clear': #f59f00,
+  'tool-skip': #12b5a3,
+  'tool-stop': #e05aaf,
   'skeleton': #20232c,
   'skeleton-shine': #2a2e39,
 );
@@ -288,4 +322,30 @@ $duration-shimmer: 1.4s;
     border-radius: $radius;
     corner-shape: squircle;
   }
+}
+
+/// The pearl face of a playing card: a soft light from the top corner, an iridescent rose-sky-mint
+/// band, and a warm white face cooling to lavender. Move the band (the second background) to make
+/// the pearl shimmer.
+/// @param $sheen Where the band sits, as a background position.
+@mixin pearl-face($sheen) {
+  background:
+    radial-gradient(130% 80% at 18% 0%, rgba(255, 255, 255, 0.9), transparent 55%),
+    linear-gradient(
+      118deg,
+      transparent 25%,
+      color('card-sheen-rose') 42%,
+      color('card-sheen-sky') 55%,
+      color('card-sheen-mint') 68%,
+      transparent 85%
+    ),
+    linear-gradient(170deg, color('card-face-top'), color('card-face-bottom'));
+  background-position:
+    0 0,
+    $sheen,
+    0 0;
+  background-size:
+    100% 100%,
+    300% 300%,
+    100% 100%;
 }

@@ -1,0 +1,134 @@
+@use 'tokens' as t;
+
+// Sits on the mat's bottom edge, in its padding, so the pages keep the whole mat.
+:host {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.pager {
+  &__arrow {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid t.color('line');
+    border-radius: 50%;
+    background: t.color('surface');
+    color: t.color('text-muted');
+    cursor: pointer;
+    transition:
+      transform 0.25s t.$ease-spring,
+      color 0.15s,
+      border-color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: t.color('accent');
+      color: t.color('accent-text');
+      transform: scale(1.12);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  &__tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: t.$radius-pill;
+    background: transparent;
+    color: t.color('accent-text');
+    font: 600 12px t.$font-body;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      padding 0.35s t.$ease-spring;
+
+    &:hover:not(.pager__tab--on) .pager__dot {
+      background: t.color('accent-pale');
+      transform: scale(1.3);
+    }
+
+    &--on {
+      padding: 0 12px 0 10px;
+      background: t.color('accent-tint');
+    }
+  }
+
+  &__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: t.color('seat-empty');
+    transition:
+      transform 0.3s t.$ease-spring,
+      background 0.2s;
+
+    .pager__tab--on & {
+      background: t.color('accent');
+    }
+  }
+
+  // Only the current page says its name; the others keep theirs for screen readers.
+  &__label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+      max-width 0.35s t.$ease-spring,
+      margin 0.35s t.$ease-spring,
+      opacity 0.2s;
+
+    .pager__tab--on & {
+      max-width: 120px;
+      margin-left: 6px;
+      opacity: 1;
+    }
+  }
+}
+
+// A phone: a little smaller, low in the mat's thinner padding.
+@media (max-width: t.$phone-below) {
+  :host {
+    bottom: 3px;
+  }
+
+  .pager__arrow {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pager__arrow,
+  .pager__tab,
+  .pager__dot,
+  .pager__label {
+    transition: none;
+  }
+}

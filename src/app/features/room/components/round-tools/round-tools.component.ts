@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { IconName } from '@shared/enums/icon-name.enum';
+import { ROUND_TOOL_LABELS } from '../../models/room-messages.constants';
 
-/** The moderator's round tools in the control panel: Clear votes, Reset timer, Skip, Stop voting. */
+/**
+ * The moderator's round tools, in the round bar: Reset timer always, and while a story is on the
+ * table Clear votes, Skip story and Stop voting. Icons alone on a phone.
+ */
 @Component({
   selector: 'app-round-tools',
   imports: [IconComponent],
@@ -11,7 +15,7 @@ import { IconName } from '@shared/enums/icon-name.enum';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoundToolsComponent {
-  /** Whether a round is running on a story. */
+  /** Whether a round is running on a story: the story's tools show. */
   public readonly hasStory = input(false);
   /** Whether time ran out and voting is locked: Reset timer stands out. */
   public readonly timeUp = input(false);
@@ -26,4 +30,5 @@ export class RoundToolsComponent {
   public readonly stopVoting = output();
 
   protected readonly icons = IconName;
+  protected readonly labels = ROUND_TOOL_LABELS;
 }

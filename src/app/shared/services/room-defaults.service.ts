@@ -5,8 +5,9 @@ import { type IRoomDefaults } from '@shared/interfaces/i-room-defaults';
 import { parseRoomDefaults } from '@shared/utils/local-data.util';
 
 /**
- * The moderator's room settings (deck, auto-reveal, auto-start, join role, countdown and its lock),
- * remembered in this browser whenever they change one, so their next room starts the same way.
+ * The moderator's room settings (deck, auto-reveal, auto-start, join role, countdown and its lock,
+ * changing votes after the flip, and whether they vote too), remembered in this browser whenever
+ * they change one, so their next room starts the same way.
  * Guests have no account (ADR-0007), so this browser is the only place they live.
  */
 @Service()

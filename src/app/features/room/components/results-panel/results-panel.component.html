@@ -2,6 +2,7 @@
   @if (stats().isConsensus) {
     <app-confetti-burst />
   }
+  <app-sparkles [count]="burst().count" [spread]="burst().spread" [delay]="burstDelay" />
   <div class="board">
     <dl class="stats">
       <div class="stats__item">
@@ -15,7 +16,7 @@
     </dl>
     <ul class="piles" aria-label="Votes per card" [class.piles--many]="piles().length > 5">
       @for (pile of piles(); track pile.card) {
-        <li class="pile" [attr.data-tone]="pile.tone">
+        <li class="pile" [attr.data-tone]="pile.tone" [appDelay]="$index * pileStagger">
           <span class="pile__tag" [class.pile__tag--none]="!pile.tag">{{
             pile.tag || '&nbsp;'
           }}</span>

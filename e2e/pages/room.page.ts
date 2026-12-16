@@ -2,8 +2,9 @@ import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 
 /**
- * The planning room: the header and its menu, the table, your controls (the cards or the round
- * tools), the rail of stories and people, the settings sheet and the dialogs.
+ * The planning room: the header and its menu, the round bar with the moderator's tools, the table
+ * whose mat shows the round or your cards (with a pager between them), the rail of stories and
+ * people, the settings sheet and the dialogs.
  */
 export class RoomPage extends BasePage {
   public readonly storyTitle: Locator;
@@ -35,6 +36,8 @@ export class RoomPage extends BasePage {
   public readonly lockSwitch: Locator;
   public readonly autoStartSwitch: Locator;
   public readonly changeAfterFlipSwitch: Locator;
+  public readonly autoRevealSwitch: Locator;
+  public readonly matPager: Locator;
   public readonly startVotingButton: Locator;
   public readonly stopVotingButton: Locator;
   public readonly editDialog: Locator;
@@ -84,6 +87,10 @@ export class RoomPage extends BasePage {
     this.changeAfterFlipSwitch = this.settings.getByRole('switch', {
       name: 'Allow changing votes after the flip',
     });
+    this.autoRevealSwitch = this.settings.getByRole('switch', {
+      name: 'Flip when everyone has voted',
+    });
+    this.matPager = page.getByRole('tablist', { name: 'On the table' });
     this.startVotingButton = page.getByRole('button', { name: 'Start voting' });
     this.stopVotingButton = page.getByRole('button', { name: 'Stop voting' });
     this.editDialog = page.getByRole('dialog', { name: 'Edit story' });
@@ -106,14 +113,12 @@ export class RoomPage extends BasePage {
     await this.storyDialog.waitFor({ state: 'hidden' });
   }
 
-  /** Picks `item` (e.g. "My rooms", "Take the tour", "Dark") from the header's ⋯ menu. */
+  /** Picks `item` (e.g. "My rooms", "Take the tour") from the header's ⋯ menu. */
   public async pickFromMenu(item: string): Promise<void> {
     await this.moreButton.click();
     await this.page
       .getByRole('menu', { name: 'More' })
-      .getByRole(/^(Dark|Light|System)$/.test(item) ? 'menuitemradio' : 'menuitem', {
-        name: item,
-      })
+      .getByRole('menuitem', { name: item })
       .click();
   }
 
@@ -157,7 +162,18 @@ export class RoomPage extends BasePage {
       .click();
   }
 
-  /** The button that plays `card`. */
+  /** The mat's tab for `name`: "Round", "Results" or "Your cards". */
+  public matTab(name: string): Locator {
+    return this.matPager.getByRole('tab', { name, exact: true });
+  }
+
+  /** Shows your cards on the mat, which moves to the round once you have voted. */
+  public async showCards(): Promise<void> {
+    await this.matTab('Your cards').click();
+    await this.page.getByRole('tabpanel', { name: 'Your cards' }).waitFor();
+  }
+
+  /** The button that plays `card` (on the mat while your cards are shown). */
   public card(card: string): Locator {
     return this.page.getByRole('button', { name: `Vote ${card}`, exact: true });
   }

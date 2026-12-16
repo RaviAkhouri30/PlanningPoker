@@ -208,6 +208,8 @@ describe('RoomCommands', () => {
     model.commands.toggleSpectatorsByDefault();
     model.commands.setTimerSeconds(120);
     model.commands.toggleLockOnTimeUp();
+    model.commands.toggleChangeAfterFlip();
+    model.commands.toggleVoting();
 
     expect(TestBed.inject(RoomDefaultsService).read()).toEqual({
       deck: DeckType.TShirt,
@@ -216,6 +218,8 @@ describe('RoomCommands', () => {
       spectatorsByDefault: true,
       timerSeconds: 120,
       lockOnTimeUp: true,
+      changeAfterFlip: true,
+      moderatorVotes: false,
     });
   });
 

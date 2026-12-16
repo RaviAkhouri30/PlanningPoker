@@ -1,20 +1,31 @@
 @use 'tokens' as t;
 
 :host {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  column-gap: 12px;
-  align-items: baseline;
+  // Row 1: the key, the title and the round's steps. Row 2: where the round is, then the
+  // moderator's tools on the right (they order themselves after the break).
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   width: 100%;
   max-width: t.$table-width;
+
+  // The line break between the two rows.
+  &::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
 }
 
 .key {
-  align-self: center;
+  flex: none;
 }
 
 .bar {
   &__title {
+    flex: 1 1 0;
     min-width: 0;
     margin: 0;
     overflow: hidden;
@@ -25,6 +36,7 @@
   }
 
   &__meta {
+    order: 2;
     overflow: hidden;
     color: t.color('text-muted');
     font-size: 14px;
@@ -34,6 +46,7 @@
 
 .steps {
   display: flex;
+  flex: none;
   gap: 10px;
   align-self: center;
   margin: 0;
@@ -59,7 +72,7 @@
     & + &::after {
       order: -1;
       content: '';
-      width: 24px;
+      width: 16px;
       height: 1px;
       margin-right: 4px;
       background: t.color('line-strong');
@@ -83,8 +96,7 @@
 
 @media (max-width: t.$phone-below) {
   :host {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 2px;
+    row-gap: 4px;
   }
 
   .bar__title {
@@ -92,7 +104,6 @@
   }
 
   .bar__meta {
-    grid-column: 1 / -1;
     font-size: 13px;
   }
 
