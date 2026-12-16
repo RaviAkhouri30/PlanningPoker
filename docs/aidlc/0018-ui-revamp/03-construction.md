@@ -13,6 +13,7 @@ Each increment ends with `npm run verify`; increments that change the UI also ru
 | 4 | Landing, legal, My rooms | Hero: the mockup's headline and lede, no badge, no fade-in, the form locked (`inert`) while the steps run; `hero-stage` rebuilt as the room's white table on a loop (cards wait, turn over, piles, figures and verdict) with `hero-seat`, the join toasts in the room's style; "How it works" numbered by small hands of cards; "Features" as one wide smart-voting panel with vote bars, then plain rows; no section kickers or `.eyebrow`; the account card quieter; sections and the closing band on one left edge. Legal pages: `legal-toc` (sticky contents on desktop), a 68-character column, "Last updated" under the title. My rooms: cards in a grid (Open primary on the most recent, Back up and Forget in ⋮ through `roomMenu`), the browser-data note as one line ending in "Back up all as CSV", a "Start a new room" tile |
 | 5 | Change after the flip | `changeAfterFlip` on the room (ADR-0020): the rules split the vote's `create` (open round) and `update` (open round, or after the flip while the room allows it and its story is on the table); `ModerationService.setChangeAfterFlip`, `RoomCommands.toggleChangeAfterFlip`, `RoomView.changingAfterFlip`; the Room settings switch; the card panel's "Changed your mind?"; `VoteChangeNotices` toasts the moderator "Leo changed 3 → 5"; 9 rules tests and a two-browser journey |
 | 6 | Hold to delete | Shared `hold-button`: fires after `HOLD_TO_CONFIRM_MS` (1.5 s) held with the pointer, Enter or Space; letting go, sliding off or leaving cancels and it says "Hold until it fills". My rooms' "Hold to delete permanently" and "Hold to leave permanently" use it (owner's request, 2026-12-17); the dialog's buttons stack on a phone |
+| 7 | Cards on the mat, delight | Owner's review (2026-12-17). Your cards move from the panel under the table onto the mat, as a second page beside the round: `MatPager` (view model helper: pages, the page by moment, the person's choice) and `mat-pager` (arrows, tablist of dots with the active page named). The round tools (Reset timer, Clear votes, Skip story, Stop voting) move into the round bar's second row, or beside the room name before a story; `control-panel` and `facilitator-note` are removed. Pearl cards (`pearl-face` mixin, sheen tokens) that zoom and tilt on hover, squash when pressed, and wobble ±10° when picked; shared `sparkles` (random stars and glints through `appSpark`) on a pick, on the flip (with the vote piles popping in) and in `settle-burst`, the "Settled at n" moment `SettleCelebration` shows everyone on an accept. Settings remembered in this browser, "I vote too" included; changing votes after the flip on by default (the create rule accepts it). The sheet closes on a backdrop click (`appLightDismiss`) |
 
 ## Decisions & deviations from design
 
@@ -27,8 +28,10 @@ Each increment ends with `npm run verify`; increments that change the UI also ru
   `highCard`, `medianCard`, `spreadSteps` and `nextUp`, and lost `isOutlier`.
 - **A story's round comes from the story.** The round bar shows `story.rounds + 1` while voting
   (`+ 0` once revealed), so a re-vote on the same story reads "Round 2".
-- **The sheet has no backdrop click.** Lint forbids a click handler on a non-interactive element;
-  the sheet closes with its × button or Escape, like the other dialogs.
+- **The sheet closes on a backdrop click** (owner's request in increment 7). Lint forbids a click
+  handler in a template on a non-interactive element, so `appLightDismiss` listens from the
+  `<dialog>`'s host: a press that starts and ends on the dialog itself (its backdrop) closes it; a
+  drag from a field to outside doesn't. Escape and × still work.
 - **My rooms from the room** goes through `RoomCommands.openMyRooms()` (the router), because it is
   now a menu item, not a link.
 - **The settle form is a `FormGroup`.** A bare `<form>` with only `ReactiveFormsModule` gets no
@@ -68,9 +71,10 @@ Each increment ends with `npm run verify`; increments that change the UI also ru
   theme button and the main action did not fit in one 358 px row.
 - **The legal contents use router links** (`[routerLink]="[]"` with a fragment): a bare `#id`
   resolves against the base href and would open the home page.
-- **Changing a vote after the flip is per room.** It is off on a new room and not remembered
-  for the next one, because it loosens when a card may change; the moderator turns it on for the
-  room in front of them. A first vote after the flip stays refused, and so does taking a card back.
+- **Changing a vote after the flip is on by default** (owner's review, increment 7; first built off
+  and per room). A new room starts with it on unless this browser turned it off last, and the
+  create rule now accepts the field. A first vote after the flip stays refused, and so does taking
+  a card back.
 - **The change toast is the moderator's.** Only the moderator acts on a changed card (they settle
   the estimate), so only their tab announces it; the mat's results update for everyone.
 - **Assistive technology confirms without the hold.** A screen reader in browse mode activates a
@@ -81,3 +85,44 @@ Each increment ends with `npm run verify`; increments that change the UI also ru
   takes the same hold as deleting the room.
 - **Story deletes stay a click.** The room's "Delete story" dialog keeps its button: a story is
   one row, and the request was for the permanent room delete.
+- **Cards on the mat, one page at a time.** The mat never changes size, so the round and a voter's
+  cards share it as pages, with a pager (arrows and dots, a WAI-ARIA tablist; the active dot names
+  its page). The page follows the moment: a new round opens on the cards, the flip on the results.
+  The person's own choice holds until the round or its phase changes. The `linkedSignal` compares
+  its key itself, because Angular re-runs its computation whenever anything the source reads
+  changes.
+- **The first vote lands before the mat moves.** The mat moves to the round (where the moderator's
+  Reveal is) only `CARD_LANDING_MS` (750 ms) after a first vote, so the pick's wobble and sparkles
+  are seen. It's a stream (`MatPager.follow`, `switchMap`), so a flip or a vote taken back in that
+  time cancels the move. It lands just after the 700 ms auto-reveal wait.
+- **The facilitator note is gone.** "I vote too" lives in Room settings with the other switches;
+  the round status still tells a watcher that the players vote.
+- **"I vote too" is remembered.** The moderator's last choice (from the landing form or the
+  settings switch) becomes this browser's default (`moderatorVotes`, not a room field). A first room
+  still facilitates, as the owner's rule says.
+- **Pearl in both themes.** The cards are pearl on the dark table too (a shade softer), like real
+  cards on felt; the picked card turns indigo, so the choice never rests on colour alone (badge,
+  lift and the "Your vote" chip too).
+- **Sparkles are random, and decorative.** Colours, angles, reaches, sizes and delays come from the
+  `RANDOM` token, so each burst differs; the burst is `aria-hidden`, its sparks are hidden at rest,
+  so reduced motion shows none. The settle moment is a `role="status"` overlay that lets clicks
+  through, opaque so the room changing underneath (the next story, the welcome) doesn't show.
+- **Shared keyframes are global.** `card-wobble` and `check-pop` moved to `styles/_motion.scss` (as
+  `rise` and `pulse` are in `_base`): the card picker's styles had grown to 4.68 kB, over the 4 kB
+  budget. With them out, the redundant reduced-motion transition rule dropped (the global rule
+  already stops transitions) and a plain radius on the inner frame, it's back under 4 kB.
+- **The phone keeps the hint line**, cut to one line: a phone user saw "Time's up" without the
+  reason (found by the mobile e2e run).
+- **The theme has its own button again** (owner's request): `theme-toggle` sits in the room header
+  beside the gear, and the "⋯" menu keeps only Add story, My rooms and the tour. On a phone the
+  timer drops its ring and the gaps tighten, so the room's name still fits.
+- **Tools as purple pills with colour badges** (owner's request): accent-tint pills that fill with
+  the accent on hover; each icon sits on its own badge (`tool-reset` red, `tool-clear` amber,
+  `tool-skip` teal, `tool-stop` pink, in both themes) so the four tell apart at a glance. The round
+  bar puts the steps at the end of the title's row and the tools at the end of the second row, so
+  neither wraps onto a third.
+- **Pearl, settled on a clean white** (owner's requests: lighter, then warm, then "nice white"): a
+  white face fading to `#f5f5ff`, with the owner's own sheen (`#e3dee0` and `#c9d5ff`, tuned in the browser), and the lavender edge kept
+  so the cards still belong to the site's purple.
+- **White tool text in dark mode** (`tool-text`): on the deep purple pill white reads best; in light
+  mode the text stays the accent, since white on the pale pill would fail contrast.

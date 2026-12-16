@@ -1,3 +1,4 @@
+import { RoomDefaultsService } from '@shared/services/room-defaults.service';
 import { Injectable, type Signal, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -69,10 +70,13 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       { nonNullable: true },
     ),
     /**
-     * The organiser runs the session without voting (a scrum master, say). On by default: the
-     * owner's call, as most rooms are created by whoever runs the session.
+     * The organiser runs the session without voting (a scrum master, say). On for a first room:
+     * the owner's call, as most rooms are created by whoever runs the session. After that, the
+     * choice this browser made last ("I vote too" in Room settings, or this box).
      */
-    facilitate: new FormControl(true, { nonNullable: true }),
+    facilitate: new FormControl(!inject(RoomDefaultsService).read().moderatorVotes, {
+      nonNullable: true,
+    }),
     terms: new FormControl(false, {
       nonNullable: true,
       validators: [mustBeAccepted],
@@ -108,6 +112,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
   private readonly auth = inject(IAuthService);
   private readonly session = inject(GuestSessionService);
   private readonly rooms = inject(RoomsService);
+  private readonly defaults = inject(RoomDefaultsService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly logger = inject(LoggerService);
@@ -186,6 +191,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     const { name, roomName, facilitate, avatar } = this.createForm.getRawValue();
     // A facilitator sits as a spectator, so auto-reveal waits only for the players.
     const role = facilitate ? ParticipantRole.Spectator : ParticipantRole.Player;
+    this.defaults.remember({ moderatorVotes: !facilitate });
     const displayName = name.trim();
     this.patch({ creating: true, createStep: CreateStep.SignIn });
     return this.auth.signInAsGuest(displayName).pipe(

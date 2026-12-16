@@ -51,6 +51,8 @@ import { waitingText } from '../models/waiting-text';
 import { StoriesService } from '../services/stories.service';
 import { type RoundVotes, VotesService } from '../services/votes.service';
 import { JoinNotices } from './join-notices';
+import { MatPager } from './mat-pager';
+import { SettleCelebration } from './settle-celebration';
 import { VoteChangeNotices } from './vote-change-notices';
 import { RoomCommands } from './room-commands';
 import { RoomTour } from './room-tour';
@@ -137,6 +139,10 @@ export class RoomViewModel extends ViewModel<IRoomState> {
 
   /** The guided tour. */
   public readonly tour: RoomTour;
+  /** The mat's pages for someone with cards: the round or results, and their cards. */
+  public readonly mat: MatPager = new MatPager(this);
+  /** The moment each estimate is settled, shown on the mat to everyone. */
+  public readonly celebration = new SettleCelebration(this);
 
   private readonly auth = inject(IAuthService);
   private readonly rooms = inject(RoomsService);
@@ -184,6 +190,8 @@ export class RoomViewModel extends ViewModel<IRoomState> {
           this.tick(),
           this.heartbeat(user.uid),
           this.autoReveal(),
+          this.mat.follow(),
+          this.celebration.follow(),
         );
       }),
       catchError((error: unknown) => {

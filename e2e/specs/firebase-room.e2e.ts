@@ -10,8 +10,8 @@ const ERASED = { timeout: 30_000 };
 /**
  * The real Firestore and Auth SDKs against the emulators, in two browsers: the moderator creates
  * a room and a second person joins by its link, which the moderator is told about. Votes stay
- * secret until the flip, then both see the same result; a room that allows it takes a changed card
- * after the flip, until the estimate is settled.
+ * secret until the flip, then both see the same result; a new room takes a changed card after the
+ * flip, until the estimate is settled.
  */
 test.describe('Firebase room', () => {
   test('should let a second browser join by link, vote and see the same result', async ({
@@ -105,7 +105,7 @@ test.describe('Firebase room', () => {
     }
   });
 
-  test('should let a player change their card after the flip when the room allows it', async ({
+  test('should let a player change their card after the flip in a new room', async ({
     landing,
     page,
     browser,
@@ -115,8 +115,8 @@ test.describe('Firebase room', () => {
     const host = new RoomPage(page);
     await host.skipTour();
     await host.addStory('PAY-217 Split payments');
+    // On from the start: the rules take the setting with the new room (ADR-0020).
     await host.openSettings();
-    await host.changeAfterFlipSwitch.click();
     await expect(host.changeAfterFlipSwitch).toHaveAttribute('aria-checked', 'true');
     await host.closeSettings();
 
@@ -133,15 +133,19 @@ test.describe('Firebase room', () => {
       await guest.card('3').click();
       await expect(host.acceptButton('3')).toBeVisible();
 
-      // The rules let the vote change after the flip, and the moderator is told.
+      // The results take the mat; the cards are a tab away. The rules let the vote change after
+      // the flip, and the moderator is told.
+      await expect(guest.results).toBeVisible();
+      await guest.showCards();
       await expect(guestPage.getByText('Changed your mind?')).toBeVisible();
       await guest.card('5').click();
       await expect(page.getByRole('status')).toContainText('Maya changed 3 → 5');
       await expect(host.acceptButton('5')).toBeVisible();
 
-      // Settled: the cards lock for good.
+      // Settled: the cards leave the table for good.
       await host.acceptButton('5').click();
-      await expect(guest.card('5')).toBeDisabled();
+      await expect(guest.matPager).toHaveCount(0);
+      await expect(guest.card('5')).toHaveCount(0);
     } finally {
       await guestContext.close();
     }

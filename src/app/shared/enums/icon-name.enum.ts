@@ -5,6 +5,8 @@ export enum IconName {
   Cards = 'cards',
   Check = 'check',
   ChevronDown = 'chevron-down',
+  ChevronLeft = 'chevron-left',
+  ChevronRight = 'chevron-right',
   Clock = 'clock',
   Close = 'close',
   Coffee = 'coffee',

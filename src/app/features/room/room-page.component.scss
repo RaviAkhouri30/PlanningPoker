@@ -39,19 +39,65 @@
   }
 }
 
-.layout__heading {
+.layout__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   width: 100%;
   max-width: t.$table-width;
+}
+
+.layout__heading {
+  min-width: 0;
   margin: 0;
   color: t.color('ink');
   font: 600 24px t.$font-display;
 }
 
-.layout__note {
-  margin: 0;
-  color: t.color('text-muted');
-  font-size: 13px;
-  font-weight: 600;
+// A page of the mat, laid out as the mat lays out its content.
+.mat-page {
+  display: grid;
+  grid-template-columns: minmax(0, 100%);
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+// Room for the pager on the mat's bottom edge.
+.mat-page--paged {
+  padding-bottom: 10px;
+
+  @media (max-width: t.$phone-below) {
+    padding-bottom: 13px;
+  }
+}
+
+// Switching pages slides the new one in from its side, with a small bounce.
+@media (prefers-reduced-motion: no-preference) {
+  .mat-page--cards {
+    animation: mat-from-right 0.42s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+  }
+
+  .mat-page--round {
+    animation: mat-from-left 0.42s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+  }
+}
+
+@keyframes mat-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px) scale(0.97);
+  }
+}
+
+@keyframes mat-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px) scale(0.97);
+  }
 }
 
 .notice {

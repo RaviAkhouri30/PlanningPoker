@@ -11,4 +11,8 @@ export interface IRoomDefaults {
   readonly timerSeconds: number;
   /** Close voting when the countdown reaches zero. */
   readonly lockOnTimeUp: boolean;
+  /** Let players change their card after the flip, until the estimate is settled (ADR-0020). */
+  readonly changeAfterFlip: boolean;
+  /** The moderator votes too ("I vote too"), rather than only facilitating. Not a room field. */
+  readonly moderatorVotes: boolean;
 }

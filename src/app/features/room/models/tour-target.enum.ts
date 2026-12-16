@@ -4,7 +4,6 @@ export enum TourTarget {
   Timer = 'timer',
   AddStory = 'add-story',
   Table = 'table',
-  Deck = 'deck',
   Moderator = 'moderator',
   People = 'people',
   Stories = 'stories',

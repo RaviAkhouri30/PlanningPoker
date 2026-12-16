@@ -115,6 +115,15 @@ describe('firestore.rules · rooms', () => {
       ).resolves.not.toEqual(DENIED);
     });
 
+    it('should take changing votes after the flip as a yes or no only', async () => {
+      await expect(
+        createRoom(mod, 'mod', { ...room(), changeAfterFlip: 'yes' }),
+      ).rejects.toMatchObject(DENIED);
+      await expect(
+        createRoom(mod, 'mod', { ...room(), changeAfterFlip: true }),
+      ).resolves.not.toEqual(DENIED);
+    });
+
     it('should refuse visitors, room listing and taking over a code', async () => {
       await expect(createRoom(visitor)).rejects.toMatchObject(DENIED);
       await createRoom(mod);

@@ -1,0 +1,8 @@
+@for (spark of sparks(); track $index) {
+  <i
+    class="spark"
+    [class.spark--star]="spark.star"
+    [attr.data-hue]="spark.hue"
+    [appSpark]="spark"
+  ></i>
+}

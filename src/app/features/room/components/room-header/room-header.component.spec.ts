@@ -1,6 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ThemeMode } from '@shared/enums/theme-mode.enum';
 import { ThemeService } from '@shared/services/theme.service';
 import { TEST_NOW, testBackendProviders } from '@shared/testing/test-backend';
 import { RoomView } from '../../models/room-view.builder';
@@ -94,13 +93,13 @@ describe('RoomHeaderComponent', () => {
     expect(events).toEqual([event]);
   });
 
-  it('should set the theme picked in the menu', async () => {
+  it('should switch the theme from its own button, beside Room settings', () => {
     render();
-    const set = vi.spyOn(TestBed.inject(ThemeService), 'set');
+    const cycle = vi.spyOn(TestBed.inject(ThemeService), 'cycle');
 
-    await pick('Dark');
+    byLabel('Theme: System. Switch to Light.')?.click();
 
-    expect(set).toHaveBeenCalledWith(ThemeMode.Dark);
+    expect(cycle).toHaveBeenCalledOnce();
   });
 
   it('should hide Room settings and Add story from someone who does not moderate', async () => {

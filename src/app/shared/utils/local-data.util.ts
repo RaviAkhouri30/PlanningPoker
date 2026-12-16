@@ -99,5 +99,7 @@ export function parseRoomDefaults(raw: string | null): IRoomDefaults {
     spectatorsByDefault: FieldReader.flag(value, 'spectatorsByDefault', first.spectatorsByDefault),
     timerSeconds: timerOf(value),
     lockOnTimeUp: FieldReader.flag(value, 'lockOnTimeUp', first.lockOnTimeUp),
+    changeAfterFlip: FieldReader.flag(value, 'changeAfterFlip', first.changeAfterFlip),
+    moderatorVotes: FieldReader.flag(value, 'moderatorVotes', first.moderatorVotes),
   };
 }

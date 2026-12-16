@@ -34,6 +34,8 @@ describe('RoomDefaultsService', () => {
       spectatorsByDefault: true,
       timerSeconds: 120,
       lockOnTimeUp: true,
+      changeAfterFlip: false,
+      moderatorVotes: true,
     };
 
     expect(create(JSON.stringify(saved)).read()).toEqual(saved);

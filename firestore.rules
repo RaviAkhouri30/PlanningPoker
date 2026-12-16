@@ -132,7 +132,8 @@ service cloud.firestore {
     function validNewRoom(roomId, data) {
       return data.keys().hasOnly(['name', 'code', 'moderatorUid', 'moderatorName', 'deck',
           'autoReveal', 'autoStartNext', 'spectatorsByDefault', 'activeStoryId', 'round',
-          'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp', 'createdAt'])
+          'revealed', 'roundStartedAt', 'timerSeconds', 'lockOnTimeUp', 'changeAfterFlip',
+          'createdAt'])
         && data.moderatorUid == request.auth.uid
         && validTimer(data)
         && validAutoStart(data)
@@ -143,6 +144,8 @@ service cloud.firestore {
         && isDeck(data.deck)
         && data.autoReveal is bool
         && data.spectatorsByDefault is bool
+        // On for new rooms since 1.16.0; off when missing (ADR-0020).
+        && data.get('changeAfterFlip', false) is bool
         && data.activeStoryId == null
         && data.round == 1
         && data.revealed == false
@@ -176,7 +179,7 @@ service cloud.firestore {
         && (nextRound || sameRound)
         && validTimer(after)
         && validAutoStart(after)
-        // Off when missing: rooms start without it (ADR-0020).
+        // Off when missing: rooms made before 1.16.0 have none (ADR-0020).
         && after.get('changeAfterFlip', false) is bool
         && isDeck(after.deck)
         && after.autoReveal is bool

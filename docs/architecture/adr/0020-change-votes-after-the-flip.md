@@ -8,18 +8,20 @@
 
 Before 1.16.0 a card was locked once the cards turned over. The discussion after the flip often
 changes someone's mind, and the moderator then had to start the round again ("Vote again") just
-to let one person move their card. The owner asked for an opt-in setting, off by default: votes
-may change after the flip, but never once the estimate is settled.
+to let one person move their card. The owner asked for a setting: votes may change after the
+flip, but never once the estimate is settled. It was first planned off by default; on review the
+owner asked for it on by default, and remembered in the browser like the other room settings.
 
 Votes are secret until the flip because of `firestore.rules` (ADR-0008), so the rules, not the UI,
 must also decide when a card may still change.
 
 ## Decision
 
-1. **A room field.** `changeAfterFlip` (bool, optional, off when missing) on `rooms/{roomId}`.
-   Only the moderator changes it, from Room settings → Voting ("Allow changing votes after the
-   flip"). It is off on every new room and is not remembered as a default for the next room: it
-   loosens the room's secrecy rule, so the moderator turns it on for the room in front of them.
+1. **A room field, on by default.** `changeAfterFlip` (bool, optional, off when missing) on
+   `rooms/{roomId}`. Only the moderator changes it, from Room settings → Voting ("Allow changing
+   votes after the flip"). A new room starts with it on, unless this browser's moderator turned it
+   off last time: the choice is remembered with the other room defaults (`RoomDefaultsService`).
+   The create rule accepts the field as a yes or no; rooms from before 1.16.0 read it as off.
 2. **Rules split the vote's create and update.** `create` still needs an open round. `update`
    is allowed in an open round, or after the flip when all of these hold: the room has
    `changeAfterFlip`, the vote is for the current round, the round is revealed, a story is still on
@@ -35,6 +37,8 @@ must also decide when a card may still change.
 ## Consequences
 
 - No first vote after the flip: someone who didn't vote stays "No vote" for that round.
+- After the flip the results take the mat, and a voter's cards are one page away on the mat's
+  pager ("Your cards"), so the change of mind never crowds the results.
 - The setting can be turned on after the flip; the cards unlock at once for those who voted.
 - The rules tests (`change-after-flip.rules.spec.ts`) cover each allow and deny, and the
   two-browser Firebase journey changes a guest's card after the flip.

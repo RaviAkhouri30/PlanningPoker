@@ -14,21 +14,19 @@ export const ROOM_MESSAGES = {
   autoOff: 'Auto-reveal is off. Flip when you are ready.',
   pickCard: 'Pick your card',
   changeUntilFlip: 'You can change it until the cards flip.',
-  yourCards: 'Your cards',
-  cardsUp: 'The cards are face up',
-  cardsLocked: 'Cards are locked until the next round.',
   changedMind: 'Changed your mind?',
+  /** The mat's pages, as the pager names them. */
+  matRound: 'Round',
+  matResults: 'Results',
+  matCards: 'Your cards',
   changeUntilSettledPrefix: 'Pick another card until ',
   changeUntilSettledSuffix: ' settles the estimate.',
   /** "Leo changed 3 → 5": a card changed after the flip, for the moderator. */
   changedVoteInfix: ' changed ',
   changedVoteArrow: ' → ',
   timeUpTitle: 'Time’s up',
-  toolsLater: 'Round tools appear when the first player joins.',
-  addStory: 'Add a story to start voting',
   waitingToStart: 'Waiting for the moderator to start voting',
   pressStart: 'Press Start voting when the team is ready',
-  cardsWaiting: 'Cards open when voting starts',
   votingStopped: 'Voting stopped. The story is back to estimate.',
   storyDeletedPrefix: 'Story deleted: ',
   addFirstStory: 'Add a story',
@@ -65,3 +63,20 @@ export const ROOM_MESSAGES = {
 
 /** Stagger between seats when the cards flip, in ms. */
 export const FLIP_STAGGER_MS = 40;
+
+/**
+ * How long a first vote's card wobbles on the mat before the mat moves on to the round, in ms. It
+ * lands just after the 0.7 s pick animation, and just after an auto-reveal's 700 ms wait.
+ */
+export const CARD_LANDING_MS = 750;
+
+/** How long the mat celebrates a settled estimate before the room carries on, in ms. */
+export const CELEBRATION_MS = 1900;
+
+/** The moderator's round tools, as their buttons and tooltips say them. */
+export const ROUND_TOOL_LABELS = {
+  resetTimer: 'Reset timer',
+  clearVotes: 'Clear votes',
+  skip: 'Skip story',
+  stopVoting: 'Stop voting',
+} as const;

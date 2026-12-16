@@ -25,14 +25,22 @@ describe('CardPickerComponent', () => {
     return event;
   };
 
-  it('should show the cards in one toolbar with a title, a hint and the keys', () => {
+  it('should show the cards in one toolbar under a title, rows of half the deck at least four', () => {
     const { element, buttons } = render();
 
     expect(element.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Your card');
+    expect(element.querySelector('[role="toolbar"]')?.getAttribute('data-per-row')).toBe('4');
     expect(element.querySelector('.picker__title')?.textContent).toBe('Pick your card');
-    expect(element.querySelector('.picker__keys')).not.toBeNull();
     expect(buttons.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1]);
     expect(buttons.at(-1)?.getAttribute('aria-label')).toBe('I need a break');
+  });
+
+  it('should lay a long deck in rows of seven at most', () => {
+    const deck = Array.from({ length: 13 }, (_, index) => String(index));
+
+    const { element } = render({ cards: deck });
+
+    expect(element.querySelector('[role="toolbar"]')?.getAttribute('data-per-row')).toBe('7');
   });
 
   it('should pick a card on click', () => {

@@ -1,0 +1,9 @@
+<span class="burst__card" aria-hidden="true">
+  <span class="burst__corner">{{ estimate() }}</span>
+  {{ estimate() }}
+  <app-sparkles [count]="sparkCount" [spread]="sparkSpread" [delay]="sparkDelay" />
+</span>
+<p class="burst__text">
+  Settled at <strong>{{ estimate() }}</strong>
+</p>
+<p class="burst__story">{{ title() }}</p>

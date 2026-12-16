@@ -148,8 +148,10 @@
 
 // A phone: about 90 px are left for the room name beside the timer and three 40 px buttons.
 @media (max-width: t.$phone-below) {
+  // Seven controls share 358 px with the room's name: the gaps tighten and the timer drops its ring
+  // (the digits and their warning colours stay), so the name keeps a few letters more.
   .bar {
-    gap: 6px;
+    gap: 4px;
     padding: 0 t.$gutter-mobile;
 
     &__rule,
@@ -164,14 +166,13 @@
     }
 
     &__timer {
-      gap: 6px;
-      padding: 0 10px 0 8px;
+      gap: 0;
+      padding: 0 9px;
       font-size: 15px;
     }
 
     &__ring {
-      width: 18px;
-      height: 18px;
+      display: none;
     }
 
     &__invite {

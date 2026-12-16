@@ -4,6 +4,7 @@
   [attr.aria-labelledby]="titleId"
   (close)="closed.emit()"
   (cancel)="closed.emit()"
+  (appLightDismiss)="closed.emit()"
 >
   <div class="sheet__panel">
     <div class="sheet__head">

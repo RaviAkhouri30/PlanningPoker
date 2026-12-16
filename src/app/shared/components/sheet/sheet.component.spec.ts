@@ -37,4 +37,21 @@ describe('SheetComponent', () => {
 
     expect(closes).toBe(1);
   });
+
+  it('should close when pressed and released outside the sheet, on its backdrop', () => {
+    dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new Event('click', { bubbles: true }));
+
+    expect(closes).toBe(1);
+  });
+
+  it('should stay open when a click lands inside, or a drag starts inside and ends outside', () => {
+    const panel = dialog.querySelector<HTMLElement>('.sheet__panel')!;
+    panel.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    panel.dispatchEvent(new Event('click', { bubbles: true }));
+    panel.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new Event('click', { bubbles: true }));
+
+    expect(closes).toBe(0);
+  });
 });

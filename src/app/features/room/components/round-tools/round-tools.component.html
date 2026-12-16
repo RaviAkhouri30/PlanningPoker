@@ -1,21 +1,51 @@
 <div class="tools" role="group" aria-label="Round tools">
-  <button class="btn tools__btn" type="button" [disabled]="!hasStory()" (click)="voteAgain.emit()">
-    <app-icon [name]="icons.Refresh" [size]="16" />Clear votes
-  </button>
   <button
-    class="btn tools__btn"
+    class="tools__btn"
     type="button"
     [class.tools__btn--alert]="timeUp()"
+    [title]="labels.resetTimer"
     (click)="resetTimer.emit()"
   >
-    <app-icon [name]="icons.Clock" [size]="16" />Reset timer
-  </button>
-  <button class="btn tools__btn" type="button" [disabled]="!hasStory()" (click)="skip.emit()">
-    <app-icon [name]="icons.Skip" [size]="16" />Skip story
+    <app-icon
+      class="tools__icon"
+      data-tool="reset"
+      [name]="icons.Clock"
+      [size]="12"
+      [stroke]="2.5"
+    /><span class="tools__label">{{ labels.resetTimer }}</span>
   </button>
   @if (hasStory()) {
-    <button class="btn tools__btn" type="button" (click)="stopVoting.emit()">
-      <app-icon [name]="icons.Stop" [size]="16" />Stop voting
+    <button class="tools__btn" type="button" [title]="labels.clearVotes" (click)="voteAgain.emit()">
+      <app-icon
+        class="tools__icon"
+        data-tool="clear"
+        [name]="icons.Refresh"
+        [size]="12"
+        [stroke]="2.5"
+      /><span class="tools__label">{{ labels.clearVotes }}</span>
+    </button>
+    <button class="tools__btn" type="button" [title]="labels.skip" (click)="skip.emit()">
+      <app-icon
+        class="tools__icon"
+        data-tool="skip"
+        [name]="icons.Skip"
+        [size]="12"
+        [stroke]="2.5"
+      /><span class="tools__label">{{ labels.skip }}</span>
+    </button>
+    <button
+      class="tools__btn"
+      type="button"
+      [title]="labels.stopVoting"
+      (click)="stopVoting.emit()"
+    >
+      <app-icon
+        class="tools__icon"
+        data-tool="stop"
+        [name]="icons.Stop"
+        [size]="12"
+        [stroke]="2.5"
+      /><span class="tools__label">{{ labels.stopVoting }}</span>
     </button>
   }
 </div>

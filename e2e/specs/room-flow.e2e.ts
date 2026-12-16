@@ -19,8 +19,8 @@ test.describe('Room flow', () => {
 
     await room.addStory('PAY-214 Save cards for later');
     await expect(room.storyTitle).toHaveText('Save cards for later');
-    // Adding a story never starts a vote: the moderator does.
-    await expect(room.card('5')).toBeDisabled();
+    // Adding a story never starts a vote: the moderator does, and the cards come out with it.
+    await expect(room.card('5')).toHaveCount(0);
     await room.startVoting();
     expect((await axe().analyze()).violations).toEqual([]);
 
@@ -184,8 +184,8 @@ test.describe('Room flow', () => {
     await room.skipTour();
     await room.addStory('PAY-214 Save cards for later');
 
-    // A facilitator has no cards: the round tools take their place.
-    await expect(page.getByText('You’re facilitating')).toBeVisible();
+    // A facilitator has no cards, only the round tools beside the story.
+    await expect(room.resetTimerButton).toBeVisible();
     await expect(room.card('5')).toHaveCount(0);
     // Alone at the table, the facilitator is pointed to the invite, not to a vote count of 0 / 0.
     await expect(page.getByText('Your table is ready')).toBeVisible();
@@ -193,14 +193,15 @@ test.describe('Room flow', () => {
     await expect(room.inviteDialog).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // "Vote too" opens the settings at the switch.
-    await page.getByRole('button', { name: 'Vote too' }).click();
+    // "I vote too" lives in the room settings.
+    await room.openSettings();
     await expect(room.votingSwitch).toHaveAttribute('aria-checked', 'false');
     await room.votingSwitch.click();
     await room.closeSettings();
 
-    // Now a player: the table is no longer empty, and the round can start.
+    // Now a player: the table is no longer empty, and the round opens on the cards.
     await room.startVoting();
     await expect(room.card('5')).toBeEnabled();
+    await expect(room.matPager).toBeVisible();
   });
 });

@@ -1,21 +1,52 @@
 @use 'tokens' as t;
 
+// At the right end of the round bar's second row, under the round's steps (or beside the
+// room's name before any story).
 :host {
+  order: 2;
   display: block;
+  min-width: 0;
+  margin-left: auto;
 }
 
 .tools {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
 
+  // Soft purple pills in the site's accent; a hover fills them with it.
   &__btn {
-    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
     padding: 0 12px;
-    font-size: 13px;
+    border: 1px solid t.color('accent-line');
+    border-radius: t.$radius-pill;
+    background: t.color('accent-tint');
+    color: t.color('tool-text');
+    font: 600 13px t.$font-body;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      transform 0.2s t.$ease-spring;
 
-    &--alert {
+    &:hover {
+      border-color: t.color('accent');
+      background: t.color('accent');
+      color: t.color('white');
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &--alert,
+    &--alert:hover {
       border-color: t.color('danger');
       background: t.color('danger-wash');
       color: t.color('danger-text');
@@ -23,8 +54,48 @@
   }
 }
 
+// Each tool's icon on a round badge of its own colour, so the four tell apart at a glance.
+.tools__icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: t.color('white');
+  transition: transform 0.25s t.$ease-spring;
+
+  @each $tool in (reset, clear, skip, stop) {
+    &[data-tool='#{$tool}'] {
+      background: t.color('tool-#{$tool}');
+    }
+  }
+
+  .tools__btn:hover & {
+    transform: rotate(-12deg) scale(1.1);
+  }
+}
+
+// A phone: icons only, each still named by its (visually hidden) label; 40 px targets.
 @media (max-width: t.$phone-below) {
-  .tools {
-    justify-content: flex-start;
+  :host {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .tools__btn {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .tools__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
