@@ -1,5 +1,14 @@
 import { inject } from '@angular/core';
-import { type Observable, catchError, of, shareReplay, switchMap, throwError } from 'rxjs';
+import {
+  type Observable,
+  catchError,
+  of,
+  shareReplay,
+  switchMap,
+  throwError,
+  EMPTY,
+  ignoreElements,
+} from 'rxjs';
 import { AuthErrorKind } from '@core/enums/auth-error-kind.enum';
 import { AuthError, IAuthService, type IAuthUser } from '@core/interfaces/i-auth-service';
 import { APP_ENVIRONMENT } from '@core/tokens/app-environment.token';
@@ -46,6 +55,19 @@ export class FirebaseAuthService extends IAuthService {
       // gateway$ emits exactly once, so no flattening strategy can drop or reorder anything.
       switchMap((gateway) => gateway.signInAsGuest(displayName)),
       catchError((error: unknown) => throwError(() => toAuthError(error))),
+    );
+  }
+
+  public prepare(): Observable<void> {
+    if (this.gateway$ === null) {
+      return EMPTY;
+    }
+    // Loading the gateway once (gateway$ is shared and kept) initialises the app and App Check,
+    // which fetches its reCAPTCHA token at once: the slow part of a first sign-in. A failure
+    // here is left for signInAsGuest to report, and a failed load is retried there.
+    return this.gateway$.pipe(
+      ignoreElements(),
+      catchError(() => EMPTY),
     );
   }
 }

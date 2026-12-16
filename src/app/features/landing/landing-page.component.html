@@ -37,6 +37,7 @@
     [name]="model.createForm.controls.name"
     [terms]="model.createForm.controls.terms"
     [creating]="model.view().creating"
+    [createError]="model.view().createError"
     (create)="model.createRoom()"
   />
 </main>

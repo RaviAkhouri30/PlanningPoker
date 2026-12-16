@@ -12,6 +12,25 @@
     <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0E1015" media="(prefers-color-scheme: dark)" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- The preview chat apps and social sites show for a shared link: they read this file as
+         served and run no script, so these are static, with absolute URLs. The canonical link and
+         robots tag change per page (PageHeadService). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PlanningPoker" />
+    <meta property="og:title" content="PlanningPoker — Estimate together" />
+    <meta
+      property="og:description"
+      content="Free planning poker for agile teams. Share one link, vote in private and flip the cards together."
+    />
+    <meta property="og:url" content="https://www.planningpoker.in/" />
+    <meta property="og:image" content="https://www.planningpoker.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PlanningPoker: estimate the sprint in minutes, not meetings."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <!-- Firebase web config, written at deploy time (git-ignored; CLAUDE.md §10). A classic script,
          so it runs before the app's module scripts. Development on the Fake backend ignores it. -->

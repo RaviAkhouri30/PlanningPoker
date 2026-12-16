@@ -165,11 +165,10 @@ describe('LandingViewModel', () => {
     ).resolves.toMatchObject({ role: 'spectator' });
   });
 
-  it('should say so when the room cannot be created', async () => {
-    vi.spyOn(TestBed.inject(IRealtimeStore), 'commit').mockReturnValue(
-      throwError(() => new Error('down')),
-    );
-    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+  it('should keep the reason by the button and offer a retry when the room cannot be created', async () => {
+    const commit = vi
+      .spyOn(TestBed.inject(IRealtimeStore), 'commit')
+      .mockReturnValue(throwError(() => new Error('down')));
     model.createForm.setValue({
       name: 'Alex',
       roomName: '',
@@ -181,9 +180,45 @@ describe('LandingViewModel', () => {
     model.createRoom();
 
     await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledWith(LANDING_MESSAGES.createFailed, expect.anything());
+      expect(model.view().createError).toBe(LANDING_MESSAGES.createFailed);
     });
     expect(model.view().creating).toBe(false);
+    expect(model.createLabel()).toBe(LANDING_MESSAGES.retryLabel);
+    commit.mockRestore();
+  });
+
+  it('should clear the last failure when the person tries again', async () => {
+    const commit = vi
+      .spyOn(TestBed.inject(IRealtimeStore), 'commit')
+      .mockReturnValue(throwError(() => new Error('down')));
+    model.createForm.setValue({
+      name: 'Alex',
+      roomName: '',
+      avatar: Animal.Fox,
+      facilitate: false,
+      terms: true,
+    });
+    model.createRoom();
+    await vi.waitFor(() => {
+      expect(model.view().createError).not.toBeNull();
+    });
+    commit.mockRestore();
+
+    model.createRoom();
+
+    expect(model.view().createError).toBeNull();
+  });
+
+  it('should get sign-in ready once when the terms box is first ticked', () => {
+    const prepare = vi.spyOn(TestBed.inject(IAuthService), 'prepare');
+    const terms = model.createForm.controls.terms;
+
+    terms.setValue(false);
+    terms.setValue(true);
+    terms.setValue(false);
+    terms.setValue(true);
+
+    expect(prepare).toHaveBeenCalledTimes(1);
   });
 
   it('should explain the format of a malformed code', () => {

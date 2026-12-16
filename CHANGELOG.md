@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.2] — 2026-12-17
+
+### Fixed
+
+- **A failed "Create room" says why, and stays said.** The reason now sits by the button until the
+  next try, instead of in a toast that faded after 2.4 s, and the button says "Try again". A
+  refused request names the likely causes: a VPN, an ad blocker or strict privacy settings blocking
+  the security check, or the daily usage limit. It no longer claims only the usage limit.
+- **No negative estimates.** "Other value" refuses a leading minus (`-` or `−`), and
+  `firestore.rules` refuses it too. A long typed estimate (up to 8 characters) fits the "Settled at"
+  card instead of overflowing it.
+- **Unknown addresses answer 404** with a "Page not found" page, instead of the home page with
+  status 200 (ADR-0022).
+- **The room code shows on phones**, under the room's name. The theme switch moves into the ⋯ menu
+  there, to make room.
+- Adding a story while the list shows Done switches it to To do, so the new story is in view.
+- "How it works" says "8-character code", as the codes are.
+- The Add-story dialog's Close button is no longer red, which is kept for deleting.
+- Screen readers hear "Alex (you), Hosting, Watching" instead of a stray colon and no role.
+- The create button keeps "Create room as Alexandra" on one line.
+- Checkboxes are 24 px (WCAG 2.2 target size), and the comparison table fits a phone screen.
+
+### Added
+
+- **Link previews**: Open Graph and Twitter card tags with a 1200×630 image, so room links pasted
+  into Slack or Teams show a card. Also a per-page canonical link, `noindex` on rooms and other
+  private pages, `robots.txt` and `sitemap.xml`.
+- Sign-in starts getting ready (the SDK and the App Check token) as soon as the terms box is
+  ticked, so "Create room" waits less.
+
 ## [1.16.1] — 2026-12-17
 
 ### Security

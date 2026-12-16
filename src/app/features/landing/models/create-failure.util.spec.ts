@@ -9,7 +9,7 @@ describe('createFailure', () => {
   it.each([
     [new RoomLimitError(RoomLimit.TooSoon), USAGE_MESSAGES.roomTooSoon],
     [new RoomLimitError(RoomLimit.PerDay), USAGE_MESSAGES.roomsToday],
-    [new StoreError(StoreErrorKind.Denied), USAGE_MESSAGES.pausedShort],
+    [new StoreError(StoreErrorKind.Denied), LANDING_MESSAGES.createRefused],
     [new Error('offline'), LANDING_MESSAGES.createFailed],
   ])('should explain %o', (error, message) => {
     expect(createFailure(error)).toBe(message);

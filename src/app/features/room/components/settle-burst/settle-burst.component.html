@@ -1,4 +1,4 @@
-<span class="burst__card" aria-hidden="true">
+<span class="burst__card" aria-hidden="true" [attr.data-size]="size()">
   <span class="burst__corner">{{ estimate() }}</span>
   {{ estimate() }}
   <app-sparkles [count]="sparkCount" [spread]="sparkSpread" [delay]="sparkDelay" />

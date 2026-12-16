@@ -26,6 +26,7 @@ classDiagram
     <<abstract>>
     +user$ Observable
     +signInAsGuest(name) Observable
+    +prepare() Observable~void~
   }
   class IClipboardService {
     <<abstract>>

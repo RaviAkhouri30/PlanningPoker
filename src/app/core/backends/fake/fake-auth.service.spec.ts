@@ -1,4 +1,4 @@
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { FAKE_GUEST_UID, FakeAuthService } from './fake-auth.service';
 
 describe('FakeAuthService', () => {
@@ -23,5 +23,11 @@ describe('FakeAuthService', () => {
 
     expect(renamed.uid).toBe(FAKE_GUEST_UID);
     expect(renamed.displayName).toBe('Sam');
+  });
+
+  it('should be ready at once when asked to prepare', async () => {
+    await expect(
+      lastValueFrom(new FakeAuthService().prepare(), { defaultValue: 'done' }),
+    ).resolves.toBe('done');
   });
 });

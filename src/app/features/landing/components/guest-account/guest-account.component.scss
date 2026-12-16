@@ -109,4 +109,28 @@
   &__no {
     color: t.color('text-faint');
   }
+
+  // A phone: the short answers fit in three narrow columns, so the table fits the screen instead
+  // of scrolling sideways inside its box.
+  @media (max-width: 620px) {
+    &__table {
+      min-width: 0;
+
+      th,
+      td {
+        padding: 12px 10px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+
+      thead th {
+        font-size: 13px;
+      }
+    }
+
+    &__caption {
+      padding: 18px 10px 4px;
+      font-size: 18px;
+    }
+  }
 }

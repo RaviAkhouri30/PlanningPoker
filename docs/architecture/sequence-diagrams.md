@@ -9,14 +9,20 @@ sequenceDiagram
   participant Auth as IAuthService
   participant Rooms as RoomsService
   participant Store as IRealtimeStore
-  Alex->>VM: name + room name, terms accepted, Create
+  Alex->>VM: ticks the terms box
+  VM->>Auth: prepare() (loads the SDK and starts App Check, once)
+  Alex->>VM: name + room name, Create
   VM->>Auth: signInAsGuest(name)
   Auth-->>VM: uid
   VM->>Rooms: create(name, moderator)
   Rooms->>Store: read guests/{uid} once (30 s and 20 a day, ADR-0015)
   Rooms->>Store: commit([room, roomCodes/code, own seat, people counter, guests/{uid}])
   Store-->>Rooms: ok (rules check the batch with getAfter)
-  VM->>Alex: navigate to /r/{roomId}
+  alt created
+    VM->>Alex: navigate to /r/{roomId}
+  else refused or failed
+    VM->>Alex: the reason by the button, which now says Try again
+  end
 ```
 
 ## Join by link

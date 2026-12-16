@@ -1,0 +1,6 @@
+# Room links stay crawlable so chat apps can show their preview; the room pages send
+# X-Robots-Tag: noindex (staticwebapp.config.json) and are kept out of search results that way.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.planningpoker.in/sitemap.xml

@@ -52,6 +52,10 @@ test.describe('Room flow', () => {
 
     await room.settleAcceptButton.click();
     await expect(room.results.getByText('up to 8 characters')).toBeVisible();
+    // No negative estimates: the field refuses one, as firestore.rules does.
+    await room.otherValueField.fill('-1');
+    await room.otherValueField.press('Enter');
+    await expect(room.results.getByText('0 or more')).toBeVisible();
     await room.otherValueField.fill('6');
     await expect(room.acceptButton('6')).toBeVisible();
     await room.otherValueField.press('Enter');

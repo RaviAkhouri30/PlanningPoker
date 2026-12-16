@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, lastValueFrom, of, throwError } from 'rxjs';
 import { AuthErrorKind } from '@core/enums/auth-error-kind.enum';
 import { AuthError } from '@core/interfaces/i-auth-service';
 import { AUTH_GATEWAY_LOADER } from './auth-gateway-loader.token';
@@ -56,5 +56,39 @@ describe('FirebaseAuthService', () => {
     await expect(firstValueFrom(auth.signInAsGuest('Sam'))).rejects.toEqual(
       new AuthError(AuthErrorKind.Unavailable),
     );
+  });
+
+  it('should load the gateway once ahead of sign-in when asked to prepare', async () => {
+    const load = vi.fn(() => of<IAuthGateway>({ user$: of(null), signInAsGuest: () => of(user) }));
+    TestBed.configureTestingModule({
+      providers: [
+        ...firebaseTestProviders(TEST_FIREBASE_CONFIG),
+        { provide: AUTH_GATEWAY_LOADER, useValue: load },
+      ],
+    });
+    const auth = TestBed.runInInjectionContext(() => new FirebaseAuthService());
+
+    await lastValueFrom(auth.prepare(), { defaultValue: undefined });
+    await firstValueFrom(auth.signInAsGuest('Sam'));
+
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('should complete without an error when getting ready fails', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        ...firebaseTestProviders(TEST_FIREBASE_CONFIG),
+        { provide: AUTH_GATEWAY_LOADER, useValue: () => throwError(() => new Error('offline')) },
+      ],
+    });
+    const auth = TestBed.runInInjectionContext(() => new FirebaseAuthService());
+
+    await expect(lastValueFrom(auth.prepare(), { defaultValue: 'done' })).resolves.toBe('done');
+  });
+
+  it('should have nothing to prepare when Firebase is not configured', async () => {
+    const auth = create(null);
+
+    await expect(lastValueFrom(auth.prepare(), { defaultValue: 'done' })).resolves.toBe('done');
   });
 });

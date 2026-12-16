@@ -14,11 +14,16 @@
         autocomplete="nickname"
         [formControl]="name()"
       />
-      <button class="btn btn--primary" type="submit" [disabled]="creating()">Create room</button>
+      <button class="btn btn--primary" type="submit" [disabled]="creating()">
+        {{ buttonLabel() }}
+      </button>
       @if (name().touched && name().invalid) {
         <span class="field-error cta__error" role="alert"
           >Enter a name so the team knows who you are.</span
         >
+      }
+      @if (createError(); as error) {
+        <span class="field-error cta__error" role="alert">{{ error }}</span>
       }
       <app-terms-check
         class="cta__terms on-dark"

@@ -9,9 +9,11 @@ import {
   Subject,
   catchError,
   exhaustMap,
+  filter,
   finalize,
   merge,
   switchMap,
+  take,
   tap,
 } from 'rxjs';
 import { IAuthService } from '@core/interfaces/i-auth-service';
@@ -133,6 +135,9 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     this.avatarColour = computed(() => animalFace(this.avatar())?.colour ?? 0);
     this.slugPreview = computed(() => slugify(roomName()) || LANDING_MESSAGES.slugPlaceholder);
     this.createLabel = computed(() => {
+      if (this.view().createError !== null) {
+        return LANDING_MESSAGES.retryLabel;
+      }
       const first = firstNameOf(name());
       return first ? LANDING_MESSAGES.createAsPrefix + first : LANDING_MESSAGES.createLabel;
     });
@@ -184,6 +189,20 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       // exhaustMap: a second click while a room is being created is ignored, not queued.
       this.creates.pipe(exhaustMap(() => this.create())),
       this.codeLookups.pipe(exhaustMap((code) => this.lookUp(code))),
+      this.prepareSignIn(),
+    );
+  }
+
+  /**
+   * Gets sign-in ready once the terms box is ticked, so "Create room" doesn't wait for the SDK and
+   * the App Check token. Not before: the visitor hasn't agreed to anything until then.
+   */
+  private prepareSignIn(): Observable<void> {
+    return this.createForm.controls.terms.valueChanges.pipe(
+      filter((accepted) => accepted),
+      // take(1) + switchMap: the first tick starts it once; prepare() completes and never errors.
+      take(1),
+      switchMap(() => this.auth.prepare()),
     );
   }
 
@@ -193,7 +212,7 @@ export class LandingViewModel extends ViewModel<ILandingState> {
     const role = facilitate ? ParticipantRole.Spectator : ParticipantRole.Player;
     this.defaults.remember({ moderatorVotes: !facilitate });
     const displayName = name.trim();
-    this.patch({ creating: true, createStep: CreateStep.SignIn });
+    this.patch({ creating: true, createStep: CreateStep.SignIn, createError: null });
     return this.auth.signInAsGuest(displayName).pipe(
       tap(() => {
         this.patch({ createStep: CreateStep.Setup });
@@ -209,9 +228,11 @@ export class LandingViewModel extends ViewModel<ILandingState> {
       tap((roomId) => {
         this.open(roomId, { name: displayName, avatar });
       }),
+      // The reason stays by the button, not in a toast that fades: the form is what the person is
+      // looking at, and they need time to read why and what to try.
       catchError((error: unknown) => {
         this.logger.error('Creating a room', error);
-        this.toast.show(createFailure(error), ToastTone.Error);
+        this.patch({ createError: createFailure(error) });
         return EMPTY;
       }),
       finalize(() => {

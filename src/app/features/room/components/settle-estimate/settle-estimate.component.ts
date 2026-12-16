@@ -31,7 +31,7 @@ export class SettleEstimateComponent {
 
   protected readonly field = new FormControl('', {
     nonNullable: true,
-    validators: [TextValidators.maxTrimmed(LIMITS.estimate)],
+    validators: [TextValidators.maxTrimmed(LIMITS.estimate), TextValidators.notNegative],
   });
   /** The form's group, so `ngSubmit` (Enter in the field, or Accept) reaches `submit()`. */
   protected readonly form = new FormGroup({ value: this.field });

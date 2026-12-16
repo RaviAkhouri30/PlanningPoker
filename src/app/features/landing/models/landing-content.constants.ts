@@ -45,7 +45,7 @@ export const STEPS: readonly IStep[] = [
   },
   {
     title: 'Share the link',
-    text: 'Paste it in Slack or Teams, or read out the six-character code. Teammates join as players or spectators.',
+    text: 'Paste it in Slack or Teams, or read out the 8-character code. Teammates join as players or spectators.',
   },
   {
     title: 'Vote, flip, agree',

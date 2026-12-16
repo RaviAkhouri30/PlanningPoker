@@ -24,8 +24,12 @@ flowchart LR
 | Live (local) | The real Firebase project, alias `live`, config from `public/runtime-config.js` | `npm run start:live`                               |
 | Production   | The real Firebase project                                                       | Azure Static Web Apps, config from GitHub secrets  |
 
-- `public/staticwebapp.config.json` falls back to `/index.html`, so `/r/<id>` links work, serves
-  `runtime-config.js` without caching, and caches the hashed build files (`main-*`, `chunk-*`,
+- `public/staticwebapp.config.json` rewrites the app's own addresses (`/rooms`, `/terms`,
+  `/privacy`, `/r/*`) to `/index.html`, so links to them work, and answers any other address with
+  `/index.html` and a **404** status (`responseOverrides`), where the app shows "Page not found"
+  (ADR-0022). **A new top-level route needs a line there too**, or it still works but answers 404.
+  Room pages and My rooms also send `X-Robots-Tag: noindex`. It serves `runtime-config.js` without
+  caching, and caches the hashed build files (`main-*`, `chunk-*`,
   `styles-*`, `media/*`) for a year as `immutable`: a new build has new names, so returning
   visitors never re-check them. `index.html` keeps Azure's short default, so a deploy shows up
   within a minute.

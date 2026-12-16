@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { AvatarComponent } from '@shared/components/avatar/avatar.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { LogoComponent } from '@shared/components/logo/logo.component';
@@ -6,6 +6,7 @@ import { MenuComponent } from '@shared/components/menu/menu.component';
 import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-toggle.component';
 import { IconName } from '@shared/enums/icon-name.enum';
 import { type Room } from '@shared/models/room.model';
+import { ThemeService } from '@shared/services/theme.service';
 import { HeaderMenuAction, headerActionOf, headerMenu } from '../../models/header-menu';
 import { type ISeatView } from '../../models/i-seat-view';
 import { TimerPhase } from '../../models/timer-phase.enum';
@@ -61,10 +62,13 @@ export class RoomHeaderComponent {
   protected readonly ringOffset = computed(() =>
     (RING_LENGTH * (1 - Math.min(1, Math.max(0, this.timeLeft())))).toFixed(1),
   );
-  protected readonly menu = computed(() => headerMenu(this.isModerator()));
+  protected readonly menu = computed(() => headerMenu(this.isModerator(), this.theme.mode()));
   protected readonly icons = IconName;
   protected readonly targets = TourTarget;
 
+  // The app-wide theme, as the theme button uses it: the menu names it and steps it on (a phone
+  // has no theme button). Read lazily by `menu`, so declaring it after is safe.
+  private readonly theme = inject(ThemeService);
   private readonly commands = new Map<HeaderMenuAction, () => void>([
     [
       HeaderMenuAction.AddStory,
@@ -82,6 +86,12 @@ export class RoomHeaderComponent {
       HeaderMenuAction.Tour,
       (): void => {
         this.tourStart.emit();
+      },
+    ],
+    [
+      HeaderMenuAction.Theme,
+      (): void => {
+        this.theme.cycle();
       },
     ],
   ]);
